@@ -33,14 +33,15 @@ export default function Register() {
                 />
                 <div className="absolute inset-0 bg-cream-50/40" />
 
-                <div className="relative z-10 max-w-xl w-full bg-white/92 backdrop-blur-md rounded-3xl shadow-2xl shadow-sakina-900/10 border border-white/80 p-6 sm:p-8">
-                    <div className="rounded-2xl overflow-hidden border border-cream-200 mb-6 bg-cream-50">
-                        <img
-                            src="/images/hero-couple.jpg"
-                            alt="هنا يمكنك أن تكون على طبيعتك"
-                            className="w-full aspect-[16/9] object-contain sm:object-cover"
-                        />
-                    </div>
+                <div className="relative z-10 max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div className="lg:col-span-6 w-full max-w-xl mx-auto bg-white/92 backdrop-blur-md rounded-3xl shadow-2xl shadow-sakina-900/10 border border-white/80 p-6 sm:p-8">
+                        <div className="lg:hidden rounded-2xl overflow-hidden border border-cream-200 mb-6 bg-cream-50">
+                            <img
+                                src="/images/hero-couple.jpg"
+                                alt="هنا يمكنك أن تكون على طبيعتك"
+                                className="w-full aspect-[16/9] object-contain"
+                            />
+                        </div>
                         {/* Tabs */}
                         <div className="flex gap-2 p-1 bg-cream-100 rounded-2xl mb-6">
                             <Link
@@ -193,6 +194,26 @@ export default function Register() {
                             <span>🛡️</span>
                             <span>بياناتك مشفرة ولا تظهر للمختصين إلا بإذنك</span>
                         </div>
+                    </div>
+
+                    {/* Desktop Side Showcase */}
+                    <div className="hidden lg:flex lg:col-span-6 flex-col items-center text-center space-y-5">
+                        <div className="w-full rounded-3xl overflow-hidden shadow-xl border-2 border-white/80 bg-cream-50">
+                            <img
+                                src="/images/hero-couple.jpg"
+                                alt="هنا يمكنك أن تكون على طبيعتك"
+                                className="w-full aspect-[16/9] object-contain"
+                            />
+                        </div>
+                        <div className="space-y-2 bg-white/75 backdrop-blur-sm px-6 py-4 rounded-2xl border border-white/80">
+                            <h2 className="text-2xl font-extrabold text-sakina-800">
+                                &ldquo;هنا... يمكنك أن تكون على طبيعتك&rdquo;
+                            </h2>
+                            <p className="text-sm text-gray-700 font-medium">
+                                أنشئ حسابك للبدء في رحلتك نحو راحة البال بسرية تامة
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </SakinaLayout>

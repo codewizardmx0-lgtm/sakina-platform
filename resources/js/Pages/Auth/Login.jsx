@@ -28,7 +28,7 @@ export default function Login({ status, canResetPassword }) {
         <SakinaLayout>
             <Head title="تسجيل الدخول - منصة سكينة" />
 
-            {/* خلفية مائية ناعمة كاملة + صورة الرجل والمرأة واضحة بالكامل في الأعلى */}
+            {/* خلفية مائية ناعمة كاملة: في الكمبيوتر عمودان (نموذج + صورة واضحة بجانبه) وفي الجوال بطاقة واحدة كما هي */}
             <div className="relative min-h-[calc(100vh-140px)] flex items-center justify-center px-4 py-8 sm:py-12 overflow-hidden">
                 <img
                     src="/images/bg-watercolor.jpg"
@@ -37,14 +37,17 @@ export default function Login({ status, canResetPassword }) {
                 />
                 <div className="absolute inset-0 bg-cream-50/40" />
 
-                <div className="relative z-10 max-w-lg w-full bg-white/92 backdrop-blur-md rounded-3xl shadow-2xl shadow-sakina-900/10 border border-white/80 p-6 sm:p-8">
-                    <div className="rounded-2xl overflow-hidden border border-cream-200 mb-6 bg-cream-50">
-                        <img
-                            src="/images/hero-couple.jpg"
-                            alt="هنا يمكنك أن تكون على طبيعتك"
-                            className="w-full aspect-[16/9] object-contain sm:object-cover"
-                        />
-                    </div>
+                <div className="relative z-10 max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    {/* Form Card (6 cols on PC) */}
+                    <div className="lg:col-span-6 w-full max-w-lg mx-auto bg-white/92 backdrop-blur-md rounded-3xl shadow-2xl shadow-sakina-900/10 border border-white/80 p-6 sm:p-8">
+                        {/* Mobile-only top image (hidden on PC because PC shows it cleanly on the side) */}
+                        <div className="lg:hidden rounded-2xl overflow-hidden border border-cream-200 mb-6 bg-cream-50">
+                            <img
+                                src="/images/hero-couple.jpg"
+                                alt="هنا يمكنك أن تكون على طبيعتك"
+                                className="w-full aspect-[16/9] object-contain"
+                            />
+                        </div>
                         {/* Tabs */}
                         <div className="flex gap-2 p-1 bg-cream-100 rounded-2xl mb-6">
                             <span className="flex-1 py-2.5 text-center rounded-xl bg-sakina-700 text-white font-bold text-sm">
@@ -172,6 +175,26 @@ export default function Login({ status, canResetPassword }) {
                             <span>🛡️</span>
                             <span>بياناتك مشفرة ولا تظهر للمختصين إلا بإذنك</span>
                         </div>
+                    </div>
+
+                    {/* Desktop Side Showcase (hidden on mobile, no text overlapping the couple) */}
+                    <div className="hidden lg:flex lg:col-span-6 flex-col items-center text-center space-y-5">
+                        <div className="w-full rounded-3xl overflow-hidden shadow-xl border-2 border-white/80 bg-cream-50">
+                            <img
+                                src="/images/hero-couple.jpg"
+                                alt="هنا يمكنك أن تكون على طبيعتك"
+                                className="w-full aspect-[16/9] object-contain"
+                            />
+                        </div>
+                        <div className="space-y-2 bg-white/75 backdrop-blur-sm px-6 py-4 rounded-2xl border border-white/80">
+                            <h2 className="text-2xl font-extrabold text-sakina-800">
+                                &ldquo;هنا... يمكنك أن تكون على طبيعتك&rdquo;
+                            </h2>
+                            <p className="text-sm text-gray-700 font-medium">
+                                سجل دخولك للبدء في رحلتك نحو راحة البال بسرية وخصوصية تامة
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </SakinaLayout>
