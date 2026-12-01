@@ -22,20 +22,9 @@ export default function SpecialistDashboard({
 }) {
     const { auth } = usePage().props;
     const user = auth.user;
-    const [activeTab, setActiveTab] = useState('requests');
-    const [notesMap, setNotesMap] = useState({});
-
-    const saveNotes = (req) => {
-        router.patch(route('consultations.status', req.id), {
-            status: req.status,
-            specialist_notes: notesMap[req.id] ?? req.specialist_notes ?? '',
-        });
-    };
-
-    const pendingRequestsCount = consultationRequests.filter((r) => r.status === 'pending').length;
+    const [activeTab, setActiveTab] = useState('articles');
 
     const navItems = [
-        { id: 'requests', label: '📩 طلبات التواصل الواردة', badge: pendingRequestsCount },
         { id: 'articles', label: '✍️ المقالات التوعوية', badge: 0 },
         { id: 'profile', label: '👨‍⚕️ ملفي المهني', badge: 0 },
     ];
@@ -95,104 +84,7 @@ export default function SpecialistDashboard({
                     )}
                 </div>
 
-                {/* Tab 1: Consultation Requests */}
-                {activeTab === 'requests' && (
-                    <div className="bg-white rounded-3xl p-6 border border-sakina-100 shadow-sm space-y-4">
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-lg font-extrabold text-sakina-800">
-                                📩 طلبات التواصل والاستشارة الأولية ({consultationRequests.length})
-                            </h2>
-                        </div>
-
-                        {consultationRequests.length === 0 ? (
-                            <p className="text-sm text-gray-500 text-center py-8">
-                                لا توجد طلبات تواصل واردة حالياً.
-                            </p>
-                        ) : (
-                            <div className="space-y-3">
-                                {consultationRequests.map((req) => {
-                                    const st = REQ_STATUS[req.status] || REQ_STATUS.pending;
-                                    return (
-                                        <div
-                                            key={req.id}
-                                            className="p-4 rounded-2xl border border-gray-200 bg-gray-50/50 space-y-3"
-                                        >
-                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                                <div>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-bold text-sakina-900 text-sm">
-                                                            {req.beneficiary_name}
-                                                        </span>
-                                                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}`}>
-                                                            {st.label}
-                                                        </span>
-                                                    </div>
-                                                    <p className="text-xs text-gray-600 mt-1">
-                                                        📞 {req.beneficiary_phone} • ⏰ {req.preferred_time || 'أي وقت'}
-                                                        {req.assessment && (
-                                                            <span className="mr-2 text-sakina-700 font-bold">
-                                                                • نتيجة التقييم المرفق: {req.assessment.total_score}/42
-                                                            </span>
-                                                        )}
-                                                    </p>
-                                                </div>
-
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    <button
-                                                        onClick={() =>
-                                                            router.patch(route('consultations.status', req.id), {
-                                                                status: 'contacted',
-                                                            })
-                                                        }
-                                                        className="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold hover:bg-sky-100"
-                                                    >
-                                                        تم التواصل
-                                                    </button>
-                                                    <button
-                                                        onClick={() =>
-                                                            router.patch(route('consultations.status', req.id), {
-                                                                status: 'completed',
-                                                            })
-                                                        }
-                                                        className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100"
-                                                    >
-                                                        مكتمل ✓
-                                                    </button>
-                                                </div>
-                                            </div>
-
-                                            {req.notes && (
-                                                <p className="text-xs text-gray-600 bg-white p-3 rounded-xl border border-gray-100">
-                                                    <strong>ملاحظة المستفيد:</strong> &ldquo;{req.notes}&rdquo;
-                                                </p>
-                                            )}
-
-                                            {/* Private Specialist Notes */}
-                                            <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                                                <input
-                                                    type="text"
-                                                    value={notesMap[req.id] ?? req.specialist_notes ?? ''}
-                                                    onChange={(e) => setNotesMap({ ...notesMap, [req.id]: e.target.value })}
-                                                    placeholder="ملاحظاتك الخاصة حول هذا التواصل (لا يراها المستفيد)..."
-                                                    className="flex-1 rounded-xl border-gray-200 bg-white text-xs py-2"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={() => saveNotes(req)}
-                                                    className="px-4 py-2 rounded-xl bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600"
-                                                >
-                                                    حفظ الملاحظة
-                                                </button>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* Tab 2: Articles */}
+                {/* Tab 1: Articles */}
                 {activeTab === 'articles' && (
                     <div className="space-y-6">
                         <div className="bg-white rounded-3xl p-6 border border-sakina-100 shadow-sm">

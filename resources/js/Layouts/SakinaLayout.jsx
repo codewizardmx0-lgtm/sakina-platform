@@ -21,42 +21,38 @@ export default function SakinaLayout({ children }) {
             ? '🩺 لوحة المستشار'
             : '👤 ملفي الشخصي';
 
+    const isStaff = user?.role === 'admin' || user?.role === 'specialist';
+
     return (
-        <div className="min-h-screen flex flex-col bg-cream-50 text-gray-800" dir="rtl">
+        <div className="min-h-screen flex flex-col bg-cream-50 text-gray-800 overflow-x-hidden" dir="rtl">
             {/* Header */}
-            <header className="sticky top-0 z-40 bg-cream-50/90 backdrop-blur-md border-b border-cream-200 print:hidden">
+            <header className="sticky top-0 z-40 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 print:hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                    <Link href={route('home')} className="hover:opacity-90 transition">
+                    <Link href={isStaff ? dashboardRoute : route('home')} className="hover:opacity-90 transition">
                         <SakinaLogo />
                     </Link>
 
-                    {/* Desktop Nav */}
-                    <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-gray-700">
-                        <Link
-                            href={route('home')}
-                            className="hover:text-sakina-600 transition py-1"
-                        >
-                            الرئيسية
-                        </Link>
-                        <Link
-                            href={route('assessment.index')}
-                            className="hover:text-sakina-600 transition py-1"
-                        >
-                            الاختبار النفسي
-                        </Link>
-                        <Link
-                            href={route('specialists.directory')}
-                            className="hover:text-sakina-600 transition py-1"
-                        >
-                            دليل المستشارين
-                        </Link>
-                        <Link
-                            href={route('articles.index')}
-                            className="hover:text-sakina-600 transition py-1"
-                        >
-                            المقالات التوعوية
-                        </Link>
-                    </nav>
+                    {/* Desktop Nav (يُخفى عن المختص والإدارة لإظهار واجهتهم الخاصة فقط) */}
+                    {!isStaff ? (
+                        <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-gray-700">
+                            <Link href={route('home')} className="hover:text-sakina-600 transition py-1">
+                                الرئيسية
+                            </Link>
+                            <Link href={route('assessment.index')} className="hover:text-sakina-600 transition py-1">
+                                الاختبار النفسي
+                            </Link>
+                            <Link href={route('specialists.directory')} className="hover:text-sakina-600 transition py-1">
+                                دليل المستشارين
+                            </Link>
+                            <Link href={route('articles.index')} className="hover:text-sakina-600 transition py-1">
+                                المقالات التوعوية
+                            </Link>
+                        </nav>
+                    ) : (
+                        <div className="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full bg-sakina-50 border border-sakina-200 text-xs font-bold text-sakina-800">
+                            <span>{user.role === 'admin' ? '🛡️ وضع الإدارة المركزية' : '🩺 بوابة المستشار النفسي'}</span>
+                        </div>
+                    )}
 
                     {/* Auth Actions */}
                     <div className="hidden md:flex items-center gap-3">
@@ -114,18 +110,22 @@ export default function SakinaLayout({ children }) {
                 {/* Mobile Menu */}
                 {mobileOpen && (
                     <div className="md:hidden bg-white border-b border-cream-200 px-4 py-4 space-y-2">
-                        <Link href={route('home')} className="block py-2 font-semibold text-gray-700">
-                            الرئيسية
-                        </Link>
-                        <Link href={route('assessment.index')} className="block py-2 font-semibold text-gray-700">
-                            الاختبار النفسي
-                        </Link>
-                        <Link href={route('specialists.directory')} className="block py-2 font-semibold text-gray-700">
-                            دليل المستشارين
-                        </Link>
-                        <Link href={route('articles.index')} className="block py-2 font-semibold text-gray-700">
-                            المقالات التوعوية
-                        </Link>
+                        {!isStaff && (
+                            <>
+                                <Link href={route('home')} className="block py-2 font-semibold text-gray-700">
+                                    الرئيسية
+                                </Link>
+                                <Link href={route('assessment.index')} className="block py-2 font-semibold text-gray-700">
+                                    الاختبار النفسي
+                                </Link>
+                                <Link href={route('specialists.directory')} className="block py-2 font-semibold text-gray-700">
+                                    دليل المستشارين
+                                </Link>
+                                <Link href={route('articles.index')} className="block py-2 font-semibold text-gray-700">
+                                    المقالات التوعوية
+                                </Link>
+                            </>
+                        )}
                         <div className="pt-2 border-t border-cream-200 flex gap-2">
                             {user ? (
                                 <>

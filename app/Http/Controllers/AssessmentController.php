@@ -116,6 +116,8 @@ class AssessmentController extends Controller
             ->take(3)
             ->get();
 
+        $assessment->load('user:id,name,email,phone');
+
         return Inertia::render('Assessment/Result', [
             'assessment' => $assessment,
             'specialists' => $specialists,

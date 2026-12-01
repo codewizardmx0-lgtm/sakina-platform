@@ -10,25 +10,24 @@
 
     <header id="site-header"></header>
 
-    <main class="container-narrow" style="padding-top: 24px; padding-bottom: 40px;">
+    <main class="container" style="max-width: 1050px; padding-top: 20px; padding-bottom: 50px;">
+        <!-- بانر علوي باللوحة المائية للرجل والمرأة (مطابق لصورة 1) -->
+        <div class="hero-couple-wrap" style="margin-bottom: 20px;">
+            <img src="images/hero-couple.jpg" alt="مقياس التقييم النفسي" style="height: 170px; object-position: center;">
+        </div>
+
         <!-- شريط التقدم المثبت في الأعلى -->
         <div class="progress-sticky">
-            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px;">
                 <div>
-                    <h1 style="font-size: 22px; font-weight: 800; color: var(--sakina-800);">
+                    <h1 style="font-size: 24px; font-weight: 800; color: var(--sakina-800);">
                         📋 مقياس التقييم النفسي الأولي (<span id="total-q-label">14</span> سؤالاً)
                     </h1>
                     <p style="font-size: 13px; color: var(--text-muted);">
-                        الرجاء اختيار إجابة واحدة تعبر عن حالتك خلال الأسبوعين الماضيين • سري تماماً
+                        تقييم نفسي أولي بسرية تامة • مدة الإجابة: 3-4 دقائق • يرجى اختيار الخيار الذي يصف حالتك خلال الأسبوعين الماضيين
                     </p>
                 </div>
-
-                <div style="display: flex; gap: 8px;">
-                    <button type="button" id="focus-toggle-btn" class="btn btn-secondary btn-sm" onclick="toggleFocusMode()">
-                        🎯 وضع التركيز (سؤال بسؤال)
-                    </button>
-                    <a href="index.html" class="btn btn-secondary btn-sm">🏠 الرئيسية</a>
-                </div>
+                <a href="index.html" class="btn btn-secondary btn-sm">🏠 الرئيسية</a>
             </div>
 
             <div style="display: flex; align-items: center; gap: 12px;">
@@ -36,7 +35,7 @@
                     <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
                 </div>
                 <span id="progress-text" style="font-size: 12px; font-weight: 800; color: var(--sakina-700); white-space: nowrap;">
-                    تقدم الإجابة: 0 / 14 (0%)
+                    التقدم: 0 من 14 سؤالاً (مكتمل 0%)
                 </span>
             </div>
         </div>
@@ -44,14 +43,17 @@
         <!-- رسالة تنبيه في حال عدم إكمال جميع الأسئلة -->
         <div id="validation-alert" class="alert alert-error" style="display: none;"></div>
 
-        <!-- نموذج الأسئلة -->
+        <!-- نموذج الأسئلة مقسماً إلى 3 أقسام في نفس الواجهة -->
         <form id="assessment-form" onsubmit="submitAssessment(event)">
-            <div id="questions-container"></div>
+            <div id="sections-container"></div>
 
-            <div id="list-submit-wrap" style="margin-top: 20px;">
-                <button type="submit" class="btn btn-primary btn-lg btn-block" style="font-size: 17px;">
+            <div style="margin-top: 28px; text-align: center;">
+                <button type="submit" class="btn btn-primary btn-lg" style="min-width: 320px; font-size: 17px;">
                     ✨ إظهار النتيجة والتوصيات
                 </button>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px;">
+                    🔒 جميع الإجابات سرية تماماً • محمية وفق سياسة الخصوصية
+                </p>
             </div>
         </form>
     </main>
@@ -62,7 +64,9 @@
     <script src="js/main.js"></script>
     <script>
         /* ==============================================================
-           منطق صفحة مقياس التقييم النفسي الأولي (14 سؤالاً)
+           منطق صفحة مقياس التقييم النفسي (تعديل المراجعة 1):
+           1. إلزامية تسجيل الدخول قبل إجراء الاختبار
+           2. عرض الأسئلة مقسمة إلى 3 أقسام واضحة في نفس الواجهة
            ============================================================== */
         const OPTIONS = [
             { value: 0, label: 'أبداً' },
@@ -71,107 +75,69 @@
             { value: 3, label: 'يومياً تقريباً' }
         ];
 
-        const CATEGORY_BADGES = {
-            mood: 'badge-emerald',
-            anxiety: 'badge-amber',
-            burnout: 'badge-sakina'
-        };
+        const SECTIONS_META = [
+            { key: 'mood', title: '🌿 القسم الأول: المزاج والاكتئاب (الأسئلة 1-5)', badge: 'badge-emerald' },
+            { key: 'anxiety', title: '🛡️ القسم الثاني: القلق والتوتر (الأسئلة 6-10)', badge: 'badge-amber' },
+            { key: 'burnout', title: '⚡ القسم الثالث: التعب والإجهاد والاحتراق (الأسئلة 11-14)', badge: 'badge-sakina' }
+        ];
 
         let questions = [];
-        let answers = {};      // تخزين إجابات المستخدم: { questionId: score }
-        let focusMode = false; // وضع التركيز (سؤال واحد في كل مرة)
-        let currentIdx = 0;
+        let answers = {};
 
         document.addEventListener('DOMContentLoaded', function () {
+            // تعديل الدكتور: يجب تسجيل الدخول قبل بدء الاختبار
+            const user = getCurrentUser();
+            if (!user) {
+                alert('⚠️ يرجى تسجيل الدخول أولاً لكي يتم حفظ نتيجة تقييمك باسمك في التقرير.');
+                window.location.href = 'login.html?redirect=assessment.html';
+                return;
+            }
+
             const data = getSakinaData();
             questions = data.questions.filter(q => q.is_active);
             document.getElementById('total-q-label').textContent = questions.length;
-            renderQuestions();
+            renderSections();
             updateProgress();
         });
 
-        // التبديل بين وضع القائمة الكاملة ووضع التركيز
-        function toggleFocusMode() {
-            focusMode = !focusMode;
-            document.getElementById('focus-toggle-btn').textContent = focusMode
-                ? '📄 عرض القائمة الكاملة'
-                : '🎯 وضع التركيز (سؤال بسؤال)';
-            renderQuestions();
-        }
-
-        // اختيار إجابة لسؤال معين
         function selectAnswer(questionId, value) {
             answers[questionId] = value;
             document.getElementById('validation-alert').style.display = 'none';
             updateProgress();
-            renderQuestions();
+            renderSections();
         }
 
-        // تحديث شريط التقدم
         function updateProgress() {
             const answeredCount = Object.keys(answers).length;
             const total = questions.length;
             const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
 
             document.getElementById('progress-fill').style.width = pct + '%';
-            document.getElementById('progress-text').textContent = `تقدم الإجابة: ${answeredCount} / ${total} (${pct}%)`;
+            document.getElementById('progress-text').textContent = `التقدم: ${answeredCount} من ${total} سؤالاً (مكتمل ${pct}%)`;
         }
 
-        // رسم الأسئلة على الشاشة
-        function renderQuestions() {
-            const container = document.getElementById('questions-container');
-            const listSubmitWrap = document.getElementById('list-submit-wrap');
+        // عرض الأسئلة مقسمة على الأقسام الثلاثة في نفس الواجهة
+        function renderSections() {
+            const container = document.getElementById('sections-container');
+            let globalIndex = 0;
 
-            if (focusMode) {
-                listSubmitWrap.style.display = 'none';
-                const q = questions[currentIdx];
-                const selected = answers[q.id];
-                const badgeCls = CATEGORY_BADGES[q.category] || 'badge-sakina';
+            container.innerHTML = SECTIONS_META.map(sec => {
+                const secQuestions = questions.filter(q => q.category === sec.key);
+                if (secQuestions.length === 0) return '';
 
-                container.innerHTML = `
-                    <div class="card" style="padding: 32px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
-                            <span class="badge ${badgeCls}">${q.category_label}</span>
-                            <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);">سؤال ${currentIdx + 1} من ${questions.length}</span>
-                        </div>
-                        <p style="font-size: 20px; font-weight: 800; color: var(--sakina-900); margin-bottom: 22px;">
-                            ${currentIdx + 1}. ${q.question_text}
-                        </p>
-                        <div class="grid-2" style="gap: 12px;">
-                            ${OPTIONS.map(opt => `
-                                <button type="button" onclick="selectAnswer(${q.id}, ${opt.value})"
-                                    class="option-btn ${selected === opt.value ? 'selected' : ''}" style="padding: 16px; justify-content: space-between;">
-                                    <span>${opt.label}</span>
-                                    <span class="option-score">${opt.value}</span>
-                                </button>
-                            `).join('')}
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--cream-100);">
-                            <button type="button" class="btn btn-secondary" ${currentIdx === 0 ? 'disabled style="opacity:0.4;"' : ''} onclick="prevQuestion()">
-                                → السابق
-                            </button>
-                            ${currentIdx < questions.length - 1
-                                ? `<button type="button" class="btn btn-primary" onclick="nextQuestion()">التالي ←</button>`
-                                : `<button type="submit" class="btn btn-primary btn-lg">✨ إظهار النتيجة</button>`
-                            }
-                        </div>
-                    </div>
-                `;
-            } else {
-                listSubmitWrap.style.display = 'block';
-                container.innerHTML = questions.map((q, idx) => {
+                const cardsHTML = secQuestions.map(q => {
+                    globalIndex++;
                     const selected = answers[q.id];
-                    const badgeCls = CATEGORY_BADGES[q.category] || 'badge-sakina';
                     return `
-                        <div class="question-card ${selected !== undefined ? 'answered' : ''}">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                <span class="badge ${badgeCls}">${q.category_label}</span>
-                                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">سؤال ${idx + 1} من ${questions.length}</span>
+                        <div class="question-card ${selected !== undefined ? 'answered' : ''}" style="margin-bottom: 0;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span class="badge ${sec.badge}">${q.category_label}</span>
+                                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">${globalIndex} من ${questions.length}</span>
                             </div>
-                            <p style="font-size: 16px; font-weight: 700; color: var(--sakina-900);">
-                                ${idx + 1}. ${q.question_text}
+                            <p style="font-size: 15px; font-weight: 800; color: var(--sakina-900); min-height: 46px;">
+                                ${globalIndex}. ${q.question_text}
                             </p>
-                            <div class="options-grid">
+                            <div class="options-grid" style="grid-template-columns: repeat(2, 1fr); gap: 8px;">
                                 ${OPTIONS.map(opt => `
                                     <button type="button" onclick="selectAnswer(${q.id}, ${opt.value})"
                                         class="option-btn ${selected === opt.value ? 'selected' : ''}">
@@ -183,24 +149,16 @@
                         </div>
                     `;
                 }).join('');
-            }
+
+                return `
+                    <div>
+                        <div class="assessment-section-banner">${sec.title}</div>
+                        <div class="assessment-questions-grid">${cardsHTML}</div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        function prevQuestion() {
-            if (currentIdx > 0) {
-                currentIdx--;
-                renderQuestions();
-            }
-        }
-
-        function nextQuestion() {
-            if (currentIdx < questions.length - 1) {
-                currentIdx++;
-                renderQuestions();
-            }
-        }
-
-        // احتساب النتيجة النهائية وحفظ التقييم ثم الانتقال لصفحة النتيجة
         function submitAssessment(e) {
             e.preventDefault();
             const answeredCount = Object.keys(answers).length;
@@ -212,7 +170,6 @@
                 return;
             }
 
-            // حساب مجموع كل محور
             let moodScore = 0, anxietyScore = 0, burnoutScore = 0;
             questions.forEach(q => {
                 const val = Number(answers[q.id] || 0);
@@ -224,7 +181,6 @@
             const totalScore = moodScore + anxietyScore + burnoutScore;
             const data = getSakinaData();
 
-            // مطابقة الدرجة مع قواعد التقييم الديناميكية
             let matchedRule = data.scoringRules.find(r => totalScore >= r.min_score && totalScore <= r.max_score);
             if (!matchedRule) {
                 matchedRule = data.scoringRules[1] || { level: 'moderate', recommendation: 'ننصحك بمتابعة حالتك واستشارة مختص.' };
@@ -233,7 +189,10 @@
             const user = getCurrentUser();
             const newAssessment = {
                 id: Date.now(),
-                user_id: user ? user.id : null,
+                user_id: user.id,
+                user_name: user.name,
+                user_email: user.email,
+                user_phone: user.phone || 'غير مسجل',
                 total_score: totalScore,
                 mood_score: moodScore,
                 anxiety_score: anxietyScore,
@@ -247,7 +206,6 @@
             saveSakinaData(data);
             localStorage.setItem(LAST_RESULT_KEY, JSON.stringify(newAssessment));
 
-            // الانتقال إلى صفحة النتيجة
             window.location.href = 'result.html';
         }
     </script>

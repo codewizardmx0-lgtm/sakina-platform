@@ -3,135 +3,197 @@ import { useState } from 'react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
 import BreathingModal from '@/Components/BreathingModal';
 
+const getArticleImage = (category = '', idx = 0) => {
+    if (category.includes('القلق')) return '/images/art-breathing.jpg';
+    if (category.includes('الاحتراق') || category.includes('الضغوط')) return '/images/art-burnout.jpg';
+    if (category.includes('النوم')) return '/images/art-sleep.jpg';
+    if (category.includes('الصحة')) return '/images/art-counseling.jpg';
+    const fallbacks = ['/images/art-breathing.jpg', '/images/art-burnout.jpg', '/images/art-sleep.jpg', '/images/art-counseling.jpg'];
+    return fallbacks[idx % fallbacks.length];
+};
+
+const getSpecialistImage = (name = '', idx = 0) => {
+    if (name.includes('سارة') || name.includes('ريم')) return '/images/sp-sara.jpg';
+    if (name.includes('خالد')) return '/images/sp-khalid.jpg';
+    if (name.includes('أحمد')) return '/images/sp-ahmad.jpg';
+    const fallbacks = ['/images/sp-ahmad.jpg', '/images/sp-sara.jpg', '/images/sp-khalid.jpg'];
+    return fallbacks[idx % fallbacks.length];
+};
+
 export default function Home({ articles = [], specialists = [], questionsCount = 14 }) {
     const { auth } = usePage().props;
     const user = auth?.user;
     const [selectedArticle, setSelectedArticle] = useState(null);
     const [breathingOpen, setBreathingOpen] = useState(false);
 
+    // إذا كان المستخدم مسجلاً كمختص أو إدارة، نخفي الواجهة العادية ونظهر له بوابته وأزراره الخاصة فقط
+    if (user && (user.role === 'admin' || user.role === 'specialist')) {
+        const isAdmin = user.role === 'admin';
+        return (
+            <SakinaLayout>
+                <Head title={isAdmin ? 'بوابة الإدارة - منصة سكينة' : 'بوابة المستشار - منصة سكينة'} />
+                <section className="relative min-h-[75vh] flex items-center justify-center py-16 px-4 overflow-hidden">
+                    <img
+                        src="/images/hero-couple.jpg"
+                        alt="خلفية سكينة"
+                        className="absolute inset-0 w-full h-full object-cover opacity-35"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-cream-50/80 via-cream-50/70 to-cream-100/90" />
+
+                    <div className="relative z-10 max-w-xl w-full bg-white/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 border border-cream-200 shadow-xl text-center space-y-5">
+                        <div className="w-20 h-20 rounded-full bg-sakina-100 text-sakina-700 flex items-center justify-center text-4xl mx-auto">
+                            {isAdmin ? '⚙️' : '🩺'}
+                        </div>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-sakina-800">
+                            مرحباً بك، {user.name}
+                        </h1>
+                        <p className="text-sm sm:text-base text-gray-600">
+                            {isAdmin
+                                ? 'أنت مسجل دخولك الآن بصلاحيات الإدارة المركزية لمنصة سكينة.'
+                                : 'أنت مسجل دخولك الآن بصلاحيات المستشار النفسي في منصة سكينة.'}
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
+                            <Link
+                                href={route(isAdmin ? 'admin.dashboard' : 'specialist.dashboard')}
+                                className="px-8 py-3.5 rounded-2xl bg-sakina-700 text-white font-bold text-sm hover:bg-sakina-600 transition shadow-md"
+                            >
+                                {isAdmin ? '⚙️ الانتقال إلى لوحة الإدارة' : '🩺 الانتقال إلى لوحة المستشار'}
+                            </Link>
+                            <Link
+                                href={route('logout')}
+                                method="post"
+                                as="button"
+                                className="px-6 py-3.5 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm hover:bg-rose-100 transition"
+                            >
+                                تسجيل الخروج
+                            </Link>
+                        </div>
+                    </div>
+                </section>
+            </SakinaLayout>
+        );
+    }
+
     return (
         <SakinaLayout>
             <Head title="الرئيسية - منصة سكينة" />
 
-            {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-b from-cream-100 to-cream-50 border-b border-cream-200">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
+            {/* Hero Section (خلفية مائية هادئة كاملة + عرض كامل للرجل والمرأة بدون تغطية أو قص في الجوال والكمبيوتر) */}
+            <section className="relative overflow-hidden border-b border-cream-200 py-10 lg:py-16">
+                <img
+                    src="/images/bg-watercolor.jpg"
+                    alt="خلفية سكينة الهادئة"
+                    className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-cream-50/45" />
+
+                <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                         {/* Right Text Hero */}
-                        <div className="lg:col-span-7 space-y-6">
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sakina-100 text-sakina-700 text-xs font-bold">
+                        <div className="lg:col-span-6 space-y-6">
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sakina-100/90 text-sakina-800 text-xs font-bold shadow-sm">
                                 <span>🌿</span>
                                 <span>مساحتك الرقمية الآمنة للدعم النفسي</span>
                             </div>
 
-                            <h1 className="text-3xl sm:text-5xl font-extrabold text-sakina-800 leading-tight">
-                                مساحة آمنة لتهدأ...
-                                <span className="block text-sakina-600 mt-1">وتفهم نفسك</span>
+                            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-sakina-900 leading-tight">
+                                راحتك النفسية تبدأ هنا...
+                                <span className="block text-sakina-700 mt-1.5">لتهدأ وتفهم نفسك</span>
                             </h1>
 
-                            <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
+                            <p className="text-base sm:text-lg text-gray-700 font-medium leading-relaxed max-w-2xl">
                                 منصة سكينة توفر لك تقييماً نفسياً أولياً موثوقاً من {questionsCount} سؤالاً، ومحتوى توعوياً هادئاً، واتصالاً مباشراً بمختصين معتمدين لدعم صحتك النفسية بكل سرية وخصوصية.
                             </p>
 
                             <div className="flex flex-wrap gap-3 pt-2">
                                 <Link
                                     href={route('assessment.index')}
-                                    className="px-7 py-3.5 rounded-2xl bg-sakina-700 text-white font-bold text-base hover:bg-sakina-600 shadow-md shadow-sakina-700/15 transition flex items-center gap-2"
+                                    className="px-7 py-3.5 rounded-2xl bg-sakina-700 text-white font-bold text-base hover:bg-sakina-600 shadow-lg shadow-sakina-900/15 transition flex items-center gap-2"
                                 >
                                     <span>📝 ابدأ التقييم المجاني</span>
                                 </Link>
                                 <Link
                                     href={route('specialists.directory')}
-                                    className="px-6 py-3.5 rounded-2xl bg-white text-sakina-700 border border-sakina-200 font-bold text-base hover:bg-sakina-50 transition"
+                                    className="px-6 py-3.5 rounded-2xl bg-white/95 text-sakina-800 border border-sakina-200 font-bold text-base hover:bg-white transition shadow-sm"
                                 >
                                     🩺 تصفح المختصين
                                 </Link>
                                 <button
                                     type="button"
                                     onClick={() => setBreathingOpen(true)}
-                                    className="px-5 py-3.5 rounded-2xl bg-sakina-100 text-sakina-800 font-bold text-sm hover:bg-sakina-200 transition flex items-center gap-1.5"
+                                    className="px-5 py-3.5 rounded-2xl bg-sakina-100/95 text-sakina-900 font-bold text-sm hover:bg-sakina-200 transition flex items-center gap-1.5 shadow-sm"
                                 >
                                     <span>🌬️ تمرين تنفس هادئ</span>
                                 </button>
                             </div>
 
                             {/* Trust Badges */}
-                            <div className="flex flex-wrap items-center gap-5 pt-3 text-xs sm:text-sm font-semibold text-gray-600">
+                            <div className="flex flex-wrap items-center gap-5 pt-3 text-xs sm:text-sm font-bold text-sakina-900">
                                 <span className="flex items-center gap-1.5">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-sakina-500"></span>
+                                    <span className="w-2.5 h-2.5 rounded-full bg-sakina-600"></span>
                                     مختصون مرخصون
                                 </span>
                                 <span className="flex items-center gap-1.5">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-sakina-500"></span>
+                                    <span className="w-2.5 h-2.5 rounded-full bg-sakina-600"></span>
                                     تقييم أولي غير تشخيصي
                                 </span>
                                 <span className="flex items-center gap-1.5">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-sakina-500"></span>
+                                    <span className="w-2.5 h-2.5 rounded-full bg-sakina-600"></span>
                                     سرية تامة 100%
                                 </span>
                             </div>
                         </div>
 
-                        {/* Left Visual & Access Portal */}
-                        <div className="lg:col-span-5">
-                            <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-xl shadow-sakina-900/5 border border-cream-200 space-y-5">
-                                {/* Generated Watercolor Illustration */}
-                                <div className="rounded-2xl overflow-hidden border border-cream-200 relative">
+                        {/* Left Visual & Access Portal Card (تظهر صورة الرجل والمرأة كاملة 16:9 في الكمبيوتر والجوال دون قص) */}
+                        <div className="lg:col-span-6">
+                            <div className="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-xl shadow-sakina-900/10 border border-white/80 space-y-5">
+                                <div className="rounded-2xl overflow-hidden border border-cream-200 relative bg-cream-50">
                                     <img
-                                        src="/images/hero-meditation.jpg"
-                                        alt="مساحة آمنة للهدوء النفسي"
-                                        className="w-full h-52 object-cover"
+                                        src="/images/hero-couple.jpg"
+                                        alt="مساحة هادئة للتأمل والسلام الداخلي"
+                                        className="w-full aspect-[16/9] object-contain sm:object-cover"
                                     />
-                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-sakina-900/80 via-sakina-900/30 to-transparent p-4 text-white">
-                                        <p className="font-bold text-sm">
-                                            &ldquo;هنا... يمكنك أن تكون على طبيعتك&rdquo;
+                                    <div className="bg-sakina-800/90 px-4 py-2.5 text-center text-white">
+                                        <p className="font-bold text-xs sm:text-sm">
+                                            &ldquo;مساحة هادئة للتأمل والسلام الداخلي — موارد، تمارين، ودعم يومي&rdquo;
                                         </p>
                                     </div>
                                 </div>
 
-                                {/* Access Gate */}
-                                <div>
-                                    <h3 className="text-sm font-bold text-sakina-800 mb-3 text-center">
+                                <div className="text-center space-y-1">
+                                    <h3 className="text-sm font-extrabold text-sakina-800">
                                         🔐 بوابة الوصول السريع للمستفيدين
                                     </h3>
-                                    {user ? (
-                                        <div className="space-y-2.5">
-                                            <div className="p-3 rounded-xl bg-sakina-50 text-center text-sm font-semibold text-sakina-800">
-                                                مرحباً بك، {user.name}
-                                            </div>
-                                            <Link
-                                                href={route('dashboard')}
-                                                className="block w-full py-3 rounded-xl bg-sakina-700 text-white text-center font-bold text-sm hover:bg-sakina-600 transition"
-                                            >
-                                                الانتقال إلى لوحتي
-                                            </Link>
-                                        </div>
-                                    ) : (
-                                        <div className="grid grid-cols-2 gap-2.5">
-                                            <Link
-                                                href={route('login')}
-                                                className="py-3 rounded-xl bg-sakina-700 text-white text-center font-bold text-sm hover:bg-sakina-600 transition"
-                                            >
-                                                تسجيل الدخول
-                                            </Link>
-                                            <Link
-                                                href={route('register')}
-                                                className="py-3 rounded-xl bg-sakina-50 text-sakina-700 border border-sakina-200 text-center font-bold text-sm hover:bg-sakina-100 transition"
-                                            >
-                                                إنشاء حساب
-                                            </Link>
-                                        </div>
-                                    )}
                                 </div>
 
-                                <div className="border-t border-cream-200 pt-3">
-                                    <Link
-                                        href={route('specialists.directory')}
-                                        className="block w-full py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-center font-bold text-xs sm:text-sm hover:bg-amber-100 transition"
-                                    >
-                                        📞 أرقام المختصين وطلب التواصل المباشر
-                                    </Link>
-                                </div>
+                                {user ? (
+                                    <div className="space-y-3">
+                                        <div className="p-3.5 rounded-xl bg-sakina-50 text-center text-sm font-bold text-sakina-800">
+                                            مرحباً بك، {user.name}
+                                        </div>
+                                        <Link
+                                            href={route('dashboard')}
+                                            className="block w-full py-3.5 rounded-xl bg-sakina-700 text-white text-center font-bold text-sm hover:bg-sakina-600 transition shadow-sm"
+                                        >
+                                            الانتقال إلى ملفي الشخصي
+                                        </Link>
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <Link
+                                            href={route('login')}
+                                            className="py-3.5 rounded-xl bg-sakina-700 text-white text-center font-bold text-sm hover:bg-sakina-600 transition shadow-sm"
+                                        >
+                                            تسجيل الدخول
+                                        </Link>
+                                        <Link
+                                            href={route('register')}
+                                            className="py-3.5 rounded-xl bg-sakina-50 text-sakina-800 border border-sakina-200 text-center font-bold text-sm hover:bg-sakina-100 transition"
+                                        >
+                                            إنشاء حساب
+                                        </Link>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -143,7 +205,7 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-10">
                         <h2 className="text-2xl sm:text-3xl font-extrabold text-sakina-800">
-                            كيف تعمل سكينة؟
+                            🌿 كيف تعمل سكينة؟ 🌿
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 mt-1">
                             ثلاث خطوات بسيطة للبدء في رحلتك نحو الهدوء والاتزان النفسي
@@ -156,7 +218,7 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                                 num: '1',
                                 icon: '📋',
                                 title: 'أجب على التقييم',
-                                desc: 'أجب عن 14 سؤالاً علمياً مقسمة على محاور المزاج والقلق والضغوط خلال 3 دقائق فقط.',
+                                desc: 'أجب عن 14 سؤالاً علمياً مقسمة على 3 أقسام (المزاج، القلق، التعب والإجهاد) خلال 3 دقائق فقط.',
                             },
                             {
                                 num: '2',
@@ -168,7 +230,7 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                                 num: '3',
                                 icon: '🩺',
                                 title: 'تواصل مع مختص',
-                                desc: 'اختر المستشار المناسب من الدليل المعتمد وأرسل طلب تواصل أو اتصل به مباشرة بكل سرية.',
+                                desc: 'اختر المستشار المناسب من الدليل المعتمد واتصل به مباشرة بكل سرية وخصوصية.',
                             },
                         ].map((step) => (
                             <div
@@ -187,7 +249,7 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                 </div>
             </section>
 
-            {/* Educational Articles Section */}
+            {/* Educational Articles Section (with Watercolor Illustrations) */}
             <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                     <div>
@@ -207,20 +269,25 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {articles.map((article) => (
+                    {articles.map((article, idx) => (
                         <div
                             key={article.id}
-                            onClick={() => setSelectedArticle(article)}
-                            className="cursor-pointer bg-white rounded-2xl p-5 border border-cream-200 shadow-sm hover:shadow-md hover:border-sakina-300 transition flex flex-col justify-between"
+                            onClick={() => setSelectedArticle({ ...article, img: getArticleImage(article.category, idx) })}
+                            className="cursor-pointer bg-white rounded-2xl p-4 border border-cream-200 shadow-sm hover:shadow-md hover:border-sakina-300 transition flex flex-col justify-between"
                         >
                             <div>
-                                <div className="flex items-center justify-between text-xs mb-3">
+                                <div className="flex items-center justify-between text-xs mb-2.5">
                                     <span className="px-2.5 py-1 rounded-full bg-sakina-50 text-sakina-700 font-bold">
                                         {article.category}
                                     </span>
                                     <span className="text-gray-400">{article.reading_time} دقائق</span>
                                 </div>
-                                <h3 className="font-bold text-sakina-800 text-base mb-2 leading-snug">
+                                <img
+                                    src={getArticleImage(article.category, idx)}
+                                    alt={article.title}
+                                    className="w-full h-36 object-cover rounded-xl mb-3 border border-cream-200"
+                                />
+                                <h3 className="font-bold text-sakina-800 text-base mb-1.5 leading-snug">
                                     {article.title}
                                 </h3>
                                 <p className="text-xs text-gray-600 leading-relaxed line-clamp-3">
@@ -236,7 +303,7 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                 </div>
             </section>
 
-            {/* Recommended Specialists Section */}
+            {/* Recommended Specialists Section (صورة 3 - بطاقة المستشار النظيفة مع الصورة المائية) */}
             <section className="py-12 bg-cream-100/80 border-t border-cream-200">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
@@ -257,37 +324,35 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {specialists.map((sp) => (
+                        {specialists.map((sp, idx) => (
                             <div
                                 key={sp.id}
-                                className="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm flex flex-col justify-between"
+                                className="bg-gradient-to-b from-white to-sakina-50/40 rounded-3xl p-6 border border-sakina-200 shadow-sm text-center flex flex-col justify-between"
                             >
                                 <div>
-                                    <div className="flex items-center gap-3.5 mb-4">
-                                        <div className="w-12 h-12 rounded-2xl bg-sakina-100 text-sakina-700 flex items-center justify-center text-xl font-bold">
-                                            👨‍⚕️
-                                        </div>
-                                        <div>
-                                            <h3 className="font-bold text-sakina-800 text-base">
-                                                {sp.user?.name}
-                                            </h3>
-                                            <p className="text-xs font-semibold text-sakina-600">
-                                                {sp.specialty}
-                                            </p>
-                                        </div>
-                                    </div>
+                                    <img
+                                        src={getSpecialistImage(sp.user?.name, idx)}
+                                        alt={sp.user?.name}
+                                        className="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-2 border-sakina-200 shadow-sm"
+                                    />
+                                    <h3 className="font-extrabold text-sakina-800 text-lg">
+                                        {sp.user?.name}
+                                    </h3>
+                                    <p className="text-xs font-bold text-sakina-600 mb-3">
+                                        {sp.specialty}
+                                    </p>
                                     <p className="text-xs text-gray-600 leading-relaxed mb-4">
                                         {sp.bio}
                                     </p>
                                 </div>
 
-                                <div className="pt-4 border-t border-cream-100 flex items-center justify-between">
+                                <div className="pt-4 border-t border-cream-200 flex items-center justify-between">
                                     <span className="text-xs font-semibold text-gray-500">
                                         خبرة {sp.experience_years} سنوات
                                     </span>
                                     <a
                                         href={`tel:${sp.contact_phone}`}
-                                        className="px-4 py-2 rounded-xl bg-sakina-50 text-sakina-700 border border-sakina-200 text-xs font-bold hover:bg-sakina-700 hover:text-white transition"
+                                        className="px-4 py-2 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600 transition"
                                     >
                                         📞 {sp.contact_phone}
                                     </a>
@@ -327,6 +392,14 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                                 ✕
                             </button>
                         </div>
+
+                        {selectedArticle.img && (
+                            <img
+                                src={selectedArticle.img}
+                                alt={selectedArticle.title}
+                                className="w-full h-52 object-cover rounded-2xl mb-4 border border-cream-200"
+                            />
+                        )}
 
                         <div className="prose prose-sm max-w-none text-gray-700 leading-loose whitespace-pre-line border-t border-cream-200 pt-4">
                             {selectedArticle.content}

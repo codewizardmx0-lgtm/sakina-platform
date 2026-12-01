@@ -16,10 +16,12 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/home', [HomeController::class, 'index']);
 Route::get('/articles', [HomeController::class, 'articles'])->name('articles.index');
 
-// 2. مقياس التقييم النفسي الأولي ونتائجه
-Route::get('/assessment', [AssessmentController::class, 'index'])->name('assessment.index');
-Route::post('/assessment', [AssessmentController::class, 'store'])->name('assessment.store');
-Route::get('/assessment/result/{assessment?}', [AssessmentController::class, 'result'])->name('assessment.result');
+// 2. مقياس التقييم النفسي الأولي ونتائجه (يتطلب تسجيل الدخول أولاً)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/assessment', [AssessmentController::class, 'index'])->name('assessment.index');
+    Route::post('/assessment', [AssessmentController::class, 'store'])->name('assessment.store');
+    Route::get('/assessment/result/{assessment?}', [AssessmentController::class, 'result'])->name('assessment.result');
+});
 
 // 3. دليل المستشارين وطلبات التواصل الأولي
 Route::get('/specialists-directory', [SpecialistDirectoryController::class, 'index'])->name('specialists.directory');

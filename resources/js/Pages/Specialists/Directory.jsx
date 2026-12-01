@@ -1,11 +1,17 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
-import ConsultationModal from '@/Components/ConsultationModal';
+
+const getSpecialistImage = (name = '', idx = 0) => {
+    if (name.includes('سارة') || name.includes('ريم')) return '/images/sp-sara.jpg';
+    if (name.includes('خالد')) return '/images/sp-khalid.jpg';
+    if (name.includes('أحمد')) return '/images/sp-ahmad.jpg';
+    const fallbacks = ['/images/sp-ahmad.jpg', '/images/sp-sara.jpg', '/images/sp-khalid.jpg'];
+    return fallbacks[idx % fallbacks.length];
+};
 
 export default function SpecialistsDirectory({ specialists = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
-    const [selectedSpecialist, setSelectedSpecialist] = useState(null);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -23,10 +29,10 @@ export default function SpecialistsDirectory({ specialists = [], filters = {} })
                         <span>جميع البيانات والسير الذاتية موثقة من قبل الإدارة</span>
                     </div>
                     <h1 className="text-3xl font-extrabold text-sakina-800">
-                        🩺 دليل المستشارين والأخصائيين النفسيين
+                        🌿 دليل المستشارين والأخصائيين النفسيين 🌿
                     </h1>
                     <p className="text-sm sm:text-base text-gray-600">
-                        اختر المختص المناسب لحالتك وأرسل طلب تواصل أولي أو تواصل مباشرة بكل سرية
+                        اختر المختص المناسب لحالتك وتواصل معه هاتفياً بكل يسر وسرية
                     </p>
                 </div>
 
@@ -43,7 +49,7 @@ export default function SpecialistsDirectory({ specialists = [], filters = {} })
                         type="submit"
                         className="px-6 py-3 rounded-2xl bg-sakina-700 text-white text-sm font-bold hover:bg-sakina-600 transition shadow-sm"
                     >
-                        بحث
+                        🔍 بحث
                     </button>
                 </form>
 
@@ -53,80 +59,56 @@ export default function SpecialistsDirectory({ specialists = [], filters = {} })
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {specialists.map((sp) => (
+                        {specialists.map((sp, idx) => (
                             <div
                                 key={sp.id}
-                                className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+                                className="bg-gradient-to-b from-white to-sakina-50/40 rounded-3xl p-6 border-2 border-sakina-100 shadow-sm hover:shadow-md transition text-center flex flex-col justify-between"
                             >
                                 <div>
-                                    <div className="flex items-start gap-4 mb-4">
-                                        <div className="w-14 h-14 rounded-2xl bg-sakina-100 text-sakina-700 flex items-center justify-center text-2xl shrink-0">
-                                            👨‍⚕️
-                                        </div>
-                                        <div>
-                                            <span className="text-[11px] font-bold text-sakina-600 bg-sakina-50 px-2.5 py-0.5 rounded-full">
-                                                {sp.title}
-                                            </span>
-                                            <h2 className="text-lg font-extrabold text-sakina-800 mt-1">
-                                                {sp.user?.name}
-                                            </h2>
-                                            <p className="text-xs font-bold text-amber-700">
-                                                {sp.specialty}
-                                            </p>
-                                        </div>
+                                    <img
+                                        src={getSpecialistImage(sp.user?.name, idx)}
+                                        alt={sp.user?.name}
+                                        className="w-28 h-28 rounded-full object-cover mx-auto mb-4 border-4 border-sakina-100 shadow-sm"
+                                    />
+
+                                    <div className="flex items-center justify-center gap-2 flex-wrap mb-1">
+                                        <h2 className="text-lg font-extrabold text-sakina-800">
+                                            {sp.user?.name}
+                                        </h2>
+                                        <span className="text-[11px] font-bold text-sakina-700 bg-sakina-50 px-2.5 py-0.5 rounded-full border border-sakina-200">
+                                            {sp.experience_years} سنوات خبرة
+                                        </span>
                                     </div>
+
+                                    <p className="text-xs font-bold text-sakina-600 mb-3">
+                                        {sp.title} • {sp.specialty}
+                                    </p>
 
                                     <p className="text-sm text-gray-600 leading-relaxed mb-4">
                                         {sp.bio}
                                     </p>
 
                                     {sp.certificates && (
-                                        <div className="p-3 rounded-xl bg-cream-50 border border-cream-200 text-xs text-gray-600 mb-4">
-                                            <span className="font-bold text-sakina-800">🎓 الشهادات: </span>
+                                        <div className="p-3 rounded-xl bg-sakina-50/70 border border-sakina-200 text-xs text-sakina-900 mb-4">
+                                            <span className="font-bold">🎓 الشهادات: </span>
                                             {sp.certificates}
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="pt-4 border-t border-cream-100 space-y-2.5">
-                                    <div className="flex items-center justify-between text-xs text-gray-500 font-semibold">
-                                        <span>الخبرة العملية</span>
-                                        <span className="text-sakina-700 font-bold">{sp.experience_years} سنوات</span>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => setSelectedSpecialist(sp)}
-                                        className="w-full py-2.5 rounded-xl bg-sakina-700 text-white text-center text-xs font-bold hover:bg-sakina-600 transition"
+                                <div className="pt-4 border-t border-cream-200">
+                                    <a
+                                        href={`tel:${sp.contact_phone}`}
+                                        className="block w-full py-3 rounded-full bg-sakina-700 text-white text-center text-sm font-bold hover:bg-sakina-600 transition shadow-sm"
                                     >
-                                        📩 طلب تواصل / حجز أولي
-                                    </button>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <a
-                                            href={`tel:${sp.contact_phone}`}
-                                            className="py-2 rounded-xl bg-sakina-50 text-sakina-700 border border-sakina-200 text-center text-xs font-bold hover:bg-sakina-100 transition"
-                                        >
-                                            📞 {sp.contact_phone}
-                                        </a>
-                                        <a
-                                            href={`https://wa.me/967${sp.contact_phone}`}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-center text-xs font-bold hover:bg-emerald-100 transition"
-                                        >
-                                            💬 واتساب
-                                        </a>
-                                    </div>
+                                        📞 {sp.contact_phone}
+                                    </a>
                                 </div>
                             </div>
                         ))}
                     </div>
                 )}
             </div>
-
-            <ConsultationModal
-                specialist={selectedSpecialist}
-                onClose={() => setSelectedSpecialist(null)}
-            />
         </SakinaLayout>
     );
 }

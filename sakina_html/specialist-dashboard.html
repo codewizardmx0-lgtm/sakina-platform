@@ -12,14 +12,14 @@
 
     <main class="container">
         <div class="dashboard-layout">
-            <!-- القائمة الجانبية للمستشار -->
+            <!-- القائمة الجانبية للمستشار (تم حذف طلبات التواصل الواردة حسب المراجعة 1) -->
             <aside class="sidebar-card">
-                <div style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--cream-200);">
+                <div style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--cream-200); text-align: center;">
+                    <img id="sp-dash-avatar" src="images/sp-ahmad.jpg" alt="" class="specialist-avatar-img" style="width: 78px; height: 78px; margin-bottom: 8px;">
                     <h2 id="sp-welcome-name" style="font-size: 16px; font-weight: 800; color: var(--sakina-800);"></h2>
                     <span id="sp-approval-badge" class="badge" style="margin-top: 6px;"></span>
                 </div>
-                <button type="button" class="sidebar-btn active" onclick="switchSpTab('requests', this)">📩 طلبات التواصل الواردة</button>
-                <button type="button" class="sidebar-btn" onclick="switchSpTab('articles', this)">✍️ المقالات التوعوية</button>
+                <button type="button" class="sidebar-btn active" onclick="switchSpTab('articles', this)">✍️ المقالات التوعوية</button>
                 <button type="button" class="sidebar-btn" onclick="switchSpTab('profile', this)">👨‍⚕️ ملفي المهني</button>
             </aside>
 
@@ -34,9 +34,9 @@
     <script src="js/main.js"></script>
     <script>
         /* ==============================================================
-           لوحة تحكم المستشار النفسي
+           لوحة تحكم المستشار النفسي (بعد حذف طلبات التواصل الواردة)
            ============================================================== */
-        let activeSpTab = 'requests';
+        let activeSpTab = 'articles';
         let currentSpProfile = null;
 
         document.addEventListener('DOMContentLoaded', function () {
@@ -60,6 +60,7 @@
             const user = getCurrentUser();
             currentSpProfile = data.specialists.find(s => s.user_id === user.id) || data.specialists[0];
 
+            document.getElementById('sp-dash-avatar').src = currentSpProfile.image || 'images/sp-ahmad.jpg';
             document.getElementById('sp-welcome-name').textContent = 'مرحباً، ' + user.name;
             const badge = document.getElementById('sp-approval-badge');
             if (currentSpProfile.is_approved) {
@@ -72,43 +73,8 @@
 
             const panel = document.getElementById('sp-main-panel');
 
-            // التبويب 1: طلبات التواصل الواردة
-            if (activeSpTab === 'requests') {
-                const reqs = data.consultations.filter(c => c.specialist_id === currentSpProfile.id);
-                panel.innerHTML = `
-                    <div class="card">
-                        <h1 style="font-size: 20px; font-weight: 800; color: var(--sakina-800); margin-bottom: 16px;">
-                            📩 طلبات التواصل والاستشارة الأولية (${reqs.length})
-                        </h1>
-                        ${reqs.length === 0 ? '<p style="color: var(--text-muted);">لا توجد طلبات تواصل واردة حالياً.</p>' : reqs.map(r => `
-                            <div style="padding: 16px; border-radius: 14px; border: 1px solid var(--cream-200); background: var(--cream-50); margin-bottom: 12px;">
-                                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
-                                    <div>
-                                        <strong style="color: var(--sakina-900);">${r.beneficiary_name}</strong>
-                                        <span class="badge badge-sakina" style="margin-right: 6px;">${r.status}</span>
-                                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-                                            📞 ${r.beneficiary_phone} • ⏰ ${r.preferred_time}
-                                            ${r.assessment_score !== null ? `• 📊 نتيجة التقييم: ${r.assessment_score}/42` : ''}
-                                        </p>
-                                    </div>
-                                    <div style="display: flex; gap: 6px;">
-                                        <button type="button" onclick="updateConsultStatus(${r.id}, 'contacted')" class="btn btn-secondary btn-sm">تم التواصل</button>
-                                        <button type="button" onclick="updateConsultStatus(${r.id}, 'completed')" class="btn btn-primary btn-sm">مكتمل</button>
-                                    </div>
-                                </div>
-                                ${r.notes ? `<p style="font-size: 13px; color: #374151; margin-bottom: 8px;">ملاحظة المستفيد: "${r.notes}"</p>` : ''}
-                                <div style="display: flex; gap: 8px;">
-                                    <input type="text" id="sp-note-${r.id}" value="${r.specialist_notes || ''}" class="form-control" placeholder="ملاحظة المتابعة الخاصة بالمستشار...">
-                                    <button type="button" onclick="saveSpNote(${r.id})" class="btn btn-secondary btn-sm">حفظ</button>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                `;
-            }
-
-            // التبويب 2: كتابة وعرض المقالات
-            else if (activeSpTab === 'articles') {
+            // التبويب 1: كتابة وعرض المقالات
+            if (activeSpTab === 'articles') {
                 const myArticles = data.articles.filter(a => a.author_id === user.id);
                 panel.innerHTML = `
                     <div style="display: flex; flex-direction: column; gap: 20px;">
@@ -160,7 +126,7 @@
                 `;
             }
 
-            // التبويب 3: تعديل الملف المهني
+            // التبويب 2: تعديل الملف المهني
             else if (activeSpTab === 'profile') {
                 panel.innerHTML = `
                     <div class="card">
@@ -180,7 +146,7 @@
                                     <input type="number" id="prof-exp" value="${currentSpProfile.experience_years}" class="form-control" required>
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">رقم التواصل</label>
+                                    <label class="form-label">رقم الاتصال الهاتفي</label>
                                     <input type="text" id="prof-phone" value="${currentSpProfile.contact_phone}" class="form-control" required>
                                 </div>
                             </div>
@@ -199,22 +165,6 @@
             }
         }
 
-        function updateConsultStatus(id, status) {
-            const data = getSakinaData();
-            const req = data.consultations.find(c => c.id === id);
-            if (req) req.status = status;
-            saveSakinaData(data);
-            renderSpecialistDashboard();
-        }
-
-        function saveSpNote(id) {
-            const data = getSakinaData();
-            const req = data.consultations.find(c => c.id === id);
-            if (req) req.specialist_notes = document.getElementById('sp-note-' + id).value;
-            saveSakinaData(data);
-            alert('✅ تم حفظ الملاحظة.');
-        }
-
         function submitNewArticle(e) {
             e.preventDefault();
             const data = getSakinaData();
@@ -228,6 +178,7 @@
                 summary: document.getElementById('art-summary').value.trim(),
                 content: document.getElementById('art-content').value.trim(),
                 reading_time: 3,
+                image: 'images/art-counseling.jpg',
                 status: 'pending'
             });
             saveSakinaData(data);

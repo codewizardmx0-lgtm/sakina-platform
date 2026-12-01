@@ -184,66 +184,11 @@ function injectSharedModals() {
                     </div>
                     <button type="button" class="modal-close" onclick="closeArticleModal()">✕</button>
                 </div>
+                <img id="art-modal-img" src="" alt="" style="width: 100%; height: 210px; object-fit: cover; border-radius: 14px; margin-bottom: 14px; display: none; border: 1px solid var(--cream-200);">
                 <div id="art-modal-content" style="border-top: 1px solid var(--cream-200); padding-top: 16px; white-space: pre-line; line-height: 1.9; font-size: 15px; color: #374151;"></div>
                 <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--cream-200); text-align: left;">
                     <button type="button" class="btn btn-primary" onclick="closeArticleModal()">إغلاق</button>
                 </div>
-            </div>
-        </div>
-
-        <!-- نافذة طلب تواصل واستشارة أولية -->
-        <div id="consultation-modal" class="modal-backdrop" onclick="closeConsultationModal()">
-            <div class="modal-box" style="max-width: 500px;" onclick="event.stopPropagation()">
-                <div class="modal-header">
-                    <div>
-                        <span class="badge badge-sakina">📩 طلب تواصل أولي سري</span>
-                        <h3 id="consult-sp-name" style="font-size: 20px; font-weight: 800; color: var(--sakina-800); margin-top: 8px;"></h3>
-                        <p id="consult-sp-spec" style="font-size: 12px; color: var(--text-muted);"></p>
-                    </div>
-                    <button type="button" class="modal-close" onclick="closeConsultationModal()">✕</button>
-                </div>
-
-                <form id="consultation-form" onsubmit="submitConsultationForm(event)">
-                    <input type="hidden" id="consult-sp-id">
-                    <input type="hidden" id="consult-assessment-id">
-
-                    <div class="form-group">
-                        <label class="form-label">الاسم (أو اسم مستعار للخصوصية)</label>
-                        <input type="text" id="consult-name" class="form-control" required>
-                    </div>
-
-                    <div class="grid-2" style="gap: 12px;">
-                        <div class="form-group">
-                            <label class="form-label">رقم التواصل / واتساب</label>
-                            <input type="text" id="consult-phone" class="form-control" placeholder="77xxxxxxx" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">الوقت المفضل للتواصل</label>
-                            <select id="consult-time" class="form-control">
-                                <option value="الصباح (9:00 - 12:00)">الصباح (9:00 - 12:00)</option>
-                                <option value="الظهيرة (1:00 - 4:00)">الظهيرة (1:00 - 4:00)</option>
-                                <option value="المساء (5:00 - 8:00)" selected>المساء (5:00 - 8:00)</option>
-                                <option value="أي وقت مناسب">أي وقت مناسب</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">ملاحظة مختصرة للمستشار (اختياري)</label>
-                        <textarea id="consult-notes" rows="3" class="form-control" placeholder="اكتب باختصار ما تشعر به أو سبب طلب التواصل..."></textarea>
-                    </div>
-
-                    <div id="consult-consent-box" class="form-group" style="display: none;">
-                        <label style="display: flex; align-items: flex-start; gap: 8px; padding: 12px; border-radius: 12px; background: var(--sakina-50); border: 1px solid var(--sakina-200); font-size: 12px; cursor: pointer;">
-                            <input type="checkbox" id="consult-share-check" checked style="margin-top: 3px;">
-                            <span><strong>موافقة الخصوصية:</strong> أوافق على مشاركة نتيجة تقييمي النفسي الحالي مع هذا المختص لتسهيل فهم حالتي.</span>
-                        </label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-block" style="padding: 13px;">
-                        إرسال طلب التواصل الآمن
-                    </button>
-                </form>
             </div>
         </div>
     `;
@@ -323,74 +268,17 @@ function openArticleModal(articleId) {
     document.getElementById('art-modal-cat').textContent = article.category;
     document.getElementById('art-modal-title').textContent = article.title;
     document.getElementById('art-modal-meta').textContent = `بقلم: ${article.author_name} • وقت القراءة: ${article.reading_time} دقائق`;
+    const imgEl = document.getElementById('art-modal-img');
+    if (article.image) {
+        imgEl.src = article.image;
+        imgEl.style.display = 'block';
+    } else {
+        imgEl.style.display = 'none';
+    }
     document.getElementById('art-modal-content').textContent = article.content;
     document.getElementById('article-modal').classList.add('open');
 }
 
 function closeArticleModal() {
     document.getElementById('article-modal').classList.remove('open');
-}
-
-/* ---------- منطق نافذة طلب الاستشارة ---------- */
-function openConsultationModal(specialistId, assessmentId = null) {
-    const data = getSakinaData();
-    const sp = data.specialists.find(s => s.id === specialistId);
-    if (!sp) return;
-
-    const user = getCurrentUser();
-    document.getElementById('consult-sp-id').value = sp.id;
-    document.getElementById('consult-assessment-id').value = assessmentId || '';
-    document.getElementById('consult-sp-name').textContent = 'طلب استشارة مع ' + sp.name;
-    document.getElementById('consult-sp-spec').textContent = sp.specialty;
-    document.getElementById('consult-name').value = user ? user.name : '';
-    document.getElementById('consult-phone').value = user ? (user.phone || '') : '';
-    document.getElementById('consult-notes').value = '';
-
-    // إظهار خيار موافقة مشاركة نتيجة التقييم فقط إذا كان هناك تقييم مرتبط
-    document.getElementById('consult-consent-box').style.display = assessmentId ? 'block' : 'none';
-    document.getElementById('consultation-modal').classList.add('open');
-}
-
-function closeConsultationModal() {
-    document.getElementById('consultation-modal').classList.remove('open');
-}
-
-function submitConsultationForm(e) {
-    e.preventDefault();
-    const data = getSakinaData();
-    const spId = Number(document.getElementById('consult-sp-id').value);
-    const sp = data.specialists.find(s => s.id === spId);
-    const assessmentIdRaw = document.getElementById('consult-assessment-id').value;
-    const assessmentId = assessmentIdRaw ? Number(assessmentIdRaw) : null;
-    const shareAssessment = assessmentId ? document.getElementById('consult-share-check').checked : false;
-
-    let assessmentScore = null;
-    if (assessmentId && shareAssessment) {
-        const found = data.assessments.find(a => a.id === assessmentId);
-        if (found) assessmentScore = found.total_score;
-    }
-
-    const user = getCurrentUser();
-    const newReq = {
-        id: Date.now(),
-        user_id: user ? user.id : null,
-        specialist_id: sp.id,
-        specialist_name: sp.name,
-        assessment_id: shareAssessment ? assessmentId : null,
-        assessment_score: assessmentScore,
-        share_assessment: shareAssessment,
-        beneficiary_name: document.getElementById('consult-name').value.trim(),
-        beneficiary_phone: document.getElementById('consult-phone').value.trim(),
-        preferred_time: document.getElementById('consult-time').value,
-        notes: document.getElementById('consult-notes').value.trim(),
-        specialist_notes: '',
-        status: 'pending',
-        created_at: new Date().toISOString().slice(0, 10)
-    };
-
-    data.consultations.unshift(newReq);
-    saveSakinaData(data);
-
-    closeConsultationModal();
-    alert('✅ تم إرسال طلب التواصل الآمن بنجاح! سيتواصل معك المستشار في الوقت المفضل.');
 }

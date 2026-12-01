@@ -15,7 +15,7 @@
             <!-- القائمة الجانبية للإدارة -->
             <aside class="sidebar-card">
                 <div style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--cream-200);">
-                    <h2 style="font-size: 16px; font-weight: 800; color: var(--sakina-800);">⚙️ لوحة الإدارة</h2>
+                    <h2 style="font-size: 16px; font-weight: 800; color: var(--sakina-800);">⚙️ بوابة الإدارة والتحكم</h2>
                     <p style="font-size: 12px; color: var(--text-muted);">التحكم الكامل بمنصة سكينة</p>
                 </div>
                 <button type="button" class="sidebar-btn active" onclick="switchAdminTab('overview', this)">📊 نظرة عامة والتحليلات</button>
@@ -37,7 +37,8 @@
     <script src="js/main.js"></script>
     <script>
         /* ==============================================================
-           لوحة تحكم الإدارة (Admin Dashboard)
+           لوحة تحكم الإدارة (تم حذف طلبات الاستشارة حسب المراجعة 1،
+           والاستفادة من تصميمات مقترح 1-4)
            ============================================================== */
         let activeAdminTab = 'overview';
 
@@ -64,26 +65,26 @@
             const beneficiariesCount = data.users.filter(u => u.role === 'beneficiary').length;
             const approvedSpCount = data.specialists.filter(s => s.is_approved).length;
             const totalAssessments = data.assessments.length;
-            const totalConsultations = data.consultations.length;
+            const approvedArticlesCount = data.articles.filter(a => a.status === 'approved').length;
 
-            // بطاقات الإحصائيات العلوية (KPI)
+            // بطاقات الإحصائيات العلوية (KPI) بدون طلبات التواصل
             const kpiHTML = `
                 <div class="grid-4" style="margin-bottom: 24px;">
                     <div class="card" style="padding: 18px;">
-                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">المستفيدون المسجلون</div>
+                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">👥 المستفيدون المسجلون</div>
                         <div style="font-size: 28px; font-weight: 800; color: var(--sakina-800);">${beneficiariesCount}</div>
                     </div>
                     <div class="card" style="padding: 18px;">
-                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">المستشارون المعتمدون</div>
+                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">🩺 المستشارون المعتمدون</div>
                         <div style="font-size: 28px; font-weight: 800; color: var(--sakina-600);">${approvedSpCount}</div>
                     </div>
                     <div class="card" style="padding: 18px;">
-                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">التقييمات المنجزة</div>
+                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">📋 التقييمات المنجزة</div>
                         <div style="font-size: 28px; font-weight: 800; color: var(--sakina-800);">${totalAssessments}</div>
                     </div>
                     <div class="card" style="padding: 18px;">
-                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">طلبات التواصل</div>
-                        <div style="font-size: 28px; font-weight: 800; color: #D97706;">${totalConsultations}</div>
+                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700;">📖 المقالات المنشورة</div>
+                        <div style="font-size: 28px; font-weight: 800; color: #059669;">${approvedArticlesCount}</div>
                     </div>
                 </div>
             `;
@@ -132,30 +133,32 @@
                 `;
             }
 
-            // 2. المستشارون والاعتماد
+            // 2. المستشارون والاعتماد (بطاقات مع الصور مثل مقترح 3)
             else if (activeAdminTab === 'specialists') {
                 panel.innerHTML = kpiHTML + `
                     <div class="card">
-                        <h2 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 16px;">🩺 إدارة واعتماد المستشارين</h2>
-                        <div class="table-wrap">
-                            <table class="data-table">
-                                <thead><tr><th>الاسم</th><th>التخصص</th><th>الخبرة</th><th>الحالة</th><th>إجراء</th></tr></thead>
-                                <tbody>
-                                    ${data.specialists.map(sp => `
-                                        <tr>
-                                            <td><strong>${sp.name}</strong><div style="font-size:11px; color:var(--text-muted);">${sp.contact_phone}</div></td>
-                                            <td>${sp.specialty}</td>
-                                            <td>${sp.experience_years} سنوات</td>
-                                            <td><span class="badge ${sp.is_approved ? 'badge-emerald' : 'badge-amber'}">${sp.is_approved ? 'معتمد ✓' : 'بانتظار الاعتماد'}</span></td>
-                                            <td>
-                                                <button type="button" onclick="toggleSpecialistApprove(${sp.id})" class="btn btn-sm ${sp.is_approved ? 'btn-danger' : 'btn-primary'}">
-                                                    ${sp.is_approved ? 'إلغاء الاعتماد' : 'اعتماد الآن'}
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
+                        <h2 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 16px;">🌿 اعتماد وإدارة المستشارين النفسيين 🌿</h2>
+                        <div class="grid-2">
+                            ${data.specialists.map(sp => `
+                                <div class="card" style="padding: 18px; border: 1px solid var(--sakina-200);">
+                                    <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
+                                        <img src="${sp.image || 'images/sp-ahmad.jpg'}" alt="${sp.name}" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--sakina-200);">
+                                        <div style="flex: 1;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                <strong style="color: var(--sakina-800);">${sp.name}</strong>
+                                                <span class="badge ${sp.is_approved ? 'badge-emerald' : 'badge-amber'}">${sp.is_approved ? 'معتمد ✓' : 'بانتظار الاعتماد'}</span>
+                                            </div>
+                                            <div style="font-size: 12px; color: var(--text-muted);">${sp.specialty} • خبرة ${sp.experience_years} سنوات</div>
+                                            <div style="font-size: 12px; color: var(--sakina-700); margin-top: 2px;">📞 ${sp.contact_phone}</div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; gap: 8px;">
+                                        <button type="button" onclick="toggleSpecialistApprove(${sp.id})" class="btn btn-sm ${sp.is_approved ? 'btn-amber' : 'btn-primary'}" style="flex: 1;">
+                                            ${sp.is_approved ? '⏸️ إيقاف الظهور' : '✓ اعتماد الآن'}
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
                         </div>
                     </div>
                 `;
@@ -189,7 +192,7 @@
                 `;
             }
 
-            // 4. أسئلة المقياس
+            // 4. أسئلة المقياس (مثل مقترح 1)
             else if (activeAdminTab === 'questions') {
                 panel.innerHTML = kpiHTML + `
                     <div class="card" style="margin-bottom: 20px;">
@@ -205,45 +208,57 @@
                         </form>
                     </div>
                     <div class="card">
-                        <h2 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 14px;">📋 الأسئلة الحالية (${data.questions.length})</h2>
-                        ${data.questions.map((q, idx) => `
-                            <div style="padding: 10px 0; border-bottom: 1px solid var(--cream-200); display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                                <div>
-                                    <span class="badge badge-sakina">${q.category_label}</span>
-                                    <span style="font-size: 14px; font-weight: 700; margin-right: 8px;">${idx + 1}. ${q.question_text}</span>
+                        <h2 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 14px;">🌿 إدارة أسئلة المقياس النفسي (${data.questions.length})</h2>
+                        <div class="grid-2" style="gap: 12px;">
+                            ${data.questions.map((q, idx) => `
+                                <div style="padding: 14px; border: 1px solid var(--cream-200); border-radius: 14px; background: var(--cream-50); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+                                    <div>
+                                        <span class="badge badge-sakina">${q.category_label}</span>
+                                        <p style="font-size: 13px; font-weight: 700; margin-top: 8px; color: var(--sakina-900);">${idx + 1}. ${q.question_text}</p>
+                                    </div>
+                                    <div style="text-align: left;">
+                                        <button type="button" onclick="deleteQuestion(${q.id})" class="btn btn-danger btn-sm">🗑️ حذف</button>
+                                    </div>
                                 </div>
-                                <button type="button" onclick="deleteQuestion(${q.id})" class="btn btn-danger btn-sm">حذف</button>
-                            </div>
-                        `).join('')}
+                            `).join('')}
+                        </div>
                     </div>
                 `;
             }
 
-            // 5. قواعد احتساب الدرجات
+            // 5. قواعد احتساب الدرجات (بطاقات ملونة مثل مقترح 2)
             else if (activeAdminTab === 'rules') {
+                const ruleColors = {
+                    low: { border: '#10B981', badge: 'badge-emerald' },
+                    moderate: { border: '#F59E0B', badge: 'badge-amber' },
+                    high: { border: '#E11D48', badge: 'badge-rose' }
+                };
                 panel.innerHTML = kpiHTML + `
                     <div class="card">
-                        <h2 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 16px;">⚖️ قواعد احتساب الدرجات والتوصيات</h2>
-                        ${data.scoringRules.map(r => `
-                            <div style="padding: 16px; border: 1px solid var(--cream-200); border-radius: 14px; margin-bottom: 12px;">
-                                <div style="font-weight: 800; color: var(--sakina-800); margin-bottom: 10px;">${r.label}</div>
-                                <div class="grid-2" style="gap: 10px; margin-bottom: 10px;">
-                                    <div>
-                                        <label class="form-label">الحد الأدنى للدرجة</label>
-                                        <input type="number" id="rule-min-${r.id}" value="${r.min_score}" class="form-control">
+                        <h2 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 16px;">⚖️ قواعد احتساب الدرجات والتصنيف التلقائي</h2>
+                        ${data.scoringRules.map(r => {
+                            const rc = ruleColors[r.level] || ruleColors.low;
+                            return `
+                                <div style="padding: 18px; border: 1px solid var(--cream-200); border-right: 6px solid ${rc.border}; border-radius: 16px; margin-bottom: 14px; background: var(--cream-50);">
+                                    <div style="margin-bottom: 10px;"><span class="badge ${rc.badge}" style="font-size: 13px;">${r.label}</span></div>
+                                    <div class="grid-2" style="gap: 10px; margin-bottom: 10px;">
+                                        <div>
+                                            <label class="form-label">من درجة</label>
+                                            <input type="number" id="rule-min-${r.id}" value="${r.min_score}" class="form-control">
+                                        </div>
+                                        <div>
+                                            <label class="form-label">إلى درجة</label>
+                                            <input type="number" id="rule-max-${r.id}" value="${r.max_score}" class="form-control">
+                                        </div>
                                     </div>
-                                    <div>
-                                        <label class="form-label">الحد الأعلى للدرجة</label>
-                                        <input type="number" id="rule-max-${r.id}" value="${r.max_score}" class="form-control">
+                                    <div class="form-group">
+                                        <label class="form-label">نص التوصية</label>
+                                        <textarea id="rule-rec-${r.id}" rows="2" class="form-control">${r.recommendation}</textarea>
                                     </div>
+                                    <button type="button" onclick="saveScoringRule(${r.id})" class="btn btn-primary btn-sm">حفظ القاعدة</button>
                                 </div>
-                                <div class="form-group">
-                                    <label class="form-label">نص التوصية</label>
-                                    <textarea id="rule-rec-${r.id}" rows="2" class="form-control">${r.recommendation}</textarea>
-                                </div>
-                                <button type="button" onclick="saveScoringRule(${r.id})" class="btn btn-primary btn-sm">حفظ القاعدة</button>
-                            </div>
-                        `).join('')}
+                            `;
+                        }).join('')}
                     </div>
                 `;
             }
@@ -252,7 +267,7 @@
             else if (activeAdminTab === 'users') {
                 panel.innerHTML = kpiHTML + `
                     <div class="card">
-                        <h2 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 16px;">👥 إدارة المستخدمين (${data.users.length})</h2>
+                        <h2 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 16px;">👥 قائمة الحسابات المسجلة (${data.users.length})</h2>
                         <div class="table-wrap">
                             <table class="data-table">
                                 <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead>
@@ -347,7 +362,6 @@
             renderAdminDashboard();
         }
 
-        // تصدير التقييمات المجهولة بصيغة CSV
         function exportCSV() {
             const data = getSakinaData();
             let csv = '\uFEFFID,Date,Mood,Anxiety,Burnout,Total,Severity\n';

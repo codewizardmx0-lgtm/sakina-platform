@@ -25,10 +25,22 @@ export default function Register() {
         <SakinaLayout>
             <Head title="إنشاء حساب جديد - منصة سكينة" />
 
-            <div className="max-w-5xl mx-auto px-4 py-10 sm:py-12">
-                <div className="bg-white rounded-3xl shadow-xl shadow-sakina-900/5 border border-cream-200 overflow-hidden grid grid-cols-1 md:grid-cols-12">
-                    {/* Form Side */}
-                    <div className="md:col-span-7 p-6 sm:p-10">
+            <div className="relative min-h-[calc(100vh-140px)] flex items-center justify-center px-4 py-8 sm:py-12 overflow-hidden">
+                <img
+                    src="/images/bg-watercolor.jpg"
+                    alt="خلفية سكينة الهادئة"
+                    className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-cream-50/40" />
+
+                <div className="relative z-10 max-w-xl w-full bg-white/92 backdrop-blur-md rounded-3xl shadow-2xl shadow-sakina-900/10 border border-white/80 p-6 sm:p-8">
+                    <div className="rounded-2xl overflow-hidden border border-cream-200 mb-6 bg-cream-50">
+                        <img
+                            src="/images/hero-couple.jpg"
+                            alt="هنا يمكنك أن تكون على طبيعتك"
+                            className="w-full aspect-[16/9] object-contain sm:object-cover"
+                        />
+                    </div>
                         {/* Tabs */}
                         <div className="flex gap-2 p-1 bg-cream-100 rounded-2xl mb-6">
                             <Link
@@ -181,37 +193,6 @@ export default function Register() {
                             <span>🛡️</span>
                             <span>بياناتك مشفرة ولا تظهر للمختصين إلا بإذنك</span>
                         </div>
-                    </div>
-
-                    {/* Right Calming Visual Side */}
-                    <div className="md:col-span-5 relative overflow-hidden bg-sakina-700 text-white p-8 flex flex-col justify-between items-center text-center">
-                        <img
-                            src="/images/auth-calm.jpg"
-                            alt="سكينة"
-                            className="absolute inset-0 w-full h-full object-cover opacity-35"
-                        />
-                        <div className="relative z-10 flex flex-col justify-between items-center h-full">
-                            <SakinaLogo light />
-                            <div className="my-8 space-y-4">
-                                <div className="w-32 h-32 mx-auto rounded-full overflow-hidden border-2 border-white/50 shadow-lg">
-                                    <img
-                                        src="/images/auth-calm.jpg"
-                                        alt="الهدوء النفسي"
-                                        className="w-full h-full object-cover"
-                                    />
-                                </div>
-                                <h2 className="text-2xl font-extrabold leading-relaxed drop-shadow-sm">
-                                    &ldquo;هنا... يمكنك أن تكون على طبيعتك&rdquo;
-                                </h2>
-                                <p className="text-sm text-sakina-50 leading-relaxed">
-                                    انضم الآن واحتفظ بسجل تقييماتك النفسية لمتابعة تطور صحتك النفسية بأمان.
-                                </p>
-                            </div>
-                            <div className="text-xs text-sakina-100">
-                                بيئة رقمية دافئة وآمنة
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </SakinaLayout>

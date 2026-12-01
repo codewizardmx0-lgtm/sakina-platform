@@ -30,7 +30,7 @@
                     <!-- نموذج تسجيل الدخول -->
                     <form id="login-form" onsubmit="handleLogin(event)">
                         <h1 style="font-size: 22px; font-weight: 800; color: var(--sakina-800); margin-bottom: 6px;">أهلاً بعودتك إلى سكينة</h1>
-                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">سجل دخولك لمتابعة تقييماتك النفسية أو لوحتك الخاصة</p>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">سجل دخولك لبدء التقييم النفسي ومتابعة لوحتك الخاصة</p>
 
                         <div class="form-group">
                             <label class="form-label">البريد الإلكتروني</label>
@@ -43,7 +43,7 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-block" style="padding: 12px; margin-top: 8px;">
-                            دخول إلى المنصة
+                            🔒 دخول آمن
                         </button>
 
                         <!-- أزرار تعبئة الحسابات التجريبية لتسهيل العرض والمناقشة -->
@@ -62,7 +62,7 @@
                     <!-- نموذج إنشاء حساب جديد -->
                     <form id="register-form" onsubmit="handleRegister(event)" style="display: none;">
                         <h1 style="font-size: 22px; font-weight: 800; color: var(--sakina-800); margin-bottom: 6px;">إنشاء حساب جديد</h1>
-                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">انضم إلى منصة سكينة لحفظ تقييماتك ومتابعة حالتك بسرية تامة</p>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">أنشئ حسابك للبدء في رحلتك نحو راحة البال</p>
 
                         <div class="form-group">
                             <label class="form-label">الاسم الكامل (أو اسم مستعار)</label>
@@ -80,7 +80,7 @@
                                 <input type="text" id="reg-phone" class="form-control" placeholder="77xxxxxxx">
                             </div>
                             <div class="form-group">
-                                <label class="form-label">نوع الحساب</label>
+                                <label class="form-label">نوع المستخدم</label>
                                 <select id="reg-role" class="form-control">
                                     <option value="beneficiary">مستفيد</option>
                                     <option value="specialist">مستشار نفسي</option>
@@ -99,14 +99,14 @@
                     </form>
                 </div>
 
-                <!-- الجانب الأيسر: الصورة الهادئة -->
+                <!-- الجانب الأيسر: الرسمة المائية الهادئة للرجل والمرأة -->
                 <div style="background: var(--sakina-800); color: #fff; position: relative; min-height: 360px; display: flex; flex-direction: column; justify-content: flex-end;">
-                    <img src="images/auth-calm.jpg" alt="سكينة" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45;">
+                    <img src="images/hero-couple.jpg" alt="سكينة" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.75;">
                     <div style="position: relative; padding: 32px; background: linear-gradient(to top, rgba(14,43,34,0.92), transparent);">
-                        <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; margin-bottom: 10px;">🔒 خصوصية تامة 100%</span>
-                        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;">رحلتك نحو الاتزان النفسي تبدأ بخطوة</h2>
+                        <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; margin-bottom: 10px;">🔒 بياناتك مشفرة ولا تظهر للمختصين إلا بإذنك</span>
+                        <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;">&ldquo;هنا... يمكنك أن تكون على طبيعتك&rdquo;</h2>
                         <p style="font-size: 13px; color: var(--sakina-100);">
-                            بياناتك وتقييماتك مشفرة ومحفوظة بسرية، ويمكنك مشاركتها مع المختص فقط عند رغبتك.
+                            سجل دخولك لحفظ نتائج تقييمك النفسي ومتابعة تطور حالتك عبر الزمن بسرية تامة.
                         </p>
                     </div>
                 </div>
@@ -119,14 +119,12 @@
     <script src="js/data.js"></script>
     <script src="js/main.js"></script>
     <script>
-        /* ==============================================================
-           منطق تسجيل الدخول وإنشاء الحساب
-           ============================================================== */
+        let redirectTarget = '';
+
         document.addEventListener('DOMContentLoaded', function () {
             const params = new URLSearchParams(window.location.search);
-            if (params.get('tab') === 'register') {
-                switchAuthTab('register');
-            }
+            redirectTarget = params.get('redirect') || '';
+            if (params.get('tab') === 'register') switchAuthTab('register');
             if (params.get('role') === 'specialist') fillDemo('ahmad@sakina.com');
             if (params.get('role') === 'admin') fillDemo('admin@sakina.com');
         });
@@ -162,6 +160,10 @@
         }
 
         function redirectByRole(user) {
+            if (redirectTarget) {
+                window.location.href = redirectTarget;
+                return;
+            }
             if (user.role === 'admin') window.location.href = 'admin-dashboard.html';
             else if (user.role === 'specialist') window.location.href = 'specialist-dashboard.html';
             else window.location.href = 'profile.html';
@@ -213,11 +215,13 @@
                 password: document.getElementById('reg-password').value,
                 role: role,
                 phone: phone || '770000000',
+                gender: 'غير محدد',
+                city: 'صنعاء',
+                joined_at: '2026',
                 is_active: true
             };
             data.users.push(newUser);
 
-            // إذا سجل كمستشار، ننشئ له ملفاً مهنياً قيد الاعتماد من الإدارة
             if (role === 'specialist') {
                 data.specialists.push({
                     id: Date.now() + 1,
@@ -229,6 +233,7 @@
                     bio: 'مستشار مسجل حديثاً في منصة سكينة.',
                     certificates: '',
                     contact_phone: phone || '770000000',
+                    image: 'images/sp-ahmad.jpg',
                     is_approved: false
                 });
             }

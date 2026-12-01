@@ -18,7 +18,7 @@ class SakinaPlatformTest extends TestCase
         $this->seed(SakinaSeeder::class);
 
         $this->get('/')->assertStatus(200);
-        $this->get('/assessment')->assertStatus(200);
+        $this->get('/assessment')->assertRedirect('/login');
         $this->get('/specialists-directory')->assertStatus(200);
         $this->get('/articles')->assertStatus(200);
     }
@@ -26,6 +26,7 @@ class SakinaPlatformTest extends TestCase
     public function test_assessment_calculates_scores_and_redirects_to_result(): void
     {
         $this->seed(SakinaSeeder::class);
+        $beneficiary = User::where('email', 'user@sakina.com')->first();
         $questions = Question::orderBy('order_index')->get();
 
         $answers = [];
@@ -33,7 +34,7 @@ class SakinaPlatformTest extends TestCase
             $answers[$q->id] = 2; // 14 * 2 = 28 (moderate)
         }
 
-        $response = $this->post('/assessment', ['answers' => $answers]);
+        $response = $this->actingAs($beneficiary)->post('/assessment', ['answers' => $answers]);
 
         $response->assertRedirect();
         $this->assertDatabaseHas('assessments', [

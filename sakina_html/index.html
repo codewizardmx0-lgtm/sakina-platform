@@ -13,7 +13,7 @@
     <header id="site-header"></header>
 
     <main>
-        <!-- 1. قسم الترحيب الرئيسي (Hero Section) -->
+        <!-- 1. قسم الترحيب الرئيسي (Hero Section - مطابق لصورة 2 المعتمدة) -->
         <section class="hero-section">
             <div class="container hero-grid">
                 <!-- الجانب الأيمن: النص التعريفي والأزرار -->
@@ -24,8 +24,8 @@
                     </div>
 
                     <h1 class="hero-title">
-                        مساحة آمنة لتهدأ...
-                        <span>وتفهم نفسك</span>
+                        راحتك النفسية تبدأ هنا...
+                        <span>لتهدأ وتفهم نفسك</span>
                     </h1>
 
                     <p class="hero-desc">
@@ -45,24 +45,18 @@
                     </div>
                 </div>
 
-                <!-- الجانب الأيسر: الصورة وبوابة الوصول السريع -->
+                <!-- الجانب الأيسر: اللوحة المائية للرجل والمرأة وبوابة الوصول السريع -->
                 <div>
                     <div class="card">
-                        <div class="hero-image-wrap">
-                            <img src="images/hero-meditation.jpg" alt="مساحة آمنة للهدوء النفسي">
+                        <div class="hero-couple-wrap" style="margin-bottom: 16px;">
+                            <img src="images/hero-couple.jpg" alt="مساحة هادئة للتأمل والسلام الداخلي">
                             <div class="hero-image-caption">
-                                &ldquo;هنا... يمكنك أن تكون على طبيعتك&rdquo;
+                                &ldquo;مساحة هادئة للتأمل والسلام الداخلي — موارد، تمارين، ودعم يومي&rdquo;
                             </div>
                         </div>
 
-                        <div id="hero-portal-box" style="margin-bottom: 14px;">
+                        <div id="hero-portal-box">
                             <!-- يتم تعبئتها عبر JavaScript حسب حالة تسجيل الدخول -->
-                        </div>
-
-                        <div style="border-top: 1px solid var(--cream-200); padding-top: 12px;">
-                            <a href="specialists.html" class="btn btn-amber btn-block btn-sm" style="padding: 10px;">
-                                📞 أرقام المختصين وطلب التواصل المباشر
-                            </a>
                         </div>
                     </div>
                 </div>
@@ -73,7 +67,7 @@
         <section class="section section-soft">
             <div class="container">
                 <div style="text-align: center; margin-bottom: 36px;">
-                    <h2 class="section-title">كيف تعمل سكينة؟</h2>
+                    <h2 class="section-title">🌿 كيف تعمل سكينة؟ 🌿</h2>
                     <p class="section-subtitle">ثلاث خطوات بسيطة للبدء في رحلتك نحو الهدوء والاتزان النفسي</p>
                 </div>
 
@@ -83,7 +77,7 @@
                         <div style="font-size: 30px; margin-bottom: 10px;">📋</div>
                         <h3 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 8px;">أجب على التقييم</h3>
                         <p style="font-size: 14px; color: var(--text-muted);">
-                            أجب عن 14 سؤالاً علمياً مقسمة على محاور المزاج والقلق والضغوط خلال 3 دقائق فقط.
+                            أجب عن 14 سؤالاً علمياً مقسمة على 3 أقسام (المزاج، القلق، التعب والإجهاد) خلال 3 دقائق فقط.
                         </p>
                     </div>
 
@@ -101,14 +95,14 @@
                         <div style="font-size: 30px; margin-bottom: 10px;">🩺</div>
                         <h3 style="font-size: 18px; font-weight: 800; color: var(--sakina-800); margin-bottom: 8px;">تواصل مع مختص</h3>
                         <p style="font-size: 14px; color: var(--text-muted);">
-                            اختر المستشار المناسب من الدليل المعتمد وأرسل طلب تواصل أو اتصل به مباشرة بكل سرية.
+                            اختر المستشار المناسب من الدليل المعتمد واتصل به مباشرة بكل سرية وخصوصية.
                         </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 3. قسم: المقالات التوعوية -->
+        <!-- 3. قسم: المقالات التوعوية (مع رسومات توضيحية) -->
         <section class="section">
             <div class="container">
                 <div class="section-header">
@@ -126,7 +120,7 @@
             </div>
         </section>
 
-        <!-- 4. قسم: المختصون الموصى بهم -->
+        <!-- 4. قسم: المختصون الموصى بهم (مع الصور المائية) -->
         <section class="section section-cream">
             <div class="container">
                 <div class="section-header">
@@ -145,19 +139,16 @@
         </section>
     </main>
 
-    <!-- التذييل السفلي (يتم تعبئته تلقائياً من ملف main.js) -->
+    <!-- التذييل السفلي -->
     <footer id="site-footer"></footer>
 
-    <!-- استدعاء ملفات JavaScript -->
     <script src="js/data.js"></script>
     <script src="js/main.js"></script>
     <script>
-        // كود خاص بالصفحة الرئيسية لعرض البيانات من localStorage
         document.addEventListener('DOMContentLoaded', function () {
             const data = getSakinaData();
             const user = getCurrentUser();
 
-            // تحديث عدد الأسئلة الفعالة
             const activeQuestions = data.questions.filter(q => q.is_active);
             document.getElementById('hero-q-count').textContent = activeQuestions.length;
 
@@ -188,46 +179,39 @@
                 `;
             }
 
-            // 2. عرض أحدث 4 مقالات معتمدة
+            // 2. عرض أحدث 4 مقالات معتمدة مع صورها التوضيحية
             const approvedArticles = data.articles.filter(a => a.status === 'approved').slice(0, 4);
-            const articlesGrid = document.getElementById('home-articles-grid');
-            articlesGrid.innerHTML = approvedArticles.map(art => `
-                <div class="card card-hover" onclick="openArticleModal(${art.id})" style="display: flex; flex-direction: column; justify-content: space-between;">
+            document.getElementById('home-articles-grid').innerHTML = approvedArticles.map(art => `
+                <div class="card card-hover" onclick="openArticleModal(${art.id})" style="padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 11px;">
                             <span class="badge badge-sakina">${art.category}</span>
                             <span style="color: var(--text-muted);">${art.reading_time} دقائق</span>
                         </div>
-                        <h3 style="font-size: 16px; font-weight: 800; color: var(--sakina-800); margin-bottom: 8px;">${art.title}</h3>
-                        <p style="font-size: 13px; color: var(--text-muted);">${art.summary}</p>
+                        ${art.image ? `<img src="${art.image}" alt="${art.title}" class="article-card-img" style="height: 135px;">` : ''}
+                        <h3 style="font-size: 15px; font-weight: 800; color: var(--sakina-800); margin-bottom: 6px;">${art.title}</h3>
+                        <p style="font-size: 12px; color: var(--text-muted);">${art.summary}</p>
                     </div>
-                    <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--cream-100); display: flex; justify-content: space-between; font-size: 12px;">
+                    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--cream-100); display: flex; justify-content: space-between; font-size: 12px;">
                         <span style="color: var(--text-muted);">${art.author_name}</span>
                         <span style="font-weight: 800; color: var(--sakina-600);">اقرأ المزيد</span>
                     </div>
                 </div>
             `).join('');
 
-            // 3. عرض أول 3 مستشارين معتمدين
+            // 3. عرض أول 3 مستشارين معتمدين مع صورهم المائية وزر الاتصال المباشر فقط
             const approvedSpecialists = data.specialists.filter(s => s.is_approved).slice(0, 3);
-            const spGrid = document.getElementById('home-specialists-grid');
-            spGrid.innerHTML = approvedSpecialists.map(sp => `
-                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            document.getElementById('home-specialists-grid').innerHTML = approvedSpecialists.map(sp => `
+                <div class="specialist-card-v2">
                     <div>
-                        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
-                            <div style="width: 48px; height: 48px; border-radius: 14px; background: var(--sakina-100); display: flex; align-items: center; justify-content: center; font-size: 22px;">
-                                👨‍⚕️
-                            </div>
-                            <div>
-                                <h3 style="font-size: 16px; font-weight: 800; color: var(--sakina-800);">${sp.name}</h3>
-                                <p style="font-size: 12px; font-weight: 700; color: var(--sakina-600);">${sp.specialty}</p>
-                            </div>
-                        </div>
+                        <img src="${sp.image || 'images/sp-ahmad.jpg'}" alt="${sp.name}" class="specialist-avatar-img">
+                        <h3 style="font-size: 18px; font-weight: 800; color: var(--sakina-800);">${sp.name}</h3>
+                        <p style="font-size: 12px; font-weight: 700; color: var(--sakina-600); margin-bottom: 10px;">${sp.specialty}</p>
                         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">${sp.bio}</p>
                     </div>
-                    <div style="padding-top: 14px; border-top: 1px solid var(--cream-100); display: flex; justify-content: space-between; align-items: center;">
+                    <div style="padding-top: 14px; border-top: 1px solid var(--cream-200); display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">خبرة ${sp.experience_years} سنوات</span>
-                        <a href="tel:${sp.contact_phone}" class="btn btn-secondary btn-sm">📞 ${sp.contact_phone}</a>
+                        <a href="tel:${sp.contact_phone}" class="btn btn-primary btn-sm">📞 ${sp.contact_phone}</a>
                     </div>
                 </div>
             `).join('');
