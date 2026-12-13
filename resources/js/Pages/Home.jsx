@@ -99,7 +99,7 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                     </h1>
 
                     <p className="text-base text-sakina-900 font-semibold leading-relaxed">
-                        مساحة هادئة للتأمل والسلام الداخلي — تقييم أولي ({questionsCount} سؤالاً)، مقالات توعوية، ودعم يومي
+                        مساحة هادئة للتأمل والسلام الداخلي — تقييم أولي متخصص لـ 6 حالات نفسية، مقالات توعوية، ودعم يومي
                     </p>
 
                     <div className="flex flex-wrap justify-center gap-3 pt-1">
@@ -154,7 +154,7 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                             </h1>
 
                             <p className="text-sm text-gray-700 font-medium leading-relaxed">
-                                منصة سكينة توفر لك تقييماً نفسياً أولياً موثوقاً من {questionsCount} سؤالاً، ومحتوى توعوياً هادئاً، واتصالاً مباشراً بمختصين معتمدين.
+                                منصة سكينة توفر لك تقييماً نفسياً أولياً متخصصاً لـ 6 حالات نفسية، ومحتوى توعوياً هادئاً، واتصالاً مباشراً بمختصين معتمدين.
                             </p>
 
                             <div className="flex flex-wrap gap-2.5">

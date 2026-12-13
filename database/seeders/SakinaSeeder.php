@@ -119,33 +119,20 @@ class SakinaSeeder extends Seeder
             $specialistUsers[] = $user;
         }
 
-        // 4. The 14 Exact Psychological Assessment Questions
-        $questions = [
-            // Mood & Depression (1-5)
-            ['category' => 'mood', 'category_label' => 'المزاج والاكتئاب', 'order_index' => 1, 'question_text' => 'هل تشعر بالحزن أو الإحباط أو اليأس معظم ساعات اليوم؟'],
-            ['category' => 'mood', 'category_label' => 'المزاج والاكتئاب', 'order_index' => 2, 'question_text' => 'هل فقدت الاهتمام أو المتعة في ممارسة الأنشطة التي كنت تستمتع بها عادة؟'],
-            ['category' => 'mood', 'category_label' => 'المزاج والاكتئاب', 'order_index' => 3, 'question_text' => 'هل تواجه صعوبة في النوم (أرق) أو النوم الزائد عن الحد بشكل مستمر؟'],
-            ['category' => 'mood', 'category_label' => 'المزاج والاكتئاب', 'order_index' => 4, 'question_text' => 'هل تشعر بخمول مستمر، نقص في الطاقة، أو تعب جسدي دون مجهود بدني واضح؟'],
-            ['category' => 'mood', 'category_label' => 'المزاج والاكتئاب', 'order_index' => 5, 'question_text' => 'هل تواجه صعوبة في التركيز على المهام اليومية (مثل القراءة أو العمل أو الدراسة)؟'],
+        // 4. All 174 Clinical Questions (6 Conditions + General + Treatment Plan)
+        // Remove legacy generic questions if present so only structured clinical questions remain
+        Question::whereNotIn('section_key', [
+            'general', 'depression', 'anxiety', 'burnout', 'ocd', 'ptsd', 'sleep', 'treatment_plan',
+        ])->delete();
 
-            // Stress & Anxiety (6-10)
-            ['category' => 'anxiety', 'category_label' => 'التوتر والقلق', 'order_index' => 6, 'question_text' => 'هل تشعر بالعصبية، التوتر، أو حدة المزاج بشكل مفرط؟'],
-            ['category' => 'anxiety', 'category_label' => 'التوتر والقلق', 'order_index' => 7, 'question_text' => 'هل تجد صعوبة في التحكم بالخوف أو القلق المستمر بشأن أمور مختلفة؟'],
-            ['category' => 'anxiety', 'category_label' => 'التوتر والقلق', 'order_index' => 8, 'question_text' => 'هل تشعر بضيق أو قلق يمنعك من الاسترخاء والهدوء؟'],
-            ['category' => 'anxiety', 'category_label' => 'التوتر والقلق', 'order_index' => 9, 'question_text' => 'هل تشعر بالقلق الشديد من أن أمراً سيئاً قد يحدث لك أو لعائلتك دون مبرر واضح؟'],
-            ['category' => 'anxiety', 'category_label' => 'التوتر والقلق', 'order_index' => 10, 'question_text' => 'هل تعاني من أعراض جسدية ناتجة عن التوتر (مثل ضربات قلب سريعة، شد عضلي، أو صداع)؟'],
-
-            // Burnout & Pressure (11-14)
-            ['category' => 'burnout', 'category_label' => 'الضغوط والاحتراق', 'order_index' => 11, 'question_text' => 'هل تشعر بالإرهاق النفسي أو الجسدي الشديد بنهاية يوم العمل أو الدراسة؟'],
-            ['category' => 'burnout', 'category_label' => 'الضغوط والاحتراق', 'order_index' => 12, 'question_text' => 'هل تشعر أن الضغوط اليومية تفوق قدرتك على التكيف والتحمل؟'],
-            ['category' => 'burnout', 'category_label' => 'الضغوط والاحتراق', 'order_index' => 13, 'question_text' => 'هل تشعر بضعف الشغف تجاه مسؤولياتك أو رغبة متزايدة في الانعزال عن الآخرين؟'],
-            ['category' => 'burnout', 'category_label' => 'الضغوط والاحتراق', 'order_index' => 14, 'question_text' => 'هل يؤثر التفكير الزائد (Overthinking) في مشاكلك اليومية على جودة حياتك ونومك؟'],
-        ];
-
+        $questions = ClinicalQuestionsData::all();
         foreach ($questions as $q) {
             Question::updateOrCreate(
-                ['order_index' => $q['order_index']],
-                $q + ['is_active' => true]
+                [
+                    'section_key' => $q['section_key'],
+                    'order_index' => $q['order_index'],
+                ],
+                $q
             );
         }
 
@@ -214,36 +201,60 @@ class SakinaSeeder extends Seeder
         if ($beneficiary->assessments()->count() === 0) {
             Assessment::create([
                 'user_id' => $beneficiary->id,
+                'condition_key' => 'depression',
+                'condition_label' => 'الاكتئاب',
+                'symptom_score' => 30,
+                'symptom_max_score' => 42,
+                'impact_score' => 6,
+                'impact_max_score' => 15,
                 'total_score' => 30,
                 'mood_score' => 11,
                 'anxiety_score' => 11,
                 'burnout_score' => 8,
                 'severity_level' => 'high',
-                'recommendation' => 'تشير إجاباتك إلى ارتفاع ملحوظ في مستويات الضغط أو القلق. نوصيك بالتواصل مع أحد المختصين.',
+                'safety_flagged' => false,
+                'safety_level' => 'safe',
+                'recommendation' => 'مؤشر وصفي يشير إلى ارتفاع ملحوظ في تكرار أعراض الاكتئاب، ولا يُعد تشخيصاً طبياً. نوصيك بالتواصل مع أحد المختصين.',
                 'answers' => array_fill(1, 14, 2),
                 'created_at' => now()->subDays(21),
             ]);
 
             $latestAssessment = Assessment::create([
                 'user_id' => $beneficiary->id,
+                'condition_key' => 'anxiety',
+                'condition_label' => 'اضطرابات القلق',
+                'symptom_score' => 36,
+                'symptom_max_score' => 75,
+                'impact_score' => 4,
+                'impact_max_score' => 12,
                 'total_score' => 21,
                 'mood_score' => 6,
                 'anxiety_score' => 9,
                 'burnout_score' => 6,
                 'severity_level' => 'moderate',
-                'recommendation' => 'تشير إجاباتك إلى وجود مؤشرات متوسطة للضغوط النفسية، وتتركز بشكل أكبر في محور (التوتر والقلق). ننصحك بممارسة تمارين الاسترخاء والتنفس العميق أو التواصل مع أحد المختصين.',
+                'safety_flagged' => false,
+                'safety_level' => 'safe',
+                'recommendation' => 'مؤشر وصفي يشير إلى مؤشرات متوسطة في أعراض القلق، ولا يُعد تشخيصاً طبياً. ننصحك بممارسة تمارين الاسترخاء والتنفس العميق.',
                 'answers' => array_fill(1, 14, 1),
                 'created_at' => now()->subDays(7),
             ]);
 
             Assessment::create([
                 'user_id' => $beneficiary->id,
+                'condition_key' => 'sleep',
+                'condition_label' => 'اضطرابات النوم المرتبطة بالحالة النفسية',
+                'symptom_score' => 7,
+                'symptom_max_score' => 24,
+                'impact_score' => 2,
+                'impact_max_score' => 9,
                 'total_score' => 13,
                 'mood_score' => 4,
                 'anxiety_score' => 5,
                 'burnout_score' => 4,
                 'severity_level' => 'low',
-                'recommendation' => 'حالتك النفسية تبدو مستقرة ضمن النطاق الطبيعي. استمر في العادات الصحية وتصفح المقالات التوعوية.',
+                'safety_flagged' => false,
+                'safety_level' => 'safe',
+                'recommendation' => 'مؤشر وصفي يشير إلى انخفاض تكرار أعراض اضطرابات النوم واستقرار عام، ولا يُعد تشخيصاً طبياً.',
                 'answers' => array_fill(1, 14, 1),
                 'created_at' => now()->subDays(1),
             ]);

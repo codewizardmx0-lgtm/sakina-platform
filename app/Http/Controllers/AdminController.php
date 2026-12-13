@@ -28,6 +28,7 @@ class AdminController extends Controller
             'pending_articles' => Article::where('status', 'pending')->count(),
             'total_assessments' => Assessment::count(),
             'high_severity_assessments' => Assessment::where('severity_level', 'high')->count(),
+            'safety_flagged_assessments' => Assessment::where('safety_flagged', true)->count(),
             'total_consultations' => ConsultationRequest::count(),
             'pending_consultations' => ConsultationRequest::where('status', 'pending')->count(),
         ];
@@ -48,7 +49,7 @@ class AdminController extends Controller
         $users = User::latest()->get(['id', 'name', 'email', 'role', 'phone', 'is_active', 'created_at']);
         $specialists = SpecialistProfile::with('user:id,name,email,is_active')->latest()->get();
         $articles = Article::with('author:id,name')->latest()->get();
-        $questions = Question::orderBy('order_index')->get();
+        $questions = Question::orderBy('section_key')->orderBy('order_index')->get();
         $consultations = ConsultationRequest::with('specialistProfile.user:id,name')->latest()->get();
         $scoringRules = ScoringRule::orderBy('min_score')->get();
 
@@ -189,22 +190,37 @@ class AdminController extends Controller
     public function storeQuestion(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'category' => 'required|in:mood,anxiety,burnout',
+            'category' => 'required|in:general,depression,anxiety,burnout,ocd,ptsd,sleep,treatment_plan,mood',
             'question_text' => 'required|string|max:500',
+            'scale_type' => 'nullable|string|max:50',
         ]);
 
+        $sectionKey = $validated['category'] === 'mood' ? 'depression' : $validated['category'];
+        $scaleType = $validated['scale_type'] ?? 'frequency_0_3';
+
         $labels = [
-            'mood' => 'المزاج والاكتئاب',
-            'anxiety' => 'التوتر والقلق',
-            'burnout' => 'الضغوط والاحتراق',
+            'general' => 'الأسئلة العامة المشتركة',
+            'depression' => 'الاكتئاب',
+            'anxiety' => 'اضطرابات القلق',
+            'burnout' => 'الضغوط النفسية والاحتراق النفسي',
+            'ocd' => 'الوسواس القهري',
+            'ptsd' => 'اضطراب ما بعد الصدمة',
+            'sleep' => 'اضطرابات النوم',
+            'treatment_plan' => 'أسئلة الخطة العلاجية',
         ];
 
-        $nextOrder = (Question::max('order_index') ?? 0) + 1;
+        $nextOrder = (Question::where('section_key', $sectionKey)->max('order_index') ?? 0) + 1;
 
         Question::create([
-            'category' => $validated['category'],
-            'category_label' => $labels[$validated['category']],
+            'section_key' => $sectionKey,
+            'category' => $sectionKey,
+            'category_label' => $labels[$sectionKey] ?? $sectionKey,
+            'sub_section' => 'أسئلة مضافة من الإدارة',
             'question_text' => $validated['question_text'],
+            'scale_type' => $scaleType,
+            'counts_in_score' => $scaleType === 'frequency_0_3' && ! in_array($sectionKey, ['general', 'treatment_plan'], true),
+            'counts_in_impact' => $scaleType === 'impact_0_3',
+            'is_safety' => $scaleType === 'safety',
             'order_index' => $nextOrder,
             'is_active' => true,
         ]);
@@ -215,20 +231,34 @@ class AdminController extends Controller
     public function updateQuestion(Request $request, Question $question): RedirectResponse
     {
         $validated = $request->validate([
-            'category' => 'required|in:mood,anxiety,burnout',
+            'category' => 'required|in:general,depression,anxiety,burnout,ocd,ptsd,sleep,treatment_plan,mood',
             'question_text' => 'required|string|max:500',
+            'scale_type' => 'nullable|string|max:50',
         ]);
 
+        $sectionKey = $validated['category'] === 'mood' ? 'depression' : $validated['category'];
+        $scaleType = $validated['scale_type'] ?? $question->scale_type;
+
         $labels = [
-            'mood' => 'المزاج والاكتئاب',
-            'anxiety' => 'التوتر والقلق',
-            'burnout' => 'الضغوط والاحتراق',
+            'general' => 'الأسئلة العامة المشتركة',
+            'depression' => 'الاكتئاب',
+            'anxiety' => 'اضطرابات القلق',
+            'burnout' => 'الضغوط النفسية والاحتراق النفسي',
+            'ocd' => 'الوسواس القهري',
+            'ptsd' => 'اضطراب ما بعد الصدمة',
+            'sleep' => 'اضطرابات النوم',
+            'treatment_plan' => 'أسئلة الخطة العلاجية',
         ];
 
         $question->update([
-            'category' => $validated['category'],
-            'category_label' => $labels[$validated['category']],
+            'section_key' => $sectionKey,
+            'category' => $sectionKey,
+            'category_label' => $labels[$sectionKey] ?? $sectionKey,
             'question_text' => $validated['question_text'],
+            'scale_type' => $scaleType,
+            'counts_in_score' => $scaleType === 'frequency_0_3' && ! in_array($sectionKey, ['general', 'treatment_plan'], true),
+            'counts_in_impact' => $scaleType === 'impact_0_3',
+            'is_safety' => $scaleType === 'safety',
         ]);
 
         return back()->with('success', 'تم تعديل السؤال بنجاح.');
@@ -271,27 +301,29 @@ class AdminController extends Controller
 
         $assessments = Assessment::latest()->get([
             'id',
-            'total_score',
-            'mood_score',
-            'anxiety_score',
-            'burnout_score',
+            'condition_label',
+            'symptom_score',
+            'symptom_max_score',
+            'impact_score',
+            'impact_max_score',
+            'safety_level',
             'severity_level',
             'created_at',
         ]);
 
         return response()->stream(function () use ($assessments) {
             $out = fopen('php://output', 'w');
-            // UTF-8 BOM for Arabic Excel compatibility
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['المعرف', 'الدرجة الكلية', 'المزاج والاكتئاب', 'التوتر والقلق', 'الضغوط والاحتراق', 'المستوى', 'التاريخ']);
+            fputcsv($out, ['المعرف', 'الحالة النفسية', 'درجة الأعراض', 'الحد الأعلى للأعراض', 'تأثير الحياة اليومية', 'مؤشر السلامة', 'المستوى الوصفي', 'التاريخ']);
 
             foreach ($assessments as $row) {
                 fputcsv($out, [
                     $row->id,
-                    $row->total_score,
-                    $row->mood_score,
-                    $row->anxiety_score,
-                    $row->burnout_score,
+                    $row->condition_label ?? 'عام',
+                    $row->symptom_score,
+                    $row->symptom_max_score,
+                    $row->impact_score . '/' . $row->impact_max_score,
+                    $row->safety_level,
                     $row->severity_level,
                     $row->created_at->format('Y-m-d H:i'),
                 ]);

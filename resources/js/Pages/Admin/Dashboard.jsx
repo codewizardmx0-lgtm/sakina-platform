@@ -13,16 +13,19 @@ export default function AdminDashboard({
     scoringRules = [],
 }) {
     const [tab, setTab] = useState('overview');
+    const [questionSectionFilter, setQuestionSectionFilter] = useState('all');
     const [editingQuestion, setEditingQuestion] = useState(null);
     const [showAddSpecialist, setShowAddSpecialist] = useState(false);
 
     const questionForm = useForm({
-        category: 'mood',
+        category: 'depression',
+        scale_type: 'frequency_0_3',
         question_text: '',
     });
 
     const editQuestionForm = useForm({
-        category: 'mood',
+        category: 'depression',
+        scale_type: 'frequency_0_3',
         question_text: '',
     });
 
@@ -47,7 +50,8 @@ export default function AdminDashboard({
     const startEditQuestion = (q) => {
         setEditingQuestion(q);
         editQuestionForm.setData({
-            category: q.category,
+            category: q.section_key || q.category,
+            scale_type: q.scale_type || 'frequency_0_3',
             question_text: q.question_text,
         });
     };
@@ -433,38 +437,83 @@ export default function AdminDashboard({
                     </div>
                 )}
 
-                {/* Tab 4: Questions (Add + Edit + Toggle + Delete) */}
+                {/* Tab 4: Questions (Filter by Condition + Add + Edit + Toggle + Delete) */}
                 {tab === 'questions' && (
                     <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
                         <div>
                             <h2 className="text-lg font-extrabold text-slate-800 mb-3">
-                                إدارة أسئلة المقياس النفسي
+                                إدارة أسئلة المقاييس النفسية ({questions.length} سؤالاً)
                             </h2>
-                            <form onSubmit={addQuestion} className="flex flex-col sm:flex-row gap-3">
+                            <form onSubmit={addQuestion} className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                                 <select
                                     value={questionForm.data.category}
                                     onChange={(e) => questionForm.setData('category', e.target.value)}
-                                    className="rounded-xl border-slate-300 text-sm"
+                                    className="sm:col-span-3 rounded-xl border-slate-300 text-sm"
                                 >
-                                    <option value="mood">المزاج والاكتئاب</option>
-                                    <option value="anxiety">التوتر والقلق</option>
+                                    <option value="general">الأسئلة العامة</option>
+                                    <option value="depression">الاكتئاب</option>
+                                    <option value="anxiety">اضطرابات القلق</option>
                                     <option value="burnout">الضغوط والاحتراق</option>
+                                    <option value="ocd">الوسواس القهري</option>
+                                    <option value="ptsd">اضطراب ما بعد الصدمة</option>
+                                    <option value="sleep">اضطرابات النوم</option>
+                                    <option value="treatment_plan">الخطة العلاجية</option>
+                                </select>
+                                <select
+                                    value={questionForm.data.scale_type}
+                                    onChange={(e) => questionForm.setData('scale_type', e.target.value)}
+                                    className="sm:col-span-2 rounded-xl border-slate-300 text-sm"
+                                >
+                                    <option value="frequency_0_3">تكرار 0–3</option>
+                                    <option value="impact_0_3">تأثير 0–3</option>
+                                    <option value="duration_1_5">المدة 1–5</option>
+                                    <option value="yes_no_unsure">نعم / لا</option>
+                                    <option value="safety">مقياس السلامة</option>
+                                    <option value="text">إجابة نصية</option>
                                 </select>
                                 <input
                                     type="text"
                                     value={questionForm.data.question_text}
                                     onChange={(e) => questionForm.setData('question_text', e.target.value)}
                                     placeholder="اكتب نص السؤال التقييمي الجديد..."
-                                    className="flex-1 rounded-xl border-slate-300 text-sm"
+                                    className="sm:col-span-5 rounded-xl border-slate-300 text-sm"
                                     required
                                 />
                                 <button
                                     type="submit"
-                                    className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800"
+                                    className="sm:col-span-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800"
                                 >
-                                    + إضافة سؤال
+                                    + إضافة
                                 </button>
                             </form>
+                        </div>
+
+                        {/* Section Filter Pills */}
+                        <div className="flex flex-wrap gap-2">
+                            {[
+                                { k: 'all', l: 'الكل' },
+                                { k: 'general', l: 'العامة (14)' },
+                                { k: 'depression', l: 'الاكتئاب (30)' },
+                                { k: 'anxiety', l: 'القلق (35)' },
+                                { k: 'burnout', l: 'الضغوط (30)' },
+                                { k: 'ocd', l: 'الوسواس (21)' },
+                                { k: 'ptsd', l: 'الصدمة (20)' },
+                                { k: 'sleep', l: 'النوم (12)' },
+                                { k: 'treatment_plan', l: 'الخطة العلاجية (12)' },
+                            ].map((pill) => (
+                                <button
+                                    key={pill.k}
+                                    type="button"
+                                    onClick={() => setQuestionSectionFilter(pill.k)}
+                                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                                        questionSectionFilter === pill.k
+                                            ? 'bg-slate-900 text-white'
+                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    }`}
+                                >
+                                    {pill.l}
+                                </button>
+                            ))}
                         </div>
 
                         {editingQuestion && (
@@ -476,9 +525,14 @@ export default function AdminDashboard({
                                         onChange={(e) => editQuestionForm.setData('category', e.target.value)}
                                         className="rounded-xl border-amber-300 text-sm"
                                     >
-                                        <option value="mood">المزاج والاكتئاب</option>
-                                        <option value="anxiety">التوتر والقلق</option>
+                                        <option value="general">الأسئلة العامة</option>
+                                        <option value="depression">الاكتئاب</option>
+                                        <option value="anxiety">اضطرابات القلق</option>
                                         <option value="burnout">الضغوط والاحتراق</option>
+                                        <option value="ocd">الوسواس القهري</option>
+                                        <option value="ptsd">اضطراب ما بعد الصدمة</option>
+                                        <option value="sleep">اضطرابات النوم</option>
+                                        <option value="treatment_plan">الخطة العلاجية</option>
                                     </select>
                                     <input
                                         type="text"
@@ -502,45 +556,50 @@ export default function AdminDashboard({
                         )}
 
                         <div className="space-y-2.5">
-                            {questions.map((q, idx) => (
-                                <div
-                                    key={q.id}
-                                    className="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-4"
-                                >
-                                    <div>
-                                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full ml-2">
-                                            {q.category_label}
-                                        </span>
-                                        <span className="text-sm font-semibold text-slate-800">
-                                            {idx + 1}. {q.question_text}
-                                        </span>
+                            {questions
+                                .filter((q) => questionSectionFilter === 'all' || (q.section_key || q.category) === questionSectionFilter)
+                                .map((q) => (
+                                    <div
+                                        key={q.id}
+                                        className="p-3.5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                    >
+                                        <div>
+                                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full ml-2">
+                                                {q.category_label}
+                                            </span>
+                                            <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full ml-2">
+                                                {q.scale_type || 'frequency_0_3'}
+                                            </span>
+                                            <span className="text-sm font-semibold text-slate-800">
+                                                {q.order_index}. {q.question_text}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                                onClick={() => startEditQuestion(q)}
+                                                className="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold"
+                                            >
+                                                تعديل
+                                            </button>
+                                            <button
+                                                onClick={() => router.patch(route('admin.questions.toggle', q.id))}
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                                                    q.is_active
+                                                        ? 'bg-emerald-50 text-emerald-700'
+                                                        : 'bg-slate-100 text-slate-500'
+                                                }`}
+                                            >
+                                                {q.is_active ? 'مفعل' : 'معطل'}
+                                            </button>
+                                            <button
+                                                onClick={() => router.delete(route('admin.questions.destroy', q.id))}
+                                                className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                                            >
+                                                حذف
+                                            </button>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center gap-2 shrink-0">
-                                        <button
-                                            onClick={() => startEditQuestion(q)}
-                                            className="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold"
-                                        >
-                                            تعديل
-                                        </button>
-                                        <button
-                                            onClick={() => router.patch(route('admin.questions.toggle', q.id))}
-                                            className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                                                q.is_active
-                                                    ? 'bg-emerald-50 text-emerald-700'
-                                                    : 'bg-slate-100 text-slate-500'
-                                            }`}
-                                        >
-                                            {q.is_active ? 'مفعل' : 'معطل'}
-                                        </button>
-                                        <button
-                                            onClick={() => router.delete(route('admin.questions.destroy', q.id))}
-                                            className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
-                                        >
-                                            حذف
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
+                                ))}
                         </div>
                     </div>
                 )}

@@ -8,21 +8,21 @@ const SEVERITY_STYLES = {
         bg: 'bg-emerald-50 border-emerald-200 text-emerald-900',
         badge: 'bg-emerald-600 text-white',
         icon: '🌿',
-        label: 'مستوى منخفض (مستقر)',
-        arrow: '↓ مؤشر منخفض ومستقر',
+        label: 'مؤشر منخفض (مستقر)',
+        arrow: '↓ مؤشر منخفض',
     },
     moderate: {
         bg: 'bg-amber-50 border-amber-200 text-amber-900',
         badge: 'bg-amber-500 text-white',
         icon: '🌤️',
-        label: 'مستوى متوسط',
+        label: 'مؤشر متوسط',
         arrow: '↑ مؤشر متوسط',
     },
     high: {
         bg: 'bg-rose-50 border-rose-200 text-rose-900',
         badge: 'bg-rose-600 text-white',
         icon: '❤️‍🩹',
-        label: 'مستوى مرتفع (يستدعي الاهتمام)',
+        label: 'مؤشر مرتفع (يستدعي الاهتمام)',
         arrow: '↑ مؤشر مرتفع',
     },
 };
@@ -35,45 +35,68 @@ const getSpecialistImage = (name = '', idx = 0) => {
     return fallbacks[idx % fallbacks.length];
 };
 
-export default function AssessmentResult({ assessment, specialists = [] }) {
+const formatAnswerText = (q, ans) => {
+    if (ans === undefined || ans === null || ans === '') return 'لم يتم الإدخال';
+    if (typeof ans === 'object' && !Array.isArray(ans)) {
+        const label = ans.value === 1 ? 'نعم' : ans.value === 0 ? 'لا' : 'غير متأكد';
+        return ans.note ? `${label} (${ans.note})` : label;
+    }
+    if (Array.isArray(ans)) {
+        const optsMap = Object.fromEntries((q.options || []).map((o) => [o.value, o.label]));
+        return ans.map((v) => optsMap[v] || v).join('، ');
+    }
+    if (q.scale_type === 'duration_1_5') {
+        const dMap = {
+            1: 'أقل من أسبوعين',
+            2: 'من أسبوعين إلى أقل من شهر',
+            3: 'من شهر إلى أقل من 6 أشهر',
+            4: '6 أشهر فأكثر',
+            5: 'لا أتذكر / غير متأكد',
+        };
+        return dMap[ans] || ans;
+    }
+    if (q.scale_type === 'yes_no_unsure') {
+        return ans === 1 ? 'نعم' : ans === 0 ? 'لا' : 'غير متأكد / لا أتذكر';
+    }
+    if (q.options) {
+        const found = q.options.find((o) => o.value === ans);
+        if (found) return found.label;
+    }
+    return String(ans);
+};
+
+export default function AssessmentResult({
+    assessment,
+    specialists = [],
+    generalQuestions = [],
+    treatmentQuestions = [],
+}) {
     const { auth } = usePage().props;
     const examinee = assessment.user || auth?.user;
     const [breathingOpen, setBreathingOpen] = useState(false);
+
     const style = SEVERITY_STYLES[assessment.severity_level] || SEVERITY_STYLES.moderate;
+    const symptomScore = assessment.symptom_score ?? assessment.total_score ?? 0;
+    const symptomMax = assessment.symptom_max_score || 42;
+    const symptomPct = symptomMax > 0 ? Math.round((symptomScore / symptomMax) * 100) : 0;
 
-    const axes = [
-        {
-            name: 'محور المزاج والاكتئاب',
-            score: assessment.mood_score,
-            max: 15,
-            ratio: assessment.mood_score / 15,
-        },
-        {
-            name: 'محور التوتر والقلق',
-            score: assessment.anxiety_score,
-            max: 15,
-            ratio: assessment.anxiety_score / 15,
-        },
-        {
-            name: 'محور الضغوط والاحتراق',
-            score: assessment.burnout_score,
-            max: 12,
-            ratio: assessment.burnout_score / 12,
-        },
-    ];
+    const impactScore = assessment.impact_score ?? 0;
+    const impactMax = assessment.impact_max_score || 0;
+    const impactPct = impactMax > 0 ? Math.round((impactScore / impactMax) * 100) : 0;
 
-    const highestRatio = Math.max(...axes.map((a) => a.ratio));
+    const generalAnswers = assessment.general_answers || {};
+    const treatmentAnswers = assessment.treatment_answers || {};
 
     return (
         <SakinaLayout>
-            <Head title="نتيجة التقييم النفسي - منصة سكينة" />
+            <Head title="تقرير التقييم النفسي الوصفي - منصة سكينة" />
 
-            <div className="max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-6">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
                 {/* Print Header */}
                 <div className="hidden print:flex items-center justify-between border-b-2 border-sakina-700 pb-4 mb-6">
                     <div>
                         <h2 className="text-2xl font-extrabold text-sakina-800">منصة سكينة للدعم النفسي</h2>
-                        <p className="text-xs text-gray-500">تقرير التقييم النفسي الأولي السري</p>
+                        <p className="text-xs text-gray-500">تقرير التقييم النفسي الأولي الوصفي (غير تشخيصي)</p>
                     </div>
                     <div className="text-xs text-gray-500">
                         تاريخ التقرير: {new Date(assessment.created_at).toLocaleDateString('ar-EG')}
@@ -83,7 +106,7 @@ export default function AssessmentResult({ assessment, specialists = [] }) {
                 {/* Top Action Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
                     <h1 className="text-2xl font-extrabold text-sakina-800">
-                        📊 تقرير التقييم النفسي الأولي
+                        📊 تقرير التقييم الأولي: {assessment.condition_label || 'التقييم النفسي'}
                     </h1>
                     <div className="flex flex-wrap gap-2">
                         <button
@@ -104,12 +127,12 @@ export default function AssessmentResult({ assessment, specialists = [] }) {
                             href={route('assessment.index')}
                             className="px-4 py-2 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm font-bold text-sakina-700 hover:bg-sakina-50 transition"
                         >
-                            🔄 إعادة الاختبار
+                            🔄 تقييم حالة أخرى
                         </Link>
                     </div>
                 </div>
 
-                {/* Examinee Info Card (تعديل الدكتور: كتابة اسم المختبر وبعض بياناته في التقرير) */}
+                {/* Examinee Info Card */}
                 {examinee && (
                     <div className="bg-cream-50 rounded-2xl p-5 border border-cream-300 flex flex-wrap items-center justify-between gap-4">
                         <div>
@@ -126,7 +149,32 @@ export default function AssessmentResult({ assessment, specialists = [] }) {
                     </div>
                 )}
 
-                {/* Main Result Banner with Direction Arrow */}
+                {/* URGENT SAFETY REPORT SECTION (Independent from Symptom Score) */}
+                {assessment.safety_flagged && (
+                    <div className="rounded-3xl p-6 bg-rose-50 border-2 border-rose-400 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="space-y-1.5 text-center sm:text-right">
+                            <span className="inline-block px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">
+                                🚨 تقرير السلامة العاجل
+                            </span>
+                            <h3 className="text-lg font-extrabold text-rose-900">
+                                🤍 لست وحدك — نرجو التواصل مع مختص بشري فوراً
+                            </h3>
+                            <p className="text-xs sm:text-sm text-rose-800 leading-relaxed">
+                                أظهرت إجاباتك في أسئلة السلامة وجود أفكار أو نية حالية لإيذاء النفس. لا يُنتظر في هذه الحالة حساب الدرجات؛ سلامتك أولوية قصوى ويجب التحقق منها مع مختص فوراً.
+                            </p>
+                        </div>
+                        {specialists[0] && (
+                            <a
+                                href={`tel:${specialists[0].contact_phone}`}
+                                className="shrink-0 px-6 py-3.5 rounded-2xl bg-rose-600 text-white text-sm font-extrabold hover:bg-rose-700 transition shadow-sm"
+                            >
+                                📞 اتصال عاجل: {specialists[0].contact_phone}
+                            </a>
+                        )}
+                    </div>
+                )}
+
+                {/* Main Descriptive Banner */}
                 <div className={`rounded-3xl p-6 sm:p-8 border-2 shadow-sm ${style.bg}`}>
                     <div className="flex flex-col sm:flex-row items-center gap-6">
                         <div className="w-20 h-20 rounded-full bg-white/80 flex items-center justify-center text-4xl shadow-sm shrink-0">
@@ -138,88 +186,116 @@ export default function AssessmentResult({ assessment, specialists = [] }) {
                                     {style.label}
                                 </span>
                                 <span className="text-sm font-extrabold">
-                                    الدرجة الكلية: {assessment.total_score} من 42 ({style.arrow})
+                                    مؤشر الأعراض: {symptomScore} من {symptomMax} ({style.arrow} • {symptomPct}%)
                                 </span>
                             </div>
                             <p className="text-sm sm:text-base leading-relaxed font-medium">
                                 {assessment.recommendation}
                             </p>
                             <p className="text-xs opacity-75">
-                                * تنويه: هذا التقييم هو مؤشر توعوي أولي ولا يُعد تشخيصاً طبياً.
+                                * تنويه مهم: هذه الدرجة مؤشر وصفي لتكرار الأعراض فقط ولا تُعد تشخيصاً طبياً أو بديلاً عن التقييم السريري المختص.
                             </p>
                         </div>
                     </div>
                 </div>
 
-                {/* Crisis Safety Support Banner (for High Severity) */}
-                {assessment.severity_level === 'high' && (
-                    <div className="rounded-3xl p-6 bg-rose-50 border-2 border-rose-300 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="space-y-1 text-center sm:text-right">
-                            <h3 className="text-base font-extrabold text-rose-900">
-                                🤍 لست وحدك — الدعم متاح لك الآن
-                            </h3>
-                            <p className="text-xs sm:text-sm text-rose-800 leading-relaxed">
-                                إذا كنت تمر بضائقة حادة أو تحتاج للتحدث مع شخص مختص فوراً، لا تتردد في الاتصال بالمختص المناوب.
-                            </p>
+                {/* Independent Symptom vs. Daily Impact Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm space-y-3">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-base font-extrabold text-sakina-800">
+                                📊 مؤشر شدة الأعراض (مستقل)
+                            </h2>
+                            <span className={`text-xs font-extrabold ${symptomPct >= 55 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                                {symptomPct >= 55 ? '↑ مرتفع' : '↓ منخفض'} ({symptomPct}%)
+                            </span>
                         </div>
-                        {specialists[0] && (
-                            <a
-                                href={`tel:${specialists[0].contact_phone}`}
-                                className="shrink-0 px-5 py-3 rounded-2xl bg-rose-600 text-white text-xs sm:text-sm font-extrabold hover:bg-rose-700 transition shadow-sm"
-                            >
-                                📞 اتصال عاجل: {specialists[0].contact_phone}
-                            </a>
+                        <div className="text-3xl font-extrabold text-sakina-900">
+                            {symptomScore} <span className="text-base font-semibold text-gray-400">/ {symptomMax}</span>
+                        </div>
+                        <div className="h-2.5 bg-cream-100 rounded-full overflow-hidden">
+                            <div
+                                className={`h-full rounded-full ${symptomPct >= 55 ? 'bg-rose-500' : 'bg-sakina-500'}`}
+                                style={{ width: `${symptomPct}%` }}
+                            />
+                        </div>
+                        <p className="text-xs text-gray-500">
+                            يشمل أسئلة تكرار الأعراض خلال الأسبوعين الماضيين فقط (مستبعداً أسئلة المدة والتاريخ والعلاج).
+                        </p>
+                    </div>
+
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm space-y-3">
+                        <div className="flex items-center justify-between">
+                            <h2 className="text-base font-extrabold text-sakina-800">
+                                🌍 تأثير الأعراض في الحياة اليومية (مستقل)
+                            </h2>
+                            {impactMax > 0 && (
+                                <span className={`text-xs font-extrabold ${impactPct >= 55 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                                    {impactPct >= 55 ? '↑ تأثير ملحوظ' : '↓ تأثير محدود'} ({impactPct}%)
+                                </span>
+                            )}
+                        </div>
+                        <div className="text-3xl font-extrabold text-sakina-900">
+                            {impactScore} <span className="text-base font-semibold text-gray-400">/ {impactMax || '—'}</span>
+                        </div>
+                        <div className="h-2.5 bg-cream-100 rounded-full overflow-hidden">
+                            <div
+                                className="h-full rounded-full bg-amber-500"
+                                style={{ width: `${impactPct}%` }}
+                            />
+                        </div>
+                        <p className="text-xs text-gray-500">
+                            يقيس مدى تأثر العمل أو الدراسة والعلاقات الاجتماعية والأنشطة اليومية بصورة مستقلة عن مجموع الأعراض.
+                        </p>
+                    </div>
+                </div>
+
+                {/* General Profile & Treatment Plan Summary */}
+                {(Object.keys(generalAnswers).length > 0 || Object.keys(treatmentAnswers).length > 0) && (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {Object.keys(generalAnswers).length > 0 && (
+                            <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm space-y-3">
+                                <h2 className="text-base font-extrabold text-sakina-800 border-b border-cream-100 pb-2">
+                                    📝 ملخص البيانات الأولية والتاريخ العام
+                                </h2>
+                                <div className="space-y-2 text-xs">
+                                    {generalQuestions.slice(0, 10).map((q) => {
+                                        const ans = generalAnswers[q.id];
+                                        if (ans === undefined || ans === '') return null;
+                                        return (
+                                            <div key={q.id} className="flex justify-between gap-3 py-1 border-b border-cream-50">
+                                                <span className="text-gray-600">{q.question_text}</span>
+                                                <strong className="text-sakina-900 shrink-0">{formatAnswerText(q, ans)}</strong>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {Object.keys(treatmentAnswers).length > 0 && (
+                            <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm space-y-3">
+                                <h2 className="text-base font-extrabold text-sakina-800 border-b border-cream-100 pb-2">
+                                    🤝 تفضيلات الخطة العلاجية والمتابعة
+                                </h2>
+                                <div className="space-y-2 text-xs">
+                                    {treatmentQuestions.map((q) => {
+                                        const ans = treatmentAnswers[q.id];
+                                        if (ans === undefined || ans === '') return null;
+                                        return (
+                                            <div key={q.id} className="flex justify-between gap-3 py-1 border-b border-cream-50">
+                                                <span className="text-gray-600">{q.question_text}</span>
+                                                <strong className="text-sakina-900 shrink-0">{formatAnswerText(q, ans)}</strong>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
                         )}
                     </div>
                 )}
 
-                {/* 3 Axes Breakdown with Up/Down Arrows */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    {axes.map((axis) => {
-                        const pct = Math.round(axis.ratio * 100);
-                        const isHigh = pct >= 55;
-                        const isHighest = axis.ratio === highestRatio && axis.score > 0;
-                        return (
-                            <div
-                                key={axis.name}
-                                className={`bg-white rounded-2xl p-5 border shadow-sm text-center ${
-                                    isHighest ? 'border-amber-300 ring-2 ring-amber-100' : 'border-cream-200'
-                                }`}
-                            >
-                                <div className="text-xs font-bold text-gray-500 mb-1">
-                                    {axis.name} {isHighest && <span className="text-amber-600">(الأعلى)</span>}
-                                </div>
-                                <div className="text-3xl font-extrabold text-sakina-800 my-1">
-                                    {axis.score} <span className="text-base font-semibold text-gray-400">/ {axis.max}</span>
-                                </div>
-                                <div className={`text-xs font-extrabold mb-3 ${isHigh ? 'text-rose-600' : 'text-emerald-600'}`}>
-                                    {isHigh ? '↑ مرتفع' : '↓ منخفض'} ({pct}%)
-                                </div>
-                                <div className="h-2 bg-cream-100 rounded-full overflow-hidden">
-                                    <div
-                                        className={`h-full rounded-full ${isHigh ? 'bg-rose-500' : 'bg-sakina-500'}`}
-                                        style={{ width: `${pct}%` }}
-                                    />
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-
-                {/* Practical Recommendations */}
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-sm space-y-4">
-                    <h2 className="text-lg font-extrabold text-sakina-800 flex items-center gap-2">
-                        <span>💡</span>
-                        <span>إرشادات وتوصيات مخصصة لحالتك</span>
-                    </h2>
-                    <ul className="space-y-2.5 text-sm text-gray-700 leading-relaxed list-disc list-inside">
-                        <li>ممارسة تمارين التنفس العميق (4 ثوانٍ شهيق، 7 حبس، 8 زفير) مرتين يومياً لتقليل التوتر الجسدي.</li>
-                        <li>تقليل التعرض للشاشات والأخبار المقلقة قبل النوم بساعة، وتدوين المهام لتخفيف التفكير الزائد.</li>
-                        <li>التواصل هاتفياً مع أحد المختصين المعتمدين للحصول على دعم نفسي موجه.</li>
-                    </ul>
-                </div>
-
-                {/* Specialists Direct Phone Contact (بدون طلب استشارة) */}
+                {/* Specialists Direct Phone Contact */}
                 <div className="space-y-4 print:hidden">
                     <div className="flex items-center justify-between">
                         <h2 className="text-xl font-extrabold text-sakina-800">

@@ -12,23 +12,40 @@ class Assessment extends Model
 
     protected $fillable = [
         'user_id',
+        'condition_key',
+        'condition_label',
+        'symptom_score',
+        'symptom_max_score',
+        'impact_score',
+        'impact_max_score',
         'total_score',
         'mood_score',
         'anxiety_score',
         'burnout_score',
         'severity_level',
+        'safety_flagged',
+        'safety_level',
         'recommendation',
         'answers',
+        'general_answers',
+        'treatment_answers',
     ];
 
     protected function casts(): array
     {
         return [
             'answers' => 'array',
+            'general_answers' => 'array',
+            'treatment_answers' => 'array',
+            'symptom_score' => 'integer',
+            'symptom_max_score' => 'integer',
+            'impact_score' => 'integer',
+            'impact_max_score' => 'integer',
             'total_score' => 'integer',
             'mood_score' => 'integer',
             'anxiety_score' => 'integer',
             'burnout_score' => 'integer',
+            'safety_flagged' => 'boolean',
         ];
     }
 

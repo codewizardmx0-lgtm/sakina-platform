@@ -27,22 +27,60 @@ class SakinaPlatformTest extends TestCase
     {
         $this->seed(SakinaSeeder::class);
         $beneficiary = User::where('email', 'user@sakina.com')->first();
-        $questions = Question::orderBy('order_index')->get();
 
-        $answers = [];
-        foreach ($questions as $q) {
-            $answers[$q->id] = 2; // 14 * 2 = 28 (moderate)
+        // Check all 174 clinical questions seeded cleanly
+        $this->assertEquals(174, Question::count());
+
+        $depQuestions = Question::where('section_key', 'depression')->orderBy('order_index')->get();
+        $conditionAnswers = [];
+        foreach ($depQuestions as $q) {
+            if ($q->counts_in_score) {
+                $conditionAnswers[$q->id] = 2; // 14 * 2 = 28
+            } elseif ($q->counts_in_impact) {
+                $conditionAnswers[$q->id] = 1; // 3 * 1 = 3
+            } elseif ($q->is_safety) {
+                $conditionAnswers[$q->id] = 'no';
+            } else {
+                $conditionAnswers[$q->id] = 1;
+            }
         }
 
-        $response = $this->actingAs($beneficiary)->post('/assessment', ['answers' => $answers]);
+        $response = $this->actingAs($beneficiary)->post('/assessment', [
+            'condition_key' => 'depression',
+            'general_answers' => [],
+            'condition_answers' => $conditionAnswers,
+            'treatment_answers' => [],
+        ]);
 
         $response->assertRedirect();
         $this->assertDatabaseHas('assessments', [
-            'total_score' => 28,
-            'mood_score' => 10,
-            'anxiety_score' => 10,
-            'burnout_score' => 8,
+            'condition_key' => 'depression',
+            'symptom_score' => 28,
+            'symptom_max_score' => 42,
+            'impact_score' => 3,
+            'safety_flagged' => false,
             'severity_level' => 'moderate',
+        ]);
+    }
+
+    public function test_safety_protocol_triggers_immediately_on_urgent_intent(): void
+    {
+        $this->seed(SakinaSeeder::class);
+        $beneficiary = User::where('email', 'user@sakina.com')->first();
+        $safetyQ = Question::where('section_key', 'depression')->where('order_index', 24)->first();
+
+        $this->actingAs($beneficiary)->post('/assessment', [
+            'condition_key' => 'depression',
+            'condition_answers' => [
+                $safetyQ->id => 'plan',
+            ],
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('assessments', [
+            'condition_key' => 'depression',
+            'safety_flagged' => true,
+            'safety_level' => 'urgent_plan',
+            'severity_level' => 'high',
         ]);
     }
 

@@ -220,10 +220,13 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                             <div className="space-y-2.5 max-h-80 overflow-y-auto">
                                                 {assessments.map((a) => {
                                                     const sev = SEVERITY_BADGES[a.severity_level] || SEVERITY_BADGES.moderate;
+                                                    const sScore = a.symptom_score ?? a.total_score;
+                                                    const sMax = a.symptom_max_score || 42;
                                                     return (
                                                         <div key={a.id} className="p-3 rounded-2xl border border-cream-200 flex items-center justify-between text-xs sm:text-sm">
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="font-extrabold text-sakina-800">{a.total_score}/42</span>
+                                                            <div className="flex items-center gap-2 flex-wrap">
+                                                                <span className="font-bold text-sakina-900">{a.condition_label || 'تقييم نفسي'}</span>
+                                                                <span className="font-extrabold text-sakina-700">({sScore}/{sMax})</span>
                                                                 <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${sev.cls}`}>{sev.label}</span>
                                                             </div>
                                                             <div className="flex items-center gap-2">

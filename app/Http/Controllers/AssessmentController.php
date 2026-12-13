@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Assessment;
 use App\Models\Question;
-use App\Models\ScoringRule;
 use App\Models\SpecialistProfile;
+use Database\Seeders\ClinicalQuestionsData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,74 +13,149 @@ use Inertia\Response;
 
 class AssessmentController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $questions = Question::where('is_active', true)
+            ->orderBy('section_key')
             ->orderBy('order_index')
+            ->get();
+
+        $lastAssessment = $request->user()?->assessments()->latest()->first();
+
+        $specialists = SpecialistProfile::with('user:id,name')
+            ->where('is_approved', true)
+            ->take(3)
             ->get();
 
         return Inertia::render('Assessment/Index', [
             'questions' => $questions,
+            'conditions' => ClinicalQuestionsData::conditionsMeta(),
+            'lastGeneralAnswers' => $lastAssessment?->general_answers ?? [],
+            'specialists' => $specialists,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $questions = Question::where('is_active', true)
+        $validated = $request->validate([
+            'condition_key' => 'required|in:depression,anxiety,burnout,ocd,ptsd,sleep',
+            'general_answers' => 'nullable|array',
+            'condition_answers' => 'required|array',
+            'treatment_answers' => 'nullable|array',
+        ]);
+
+        $conditionKey = $validated['condition_key'];
+        $generalAnswers = $validated['general_answers'] ?? [];
+        $conditionAnswers = $validated['condition_answers'] ?? [];
+        $treatmentAnswers = $validated['treatment_answers'] ?? [];
+
+        $conditionQuestions = Question::where('section_key', $conditionKey)
+            ->where('is_active', true)
             ->orderBy('order_index')
             ->get();
 
-        $request->validate([
-            'answers' => 'required|array|size:'.$questions->count(),
-            'answers.*' => 'required|integer|min:0|max:3',
-        ]);
+        $generalQuestions = Question::where('section_key', 'general')
+            ->where('is_active', true)
+            ->orderBy('order_index')
+            ->get();
 
-        $answers = $request->input('answers');
-        $moodScore = 0;
-        $anxietyScore = 0;
-        $burnoutScore = 0;
+        $conditionsMap = collect(ClinicalQuestionsData::conditionsMeta())->keyBy('key');
+        $conditionLabel = $conditionsMap[$conditionKey]['label'] ?? $conditionKey;
 
-        foreach ($questions as $question) {
-            $val = (int) ($answers[$question->id] ?? 0);
-            if ($question->category === 'mood') {
-                $moodScore += $val;
-            } elseif ($question->category === 'anxiety') {
-                $anxietyScore += $val;
-            } else {
-                $burnoutScore += $val;
+        // 1. تقييم قاعدة السلامة الأساسية فوراً (أسئلة 22-25 في الاكتئاب أو أي سؤال سلامة)
+        $safetyFlagged = false;
+        $safetyLevel = 'safe';
+
+        foreach ($conditionQuestions->where('is_safety', true) as $sq) {
+            $ans = $conditionAnswers[$sq->id] ?? ($conditionAnswers[(string) $sq->id] ?? null);
+            $val = is_array($ans) ? ($ans['value'] ?? null) : $ans;
+
+            if (in_array($val, ['plan', 'yes_now'], true)) {
+                $safetyFlagged = true;
+                $safetyLevel = 'urgent_plan';
+                break;
+            }
+            if ($val === 'ideation') {
+                $safetyFlagged = true;
+                $safetyLevel = 'ideation';
+            } elseif ($val === 'yes_past' && $safetyLevel === 'safe') {
+                $safetyLevel = 'past';
             }
         }
 
-        $totalScore = $moodScore + $anxietyScore + $burnoutScore;
+        // 2. حساب مجموع أسئلة الأعراض للحالة المختارة فقط (باستبعاد المدة والتاريخ والعلاج والسلامة)
+        $symptomScore = 0;
+        $symptomMax = 0;
 
-        // Dynamic Scoring Rules lookup from DB
-        $matchedRule = ScoringRule::where('min_score', '<=', $totalScore)
-            ->where('max_score', '>=', $totalScore)
-            ->first();
+        foreach ($conditionQuestions->where('counts_in_score', true) as $q) {
+            $ans = $conditionAnswers[$q->id] ?? ($conditionAnswers[(string) $q->id] ?? 0);
+            $val = is_array($ans) ? (int) ($ans['value'] ?? 0) : (int) $ans;
+            $val = max(0, min(3, $val));
+            $symptomScore += $val;
+            $symptomMax += 3;
+        }
 
-        if ($matchedRule) {
-            $severity = $matchedRule->level;
-            $recommendation = $matchedRule->recommendation;
-        } elseif ($totalScore <= 14) {
+        // 3. حساب تأثير الأعراض في الحياة اليومية بصورة مستقلة
+        $impactScore = 0;
+        $impactMax = 0;
+
+        foreach ($generalQuestions->where('counts_in_impact', true) as $q) {
+            $ans = $generalAnswers[$q->id] ?? ($generalAnswers[(string) $q->id] ?? 0);
+            $val = is_array($ans) ? (int) ($ans['value'] ?? 0) : (int) $ans;
+            $val = max(0, min(3, $val));
+            $impactScore += $val;
+            $impactMax += 3;
+        }
+
+        foreach ($conditionQuestions->where('counts_in_impact', true) as $q) {
+            $ans = $conditionAnswers[$q->id] ?? ($conditionAnswers[(string) $q->id] ?? 0);
+            $maxForQ = $q->scale_type === 'ocd_time_0_4' ? 4 : 3;
+            $val = is_array($ans) ? (int) ($ans['value'] ?? 0) : (int) $ans;
+            $val = max(0, min($maxForQ, $val));
+            $impactScore += $val;
+            $impactMax += $maxForQ;
+        }
+
+        // 4. تحديد المؤشر الوصفي (غير تشخيصي)
+        $symptomRatio = $symptomMax > 0 ? round(($symptomScore / $symptomMax) * 100) : 0;
+        $impactRatio = $impactMax > 0 ? round(($impactScore / $impactMax) * 100) : 0;
+
+        if ($safetyFlagged) {
+            $severity = 'high';
+            $recommendation = 'تنبيه سلامة عاجل: تشير إجاباتك في قسم السلامة إلى وجود أفكار أو خطة حالية لإيذاء النفس. نرجو منك عدم البقاء بمفردك والتواصل فوراً مع أحد المختصين أو خدمات الطوارئ للحصول على دعم بشري عاجل.';
+        } elseif ($symptomRatio <= 33) {
             $severity = 'low';
-            $recommendation = 'حالتك النفسية تبدو مستقرة ضمن النطاق الطبيعي.';
-        } elseif ($totalScore <= 28) {
+            $recommendation = "مؤشر وصفي أولي: تكرار الأعراض في محور ({$conditionLabel}) منخفض نسبياً ({$symptomScore} من {$symptomMax}). هذا المؤشر وصفي فقط ولا يُعد تشخيصاً طبياً. استمر في العادات الصحية والمحتوى التوعوي.";
+        } elseif ($symptomRatio <= 67) {
             $severity = 'moderate';
-            $recommendation = 'تشير إجاباتك إلى وجود مؤشرات متوسطة للضغوط النفسية.';
+            $recommendation = "مؤشر وصفي أولي: توجد مؤشرات متوسطة لتكرار الأعراض في محور ({$conditionLabel}) بدرجة ({$symptomScore} من {$symptomMax}) وتأثير يومي ({$impactRatio}%). هذا المؤشر وصفي ولا يُعد تشخيصاً طبياً، ونوصي بالاستفادة من الإرشادات أو التحدث مع مختص.";
         } else {
             $severity = 'high';
-            $recommendation = 'تشير إجاباتك إلى ارتفاع ملحوظ في مستويات الضغط أو القلق. نوصيك بالتواصل مع مختص.';
+            $recommendation = "مؤشر وصفي أولي: تشير إجاباتك إلى ارتفاع ملحوظ في تكرار الأعراض ضمن محور ({$conditionLabel}) بدرجة ({$symptomScore} من {$symptomMax}) وتأثير يومي ({$impactRatio}%). هذا المؤشر وصفي ولا يُعد تشخيصاً طبياً، ونوصي بشدة بالتواصل مع أحد المختصين المعتمدين.";
         }
+
+        // درجة موحدة من 42 للحفاظ على توافق الرسم البياني الزمني عبر التقييمات المختلفة
+        $normalizedTotal = $symptomMax > 0 ? (int) round(($symptomScore / $symptomMax) * 42) : 0;
 
         $assessment = Assessment::create([
             'user_id' => $request->user()?->id,
-            'total_score' => $totalScore,
-            'mood_score' => $moodScore,
-            'anxiety_score' => $anxietyScore,
-            'burnout_score' => $burnoutScore,
+            'condition_key' => $conditionKey,
+            'condition_label' => $conditionLabel,
+            'symptom_score' => $symptomScore,
+            'symptom_max_score' => $symptomMax,
+            'impact_score' => $impactScore,
+            'impact_max_score' => $impactMax,
+            'total_score' => $normalizedTotal,
+            'mood_score' => $conditionKey === 'depression' ? $symptomScore : 0,
+            'anxiety_score' => $conditionKey === 'anxiety' ? $symptomScore : 0,
+            'burnout_score' => $conditionKey === 'burnout' ? $symptomScore : 0,
             'severity_level' => $severity,
+            'safety_flagged' => $safetyFlagged,
+            'safety_level' => $safetyLevel,
             'recommendation' => $recommendation,
-            'answers' => $answers,
+            'answers' => $conditionAnswers,
+            'general_answers' => $generalAnswers,
+            'treatment_answers' => $treatmentAnswers,
         ]);
 
         session(['last_assessment_id' => $assessment->id]);
@@ -118,9 +193,22 @@ class AssessmentController extends Controller
 
         $assessment->load('user:id,name,email,phone');
 
+        $conditionQuestions = Question::where('section_key', $assessment->condition_key ?? 'depression')
+            ->orderBy('order_index')
+            ->get();
+        $generalQuestions = Question::where('section_key', 'general')
+            ->orderBy('order_index')
+            ->get();
+        $treatmentQuestions = Question::where('section_key', 'treatment_plan')
+            ->orderBy('order_index')
+            ->get();
+
         return Inertia::render('Assessment/Result', [
             'assessment' => $assessment,
             'specialists' => $specialists,
+            'conditionQuestions' => $conditionQuestions,
+            'generalQuestions' => $generalQuestions,
+            'treatmentQuestions' => $treatmentQuestions,
         ]);
     }
 }
