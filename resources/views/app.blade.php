@@ -6,10 +6,10 @@
 
         <title inertia>{{ config('app.name', 'منصة سكينة') }}</title>
 
-        <!-- Arabic Fonts (Tajawal & Cairo) -->
+        <!-- Arabic Typography: IBM Plex Sans Arabic (Headings) + Tajawal (Body) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
         <!-- Scripts -->
         @routes
@@ -17,7 +17,7 @@
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
         @inertiaHead
     </head>
-    <body class="font-sans antialiased bg-[#FBF9F5] text-[#1F2937] selection:bg-[#1d6f63] selection:text-white">
+    <body class="font-sans antialiased bg-[#FAF8F5] text-[#1F2937] selection:bg-[#654D8E] selection:text-white">
         @inertia
     </body>
 </html>

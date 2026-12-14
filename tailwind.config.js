@@ -13,7 +13,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Tajawal', ...defaultTheme.fontFamily.sans],
+                sans: ['Tajawal', 'IBM Plex Sans Arabic', ...defaultTheme.fontFamily.sans],
+                display: ['IBM Plex Sans Arabic', 'Tajawal', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 sakina: {
@@ -28,12 +29,28 @@ export default {
                     800: '#153D31',
                     900: '#0E2B22',
                 },
-                cream: {
-                    50: '#FBF9F5',
-                    100: '#F5F1EB',
-                    200: '#EAE3D7',
-                    300: '#DDD2C0',
+                lavender: {
+                    50: '#F6F3FA',
+                    100: '#EBE4F4',
+                    200: '#D6C9E9',
+                    300: '#B8A2D6',
+                    400: '#987DC1',
+                    500: '#7C63A6',
+                    600: '#654D8E',
+                    700: '#4F3A73',
+                    800: '#3B2B57',
+                    900: '#281C3D',
                 },
+                cream: {
+                    50: '#FAF8F5',
+                    100: '#F3EFEA',
+                    200: '#E6DFD3',
+                    300: '#D8CEBE',
+                },
+            },
+            boxShadow: {
+                soft: '0 10px 35px -10px rgba(27, 77, 62, 0.08), 0 4px 15px -5px rgba(101, 77, 142, 0.06)',
+                glass: '0 18px 45px -15px rgba(27, 77, 62, 0.14)',
             },
         },
     },

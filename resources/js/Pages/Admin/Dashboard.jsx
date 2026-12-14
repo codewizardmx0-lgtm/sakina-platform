@@ -1,6 +1,34 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Pie,
+    PieChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from 'recharts';
+import {
+    BarChart3,
+    BookOpen,
+    Check,
+    ClipboardList,
+    Download,
+    Phone,
+    Plus,
+    Scale,
+    ShieldAlert,
+    Stethoscope,
+    Trash2,
+    Users,
+} from 'lucide-react';
 import AdminLayout from '@/Layouts/AdminLayout';
+import { getSpecialistImage } from '@/Utils/media';
 
 export default function AdminDashboard({
     stats,
@@ -9,7 +37,6 @@ export default function AdminDashboard({
     specialists = [],
     articles = [],
     questions = [],
-    consultations = [],
     scoringRules = [],
 }) {
     const [tab, setTab] = useState('overview');
@@ -74,19 +101,25 @@ export default function AdminDashboard({
     };
 
     const navItems = [
-        { id: 'overview', label: '📊 نظرة عامة والتحليلات', badge: 0 },
-        { id: 'specialists', label: '🩺 المستشارون والاعتماد', badge: stats.pending_specialists },
-        { id: 'articles', label: '📖 المقالات التوعوية', badge: stats.pending_articles },
-        { id: 'questions', label: '📋 أسئلة المقياس', badge: 0 },
-        { id: 'rules', label: '⚖️ قواعد احتساب الدرجات', badge: 0 },
-        { id: 'users', label: '👥 المستخدمون', badge: 0 },
+        { id: 'overview', label: 'نظرة عامة والتحليلات', badge: 0, icon: BarChart3 },
+        { id: 'specialists', label: 'المستشارون والاعتماد', badge: stats.pending_specialists, icon: Stethoscope },
+        { id: 'articles', label: 'المقالات التوعوية', badge: stats.pending_articles, icon: BookOpen },
+        { id: 'questions', label: 'أسئلة المقاييس', badge: 0, icon: ClipboardList },
+        { id: 'rules', label: 'قواعد الدرجات', badge: 0, icon: Scale },
+        { id: 'users', label: 'المستخدمون', badge: 0, icon: Users },
     ];
 
-    const totalSev =
-        (chartData.severity?.low || 0) +
-        (chartData.severity?.moderate || 0) +
-        (chartData.severity?.high || 0);
-    const pct = (val) => (totalSev > 0 ? Math.round((val / totalSev) * 100) : 0);
+    const severityChartData = [
+        { name: 'منخفض (مستقر)', value: chartData.severity?.low || 0, color: '#2A9D8F' },
+        { name: 'متوسط', value: chartData.severity?.moderate || 0, color: '#7C63A6' },
+        { name: 'مرتفع', value: chartData.severity?.high || 0, color: '#E11D48' },
+    ];
+
+    const axesChartData = [
+        { name: 'الاكتئاب', avg: chartData.axes_avg?.mood || 0, max: 15 },
+        { name: 'القلق', avg: chartData.axes_avg?.anxiety || 0, max: 15 },
+        { name: 'الاحتراق', avg: chartData.axes_avg?.burnout || 0, max: 12 },
+    ];
 
     return (
         <AdminLayout activeTab={tab} setActiveTab={setTab} navItems={navItems}>
@@ -95,171 +128,154 @@ export default function AdminDashboard({
             <div className="max-w-7xl mx-auto space-y-6">
                 {/* KPI Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                        <div className="text-xs font-bold text-slate-500">المستفيدون المسجلون</div>
-                        <div className="text-3xl font-extrabold text-slate-900 mt-1">{stats.total_users}</div>
+                    <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-soft">
+                        <div className="text-xs font-bold text-gray-500">المستفيدون المسجلون</div>
+                        <div className="text-3xl font-extrabold text-sakina-900 mt-1">{stats.total_users}</div>
                     </div>
-                    <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                        <div className="text-xs font-bold text-slate-500">المستشارون المعتمدون</div>
-                        <div className="text-3xl font-extrabold text-emerald-700 mt-1">{stats.total_specialists}</div>
+                    <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-soft">
+                        <div className="text-xs font-bold text-gray-500">المستشارون المعتمدون</div>
+                        <div className="text-3xl font-extrabold text-sakina-700 mt-1">{stats.total_specialists}</div>
                     </div>
-                    <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                        <div className="text-xs font-bold text-slate-500">التقييمات المنجزة</div>
-                        <div className="text-3xl font-extrabold text-slate-900 mt-1">{stats.total_assessments}</div>
+                    <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-soft">
+                        <div className="text-xs font-bold text-gray-500">التقييمات المنجزة</div>
+                        <div className="text-3xl font-extrabold text-lavender-700 mt-1">{stats.total_assessments}</div>
                     </div>
-                    <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                        <div className="text-xs font-bold text-slate-500">المقالات المنشورة</div>
-                        <div className="text-3xl font-extrabold text-emerald-700 mt-1">{articles.filter((a) => a.status === 'approved').length}</div>
+                    <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-soft">
+                        <div className="text-xs font-bold text-gray-500">المقالات المنشورة</div>
+                        <div className="text-3xl font-extrabold text-emerald-700 mt-1">
+                            {articles.filter((a) => a.status === 'approved').length}
+                        </div>
                     </div>
                 </div>
 
-                {/* Tab 0: Overview & Visual Charts */}
+                {/* Safety Alert Summary (if any urgent safety triggered) */}
+                {stats.safety_flagged_assessments > 0 && (
+                    <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                        <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0" />
+                        <span>
+                            يوجد ({stats.safety_flagged_assessments}) تقييمات فعّلت تنبيه السلامة العاجل — يرجى مراجعة التصدير الإحصائي.
+                        </span>
+                    </div>
+                )}
+
+                {/* Tab 0: Overview & Recharts Analytics */}
                 {tab === 'overview' && (
-                    <div className="space-y-6">
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="space-y-6"
+                    >
                         <div className="flex justify-end">
                             <a
                                 href={route('admin.export.assessments')}
-                                className="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition shadow-sm"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs font-bold hover:opacity-95 transition shadow-sm"
                             >
-                                📥 تصدير الإحصائيات المجهولة (CSV / Excel)
+                                <Download className="w-4 h-4" />
+                                <span>تصدير الإحصائيات المجهولة (CSV / Excel)</span>
                             </a>
                         </div>
 
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            {/* Severity Breakdown Chart */}
-                            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+                            {/* Severity Breakdown PieChart */}
+                            <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-4">
                                 <div>
-                                    <h2 className="text-lg font-extrabold text-slate-800">
-                                        📊 توزيع مستويات نتائج التقييم
+                                    <h2 className="text-lg font-extrabold text-sakina-900">
+                                        توزيع مستويات نتائج التقييم
                                     </h2>
-                                    <p className="text-xs text-slate-500 mt-0.5">
-                                        نسب الحالات المسجلة عبر مقياس سكينة (إجمالي {totalSev} تقييم)
+                                    <p className="text-xs text-gray-500 mt-0.5">
+                                        نسب الحالات المسجلة عبر مقاييس سكينة
                                     </p>
                                 </div>
 
-                                <div className="space-y-4">
-                                    <div>
-                                        <div className="flex justify-between text-xs font-bold mb-1.5">
-                                            <span className="text-emerald-700">🌿 مستوى منخفض (مستقر)</span>
-                                            <span>{chartData.severity.low} ({pct(chartData.severity.low)}%)</span>
-                                        </div>
-                                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-emerald-500 rounded-full transition-all"
-                                                style={{ width: `${pct(chartData.severity.low)}%` }}
+                                <div className="h-60 w-full" dir="ltr">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <PieChart>
+                                            <Pie
+                                                data={severityChartData}
+                                                dataKey="value"
+                                                nameKey="name"
+                                                cx="50%"
+                                                cy="50%"
+                                                innerRadius={52}
+                                                outerRadius={82}
+                                                paddingAngle={4}
+                                            >
+                                                {severityChartData.map((entry) => (
+                                                    <Cell key={entry.name} fill={entry.color} />
+                                                ))}
+                                            </Pie>
+                                            <Tooltip
+                                                contentStyle={{ borderRadius: '12px', fontSize: '12px', direction: 'rtl' }}
                                             />
-                                        </div>
-                                    </div>
+                                        </PieChart>
+                                    </ResponsiveContainer>
+                                </div>
 
-                                    <div>
-                                        <div className="flex justify-between text-xs font-bold mb-1.5">
-                                            <span className="text-amber-700">🌤️ مستوى متوسط</span>
-                                            <span>{chartData.severity.moderate} ({pct(chartData.severity.moderate)}%)</span>
-                                        </div>
-                                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-amber-500 rounded-full transition-all"
-                                                style={{ width: `${pct(chartData.severity.moderate)}%` }}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <div className="flex justify-between text-xs font-bold mb-1.5">
-                                            <span className="text-rose-700">❤️‍🩹 مستوى مرتفع (يستدعي الاهتمام)</span>
-                                            <span>{chartData.severity.high} ({pct(chartData.severity.high)}%)</span>
-                                        </div>
-                                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-rose-500 rounded-full transition-all"
-                                                style={{ width: `${pct(chartData.severity.high)}%` }}
-                                            />
-                                        </div>
-                                    </div>
+                                <div className="flex flex-wrap justify-center gap-4 text-xs font-bold">
+                                    {severityChartData.map((item) => (
+                                        <span key={item.name} className="inline-flex items-center gap-1.5 text-gray-700">
+                                            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                                            <span>{item.name}: {item.value}</span>
+                                        </span>
+                                    ))}
                                 </div>
                             </div>
 
-                            {/* Axes Averages Bar Chart */}
-                            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+                            {/* Axes Averages BarChart */}
+                            <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-4">
                                 <div>
-                                    <h2 className="text-lg font-extrabold text-slate-800">
-                                        📈 متوسط درجات المحاور النفسية الثلاثة
+                                    <h2 className="text-lg font-extrabold text-sakina-900">
+                                        متوسط درجات المحاور الأساسية
                                     </h2>
-                                    <p className="text-xs text-slate-500 mt-0.5">
-                                        مقارنة متوسط الشدة لكل محور نفسي عبر جميع المستفيدين
+                                    <p className="text-xs text-gray-500 mt-0.5">
+                                        مقارنة تفاعلية لمتوسط الدرجات المسجلة
                                     </p>
                                 </div>
 
-                                <div className="space-y-4">
-                                    <div>
-                                        <div className="flex justify-between text-xs font-bold mb-1.5">
-                                            <span className="text-slate-700">المزاج والاكتئاب (الحد الأقصى 15)</span>
-                                            <span className="text-emerald-700">{chartData.axes_avg.mood} / 15</span>
-                                        </div>
-                                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-emerald-600 rounded-full"
-                                                style={{ width: `${Math.round((chartData.axes_avg.mood / 15) * 100)}%` }}
+                                <div className="h-64 w-full" dir="ltr">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={axesChartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
+                                            <CartesianGrid strokeDasharray="4 4" stroke="#E6DFD3" />
+                                            <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#374151' }} />
+                                            <YAxis tick={{ fontSize: 11, fill: '#6B7280' }} />
+                                            <Tooltip
+                                                contentStyle={{ borderRadius: '12px', fontSize: '12px', direction: 'rtl' }}
                                             />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <div className="flex justify-between text-xs font-bold mb-1.5">
-                                            <span className="text-slate-700">التوتر والقلق (الحد الأقصى 15)</span>
-                                            <span className="text-amber-700">{chartData.axes_avg.anxiety} / 15</span>
-                                        </div>
-                                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-amber-500 rounded-full"
-                                                style={{ width: `${Math.round((chartData.axes_avg.anxiety / 15) * 100)}%` }}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <div className="flex justify-between text-xs font-bold mb-1.5">
-                                            <span className="text-slate-700">الضغوط والاحتراق (الحد الأقصى 12)</span>
-                                            <span className="text-sky-700">{chartData.axes_avg.burnout} / 12</span>
-                                        </div>
-                                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                                            <div
-                                                className="h-full bg-sky-600 rounded-full"
-                                                style={{ width: `${Math.round((chartData.axes_avg.burnout / 12) * 100)}%` }}
-                                            />
-                                        </div>
-                                    </div>
+                                            <Bar dataKey="avg" name="المتوسط" fill="#654D8E" radius={[10, 10, 0, 0]} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </motion.div>
                 )}
 
                 {/* Tab 1: Specialists */}
                 {tab === 'specialists' && (
-                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-5">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-lg font-extrabold text-slate-800">
+                            <h2 className="text-lg font-extrabold text-sakina-900">
                                 اعتماد وإدارة المستشارين النفسيين
                             </h2>
                             <button
                                 onClick={() => setShowAddSpecialist(!showAddSpecialist)}
-                                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800"
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs font-bold hover:opacity-95"
                             >
-                                {showAddSpecialist ? '✕ إلغاء' : '+ إضافة مستشار جديد'}
+                                <Plus className="w-4 h-4" />
+                                <span>{showAddSpecialist ? 'إلغاء' : 'إضافة مستشار جديد'}</span>
                             </button>
                         </div>
 
                         {showAddSpecialist && (
-                            <form onSubmit={addSpecialist} className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                                <h3 className="font-bold text-sm text-slate-800">بيانات المستشار الجديد</h3>
+                            <form onSubmit={addSpecialist} className="p-5 rounded-2xl bg-cream-50 border border-cream-200 space-y-3">
+                                <h3 className="font-bold text-sm text-sakina-900">بيانات المستشار الجديد</h3>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <input
                                         type="text"
                                         placeholder="الاسم الكامل"
                                         value={specialistForm.data.name}
                                         onChange={(e) => specialistForm.setData('name', e.target.value)}
-                                        className="rounded-xl border-slate-300 text-sm"
+                                        className="rounded-xl border-cream-300 text-sm"
                                         required
                                     />
                                     <input
@@ -267,7 +283,7 @@ export default function AdminDashboard({
                                         placeholder="البريد الإلكتروني"
                                         value={specialistForm.data.email}
                                         onChange={(e) => specialistForm.setData('email', e.target.value)}
-                                        className="rounded-xl border-slate-300 text-sm"
+                                        className="rounded-xl border-cream-300 text-sm"
                                         required
                                     />
                                     <input
@@ -275,7 +291,7 @@ export default function AdminDashboard({
                                         placeholder="رقم التواصل"
                                         value={specialistForm.data.contact_phone}
                                         onChange={(e) => specialistForm.setData('contact_phone', e.target.value)}
-                                        className="rounded-xl border-slate-300 text-sm"
+                                        className="rounded-xl border-cream-300 text-sm"
                                         required
                                     />
                                 </div>
@@ -285,7 +301,7 @@ export default function AdminDashboard({
                                         placeholder="اللقب (مثال: دكتور واستشاري)"
                                         value={specialistForm.data.title}
                                         onChange={(e) => specialistForm.setData('title', e.target.value)}
-                                        className="rounded-xl border-slate-300 text-sm"
+                                        className="rounded-xl border-cream-300 text-sm"
                                         required
                                     />
                                     <input
@@ -293,7 +309,7 @@ export default function AdminDashboard({
                                         placeholder="التخصص"
                                         value={specialistForm.data.specialty}
                                         onChange={(e) => specialistForm.setData('specialty', e.target.value)}
-                                        className="rounded-xl border-slate-300 text-sm"
+                                        className="rounded-xl border-cream-300 text-sm"
                                         required
                                     />
                                     <input
@@ -301,7 +317,7 @@ export default function AdminDashboard({
                                         placeholder="سنوات الخبرة"
                                         value={specialistForm.data.experience_years}
                                         onChange={(e) => specialistForm.setData('experience_years', e.target.value)}
-                                        className="rounded-xl border-slate-300 text-sm"
+                                        className="rounded-xl border-cream-300 text-sm"
                                         required
                                     />
                                 </div>
@@ -310,53 +326,64 @@ export default function AdminDashboard({
                                     placeholder="السيرة الذاتية والنبذة..."
                                     value={specialistForm.data.bio}
                                     onChange={(e) => specialistForm.setData('bio', e.target.value)}
-                                    className="w-full rounded-xl border-slate-300 text-sm"
+                                    className="w-full rounded-xl border-cream-300 text-sm"
                                     required
                                 />
                                 <button
                                     type="submit"
-                                    className="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                                    className="px-5 py-2 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600"
                                 >
                                     حفظ واعتماد المستشار
                                 </button>
                             </form>
                         )}
 
-                        <div className="space-y-3">
-                            {specialists.map((sp) => (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {specialists.map((sp, idx) => (
                                 <div
                                     key={sp.id}
-                                    className="p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                    className="p-4 rounded-2xl border border-cream-200 bg-cream-50/40 flex flex-col justify-between gap-4"
                                 >
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <h3 className="font-bold text-slate-900">{sp.user?.name}</h3>
-                                            <span
-                                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                                                    sp.is_approved
-                                                        ? 'bg-emerald-50 text-emerald-700'
-                                                        : 'bg-amber-50 text-amber-800'
-                                                }`}
-                                            >
-                                                {sp.is_approved ? 'معتمد في الدليل' : 'بانتظار الاعتماد'}
-                                            </span>
+                                    <div className="flex items-center gap-3.5">
+                                        <img
+                                            src={getSpecialistImage(sp.user?.name, idx)}
+                                            alt={sp.user?.name}
+                                            className="w-14 h-14 rounded-full object-cover border-2 border-lavender-200 shrink-0"
+                                        />
+                                        <div>
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <h3 className="font-bold text-sakina-900">{sp.user?.name}</h3>
+                                                <span
+                                                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                                        sp.is_approved
+                                                            ? 'bg-emerald-50 text-emerald-700'
+                                                            : 'bg-amber-50 text-amber-800'
+                                                    }`}
+                                                >
+                                                    {sp.is_approved ? 'معتمد' : 'بانتظار الاعتماد'}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-gray-600 mt-1">
+                                                {sp.specialty} • خبرة {sp.experience_years} سنوات
+                                            </p>
+                                            <p className="text-xs text-sakina-700 font-bold mt-0.5 inline-flex items-center gap-1">
+                                                <Phone className="w-3 h-3" /> {sp.contact_phone}
+                                            </p>
                                         </div>
-                                        <p className="text-xs text-slate-600 mt-1">
-                                            {sp.specialty} • خبرة {sp.experience_years} سنوات • 📞 {sp.contact_phone}
-                                        </p>
                                     </div>
-                                    <div className="flex flex-wrap gap-2">
+                                    <div className="flex flex-wrap gap-2 pt-2 border-t border-cream-200">
                                         {!sp.is_approved ? (
                                             <button
                                                 onClick={() => router.patch(route('admin.specialists.approve', sp.id))}
-                                                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                                                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600"
                                             >
-                                                ✓ اعتماد
+                                                <Check className="w-3.5 h-3.5" />
+                                                <span>اعتماد</span>
                                             </button>
                                         ) : (
                                             <button
                                                 onClick={() => router.patch(route('admin.specialists.reject', sp.id))}
-                                                className="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold"
+                                                className="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold"
                                             >
                                                 إيقاف الظهور
                                             </button>
@@ -367,9 +394,10 @@ export default function AdminDashboard({
                                                     router.delete(route('admin.specialists.destroy', sp.id));
                                                 }
                                             }}
-                                            className="px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100"
+                                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100"
                                         >
-                                            حذف
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                            <span>حذف</span>
                                         </button>
                                     </div>
                                 </div>
@@ -380,54 +408,42 @@ export default function AdminDashboard({
 
                 {/* Tab 2: Articles */}
                 {tab === 'articles' && (
-                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-                        <h2 className="text-lg font-extrabold text-slate-800">
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-4">
+                        <h2 className="text-lg font-extrabold text-sakina-900">
                             مراجعة واعتماد المقالات التوعوية
                         </h2>
                         <div className="space-y-3">
                             {articles.map((art) => (
                                 <div
                                     key={art.id}
-                                    className="p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                    className="p-4 rounded-2xl border border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                 >
                                     <div>
                                         <div className="flex items-center gap-2">
-                                            <h3 className="font-bold text-slate-900">{art.title}</h3>
-                                            <span
-                                                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                                                    art.status === 'approved'
-                                                        ? 'bg-emerald-50 text-emerald-700'
-                                                        : art.status === 'pending'
-                                                        ? 'bg-amber-50 text-amber-800'
-                                                        : 'bg-rose-50 text-rose-700'
-                                                }`}
-                                            >
-                                                {art.status === 'approved'
-                                                    ? 'منشور'
-                                                    : art.status === 'pending'
-                                                    ? 'قيد المراجعة'
-                                                    : 'مرفوض'}
+                                            <span className="font-bold text-sakina-900">{art.title}</span>
+                                            <span className="px-2.5 py-0.5 rounded-full bg-lavender-50 text-lavender-700 text-xs font-bold">
+                                                {art.category}
                                             </span>
                                         </div>
-                                        <p className="text-xs text-slate-500 mt-1">
-                                            الكاتب: {art.author?.name} • التصنيف: {art.category}
+                                        <p className="text-xs text-gray-500 mt-1">
+                                            بقلم: {art.author?.name} • الحالة: {art.status}
                                         </p>
                                     </div>
                                     <div className="flex gap-2">
                                         {art.status !== 'approved' && (
                                             <button
                                                 onClick={() => router.patch(route('admin.articles.approve', art.id))}
-                                                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                                                className="px-3.5 py-1.5 rounded-full bg-sakina-700 text-white text-xs font-bold"
                                             >
-                                                ✓ قبول ونشر
+                                                اعتماد ونشر
                                             </button>
                                         )}
                                         {art.status !== 'rejected' && (
                                             <button
                                                 onClick={() => router.patch(route('admin.articles.reject', art.id))}
-                                                className="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100"
+                                                className="px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold"
                                             >
-                                                ✕ رفض
+                                                رفض
                                             </button>
                                         )}
                                     </div>
@@ -437,18 +453,18 @@ export default function AdminDashboard({
                     </div>
                 )}
 
-                {/* Tab 4: Questions (Filter by Condition + Add + Edit + Toggle + Delete) */}
+                {/* Tab 4: Questions */}
                 {tab === 'questions' && (
-                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-6">
                         <div>
-                            <h2 className="text-lg font-extrabold text-slate-800 mb-3">
+                            <h2 className="text-lg font-extrabold text-sakina-900 mb-3">
                                 إدارة أسئلة المقاييس النفسية ({questions.length} سؤالاً)
                             </h2>
                             <form onSubmit={addQuestion} className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                                 <select
                                     value={questionForm.data.category}
                                     onChange={(e) => questionForm.setData('category', e.target.value)}
-                                    className="sm:col-span-3 rounded-xl border-slate-300 text-sm"
+                                    className="sm:col-span-3 rounded-xl border-cream-300 text-sm"
                                 >
                                     <option value="general">الأسئلة العامة</option>
                                     <option value="depression">الاكتئاب</option>
@@ -462,7 +478,7 @@ export default function AdminDashboard({
                                 <select
                                     value={questionForm.data.scale_type}
                                     onChange={(e) => questionForm.setData('scale_type', e.target.value)}
-                                    className="sm:col-span-2 rounded-xl border-slate-300 text-sm"
+                                    className="sm:col-span-2 rounded-xl border-cream-300 text-sm"
                                 >
                                     <option value="frequency_0_3">تكرار 0–3</option>
                                     <option value="impact_0_3">تأثير 0–3</option>
@@ -476,12 +492,12 @@ export default function AdminDashboard({
                                     value={questionForm.data.question_text}
                                     onChange={(e) => questionForm.setData('question_text', e.target.value)}
                                     placeholder="اكتب نص السؤال التقييمي الجديد..."
-                                    className="sm:col-span-5 rounded-xl border-slate-300 text-sm"
+                                    className="sm:col-span-5 rounded-xl border-cream-300 text-sm"
                                     required
                                 />
                                 <button
                                     type="submit"
-                                    className="sm:col-span-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800"
+                                    className="sm:col-span-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-sm font-bold hover:opacity-95"
                                 >
                                     + إضافة
                                 </button>
@@ -505,10 +521,10 @@ export default function AdminDashboard({
                                     key={pill.k}
                                     type="button"
                                     onClick={() => setQuestionSectionFilter(pill.k)}
-                                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
                                         questionSectionFilter === pill.k
-                                            ? 'bg-slate-900 text-white'
-                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                            ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white shadow-xs'
+                                            : 'bg-cream-100 text-gray-600 hover:bg-lavender-50'
                                     }`}
                                 >
                                     {pill.l}
@@ -541,13 +557,13 @@ export default function AdminDashboard({
                                         className="flex-1 rounded-xl border-amber-300 text-sm"
                                         required
                                     />
-                                    <button type="submit" className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+                                    <button type="submit" className="px-4 py-2 rounded-full bg-sakina-700 text-white text-xs font-bold">
                                         حفظ التعديل
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setEditingQuestion(null)}
-                                        className="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold"
+                                        className="px-4 py-2 rounded-full bg-white border border-cream-300 text-xs font-bold"
                                     >
                                         إلغاء
                                     </button>
@@ -561,39 +577,39 @@ export default function AdminDashboard({
                                 .map((q) => (
                                     <div
                                         key={q.id}
-                                        className="p-3.5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                                        className="p-3.5 rounded-2xl border border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                                     >
                                         <div>
-                                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full ml-2">
+                                            <span className="text-xs font-bold text-lavender-700 bg-lavender-50 px-2.5 py-0.5 rounded-full ml-2">
                                                 {q.category_label}
                                             </span>
-                                            <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full ml-2">
+                                            <span className="text-[11px] font-bold text-sakina-700 bg-sakina-50 px-2 py-0.5 rounded-full ml-2">
                                                 {q.scale_type || 'frequency_0_3'}
                                             </span>
-                                            <span className="text-sm font-semibold text-slate-800">
+                                            <span className="text-sm font-semibold text-sakina-900">
                                                 {q.order_index}. {q.question_text}
                                             </span>
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
                                             <button
                                                 onClick={() => startEditQuestion(q)}
-                                                className="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-bold"
+                                                className="px-3 py-1.5 rounded-full bg-lavender-50 text-lavender-700 text-xs font-bold"
                                             >
                                                 تعديل
                                             </button>
                                             <button
                                                 onClick={() => router.patch(route('admin.questions.toggle', q.id))}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                                                className={`px-3 py-1.5 rounded-full text-xs font-bold ${
                                                     q.is_active
                                                         ? 'bg-emerald-50 text-emerald-700'
-                                                        : 'bg-slate-100 text-slate-500'
+                                                        : 'bg-cream-100 text-gray-500'
                                                 }`}
                                             >
                                                 {q.is_active ? 'مفعل' : 'معطل'}
                                             </button>
                                             <button
                                                 onClick={() => router.delete(route('admin.questions.destroy', q.id))}
-                                                className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                                                className="px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold"
                                             >
                                                 حذف
                                             </button>
@@ -606,13 +622,13 @@ export default function AdminDashboard({
 
                 {/* Tab 5: Dynamic Scoring Rules */}
                 {tab === 'rules' && (
-                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-5">
                         <div>
-                            <h2 className="text-lg font-extrabold text-slate-800">
-                                ⚖️ قواعد احتساب الدرجات والتصنيف التلقائي
+                            <h2 className="text-lg font-extrabold text-sakina-900">
+                                قواعد احتساب الدرجات والتصنيف الوصفي
                             </h2>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                                تعديل نطاق الدرجات والتوصيات الإرشادية لكل مستوى دون تعديل الكود
+                            <p className="text-xs text-gray-500 mt-0.5">
+                                تعديل نطاق الدرجات والتوصيات الإرشادية لكل مستوى
                             </p>
                         </div>
                         <div className="space-y-4">
@@ -625,13 +641,13 @@ export default function AdminDashboard({
 
                 {/* Tab 6: Users */}
                 {tab === 'users' && (
-                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-                        <h2 className="text-lg font-extrabold text-slate-800">
-                            قائمة الحسابات المسجلة
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-4">
+                        <h2 className="text-lg font-extrabold text-sakina-900">
+                            قائمة الحسابات المسجلة ({users.length})
                         </h2>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-right">
-                                <thead className="bg-slate-100 text-slate-800 text-xs">
+                                <thead className="bg-cream-100 text-sakina-900 text-xs">
                                     <tr>
                                         <th className="p-3 rounded-r-xl">الاسم</th>
                                         <th className="p-3">البريد</th>
@@ -640,13 +656,13 @@ export default function AdminDashboard({
                                         <th className="p-3 rounded-l-xl">إجراء</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody className="divide-y divide-cream-100">
                                     {users.map((u) => (
                                         <tr key={u.id}>
-                                            <td className="p-3 font-bold text-slate-800">{u.name}</td>
-                                            <td className="p-3 text-slate-500">{u.email}</td>
+                                            <td className="p-3 font-bold text-sakina-900">{u.name}</td>
+                                            <td className="p-3 text-gray-500">{u.email}</td>
                                             <td className="p-3">
-                                                <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                                                <span className="px-2.5 py-0.5 rounded-full bg-lavender-50 text-lavender-700 text-xs font-bold">
                                                     {u.role === 'admin'
                                                         ? 'إدارة'
                                                         : u.role === 'specialist'
@@ -655,11 +671,7 @@ export default function AdminDashboard({
                                                 </span>
                                             </td>
                                             <td className="p-3">
-                                                <span
-                                                    className={`text-xs font-bold ${
-                                                        u.is_active ? 'text-emerald-600' : 'text-rose-600'
-                                                    }`}
-                                                >
+                                                <span className={`text-xs font-bold ${u.is_active ? 'text-emerald-600' : 'text-rose-600'}`}>
                                                     {u.is_active ? 'نشط' : 'معطل'}
                                                 </span>
                                             </td>
@@ -668,7 +680,7 @@ export default function AdminDashboard({
                                                     <>
                                                         <button
                                                             onClick={() => router.patch(route('admin.users.toggle', u.id))}
-                                                            className="px-3 py-1 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-100"
+                                                            className="px-3 py-1 rounded-full border border-cream-300 text-xs font-bold hover:bg-cream-100"
                                                         >
                                                             {u.is_active ? 'تعطيل' : 'تفعيل'}
                                                         </button>
@@ -678,7 +690,7 @@ export default function AdminDashboard({
                                                                     router.delete(route('admin.users.destroy', u.id));
                                                                 }
                                                             }}
-                                                            className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100"
+                                                            className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100"
                                                         >
                                                             حذف
                                                         </button>
@@ -711,53 +723,53 @@ function ScoringRuleCard({ rule }) {
     };
 
     return (
-        <form onSubmit={save} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+        <form onSubmit={save} className="p-4 rounded-2xl border border-cream-200 bg-cream-50/60 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">اسم المستوى ({rule.level})</label>
+                    <label className="block text-[11px] font-bold text-gray-600 mb-1">اسم المستوى ({rule.level})</label>
                     <input
                         type="text"
                         value={form.data.label}
                         onChange={(e) => form.setData('label', e.target.value)}
-                        className="w-full rounded-xl border-slate-300 text-sm"
+                        className="w-full rounded-xl border-cream-300 text-sm"
                         required
                     />
                 </div>
                 <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">من درجة</label>
+                    <label className="block text-[11px] font-bold text-gray-600 mb-1">من درجة</label>
                     <input
                         type="number"
                         value={form.data.min_score}
                         onChange={(e) => form.setData('min_score', e.target.value)}
-                        className="w-full rounded-xl border-slate-300 text-sm"
+                        className="w-full rounded-xl border-cream-300 text-sm"
                         required
                     />
                 </div>
                 <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">إلى درجة</label>
+                    <label className="block text-[11px] font-bold text-gray-600 mb-1">إلى درجة</label>
                     <input
                         type="number"
                         value={form.data.max_score}
                         onChange={(e) => form.setData('max_score', e.target.value)}
-                        className="w-full rounded-xl border-slate-300 text-sm"
+                        className="w-full rounded-xl border-cream-300 text-sm"
                         required
                     />
                 </div>
             </div>
             <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">الرسالة التوجيهية للمستفيد</label>
+                <label className="block text-[11px] font-bold text-gray-600 mb-1">الرسالة التوجيهية للمستفيد</label>
                 <textarea
                     rows="2"
                     value={form.data.recommendation}
                     onChange={(e) => form.setData('recommendation', e.target.value)}
-                    className="w-full rounded-xl border-slate-300 text-sm"
+                    className="w-full rounded-xl border-cream-300 text-sm"
                     required
                 />
             </div>
             <button
                 type="submit"
                 disabled={form.processing}
-                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                className="px-5 py-2 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600"
             >
                 حفظ القاعدة
             </button>

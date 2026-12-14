@@ -10,4 +10,7 @@ export default defineConfig({
         }),
         react(),
     ],
+    optimizeDeps: {
+        include: ['react-is', 'recharts', 'framer-motion', 'lucide-react', 'sonner', 'vaul'],
+    },
 });

@@ -1,26 +1,43 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowLeft, LayoutDashboard } from 'lucide-react';
+import SakinaLayout from '@/Layouts/SakinaLayout';
 
 export default function Dashboard() {
-    return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="text-xl font-semibold leading-tight text-gray-800">
-                    Dashboard
-                </h2>
-            }
-        >
-            <Head title="Dashboard" />
+    const { auth } = usePage().props;
+    const role = auth?.user?.role;
+    const targetRoute =
+        role === 'admin'
+            ? route('admin.dashboard')
+            : role === 'specialist'
+              ? route('specialist.dashboard')
+              : route('user.profile');
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="p-6 text-gray-900">
-                            You're logged in!
-                        </div>
+    return (
+        <SakinaLayout>
+            <Head title="لوحة التحكم - منصة سكينة" />
+
+            <div className="max-w-3xl mx-auto px-4 py-12" dir="rtl">
+                <div className="bg-white rounded-3xl border border-cream-200 shadow-soft p-8 text-center space-y-4">
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-sakina-700 flex items-center justify-center">
+                        <LayoutDashboard className="w-7 h-7" />
+                    </div>
+                    <h1 className="text-2xl font-extrabold text-sakina-900">
+                        تم تسجيل دخولك بنجاح
+                    </h1>
+                    <p className="text-sm text-gray-600">
+                        مرحباً بك في منصة سكينة، يمكنك الانتقال إلى مساحتك الخاصة لمتابعة التقييمات والمحتوى الإرشادي.
+                    </p>
+                    <div className="pt-2">
+                        <Link
+                            href={targetRoute}
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition"
+                        >
+                            <span>الانتقال إلى لوحتي</span>
+                            <ArrowLeft className="w-4 h-4" />
+                        </Link>
                     </div>
                 </div>
             </div>
-        </AuthenticatedLayout>
+        </SakinaLayout>
     );
 }

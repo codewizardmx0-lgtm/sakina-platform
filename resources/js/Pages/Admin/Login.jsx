@@ -1,4 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
+import { motion } from 'framer-motion';
+import { Lock, Mail, Settings, Sparkles } from 'lucide-react';
 import SakinaLogo from '@/Components/SakinaLogo';
 
 export default function AdminLogin() {
@@ -14,75 +16,93 @@ export default function AdminLogin() {
     };
 
     return (
-        <div className="min-h-screen bg-slate-900 flex flex-col justify-center items-center px-4" dir="rtl">
+        <div className="relative min-h-screen flex flex-col justify-center items-center px-4 overflow-hidden bg-sakina-mesh" dir="rtl">
             <Head title="بوابة الإدارة - منصة سكينة" />
+            <img
+                src="/images/bg-watercolor.jpg"
+                alt="خلفية سكينة"
+                className="absolute inset-0 w-full h-full object-cover opacity-65"
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-sakina-900/20 via-transparent to-lavender-900/25" />
 
-            <div className="w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl space-y-6">
+            <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="relative z-10 w-full max-w-md glass-panel rounded-3xl p-8 shadow-glass space-y-6"
+            >
                 <div className="text-center space-y-2">
                     <div className="flex justify-center">
                         <SakinaLogo />
                     </div>
-                    <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">
-                        ⚙️ بوابة الإدارة المركزية (/Admin)
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200 text-xs font-extrabold">
+                        <Settings className="w-3.5 h-3.5" />
+                        <span>بوابة الإدارة المركزية (/Admin)</span>
                     </span>
-                    <h1 className="text-xl font-extrabold text-slate-800 pt-1">
+                    <h1 className="text-xl font-extrabold text-sakina-900 pt-1">
                         تسجيل دخول المشرف العام
                     </h1>
                 </div>
 
                 <form onSubmit={submit} className="space-y-4">
                     <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
                             البريد الإداري
                         </label>
-                        <input
-                            type="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            placeholder="admin@sakina.com"
-                            className="w-full rounded-xl border-slate-300 text-sm py-3 focus:border-emerald-600 focus:ring-emerald-600"
-                            required
-                        />
+                        <div className="relative">
+                            <Mail className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                            <input
+                                type="email"
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                placeholder="admin@sakina.com"
+                                className="w-full rounded-xl border-cream-300 bg-white/85 text-sm py-3 pr-10 focus:border-lavender-500 focus:ring-lavender-500"
+                                required
+                            />
+                        </div>
                         {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
                             كلمة المرور
                         </label>
-                        <input
-                            type="password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            placeholder="••••••••"
-                            className="w-full rounded-xl border-slate-300 text-sm py-3 focus:border-emerald-600 focus:ring-emerald-600"
-                            required
-                        />
+                        <div className="relative">
+                            <Lock className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                            <input
+                                type="password"
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                placeholder="••••••••"
+                                className="w-full rounded-xl border-cream-300 bg-white/85 text-sm py-3 pr-10 focus:border-lavender-500 focus:ring-lavender-500"
+                                required
+                            />
+                        </div>
                         {errors.password && <p className="text-xs text-rose-600 mt-1">{errors.password}</p>}
                     </div>
 
                     <button
                         type="submit"
                         disabled={processing}
-                        className="w-full py-3.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition"
+                        className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition shadow-md"
                     >
                         {processing ? 'جاري التحقق...' : 'دخول لوحة الإدارة'}
                     </button>
                 </form>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="pt-4 border-t border-cream-200 flex items-center justify-between text-xs">
                     <button
                         type="button"
                         onClick={() => setData({ ...data, email: 'admin@sakina.com', password: 'password' })}
-                        className="text-emerald-700 font-bold hover:underline"
+                        className="inline-flex items-center gap-1 text-lavender-700 font-bold hover:underline"
                     >
-                        ⚡ تعبئة بيانات الإدارة التجريبية
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>تعبئة بيانات الإدارة التجريبية</span>
                     </button>
-                    <Link href={route('home')} className="text-slate-500 hover:text-slate-800">
+                    <Link href={route('home')} className="text-gray-500 hover:text-sakina-900">
                         العودة للمنصة ←
                     </Link>
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 }

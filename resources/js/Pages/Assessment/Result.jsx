@@ -1,38 +1,49 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+    Activity,
+    ArrowDown,
+    ArrowUp,
+    Calendar,
+    ClipboardCheck,
+    Globe,
+    HeartHandshake,
+    Mail,
+    Phone,
+    Printer,
+    RefreshCw,
+    ShieldAlert,
+    Sparkles,
+    User,
+    Wind,
+} from 'lucide-react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
 import BreathingModal from '@/Components/BreathingModal';
+import { getSpecialistImage } from '@/Utils/media';
 
 const SEVERITY_STYLES = {
     low: {
-        bg: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        bg: 'bg-emerald-50/90 border-emerald-200 text-emerald-900',
         badge: 'bg-emerald-600 text-white',
-        icon: '🌿',
         label: 'مؤشر منخفض (مستقر)',
-        arrow: '↓ مؤشر منخفض',
+        arrowText: 'مؤشر منخفض',
+        isUp: false,
     },
     moderate: {
-        bg: 'bg-amber-50 border-amber-200 text-amber-900',
+        bg: 'bg-amber-50/90 border-amber-200 text-amber-900',
         badge: 'bg-amber-500 text-white',
-        icon: '🌤️',
         label: 'مؤشر متوسط',
-        arrow: '↑ مؤشر متوسط',
+        arrowText: 'مؤشر متوسط',
+        isUp: true,
     },
     high: {
-        bg: 'bg-rose-50 border-rose-200 text-rose-900',
+        bg: 'bg-rose-50/90 border-rose-200 text-rose-900',
         badge: 'bg-rose-600 text-white',
-        icon: '❤️‍🩹',
         label: 'مؤشر مرتفع (يستدعي الاهتمام)',
-        arrow: '↑ مؤشر مرتفع',
+        arrowText: 'مؤشر مرتفع',
+        isUp: true,
     },
-};
-
-const getSpecialistImage = (name = '', idx = 0) => {
-    if (name.includes('سارة') || name.includes('ريم')) return '/images/sp-sara.jpg';
-    if (name.includes('خالد')) return '/images/sp-khalid.jpg';
-    if (name.includes('أحمد')) return '/images/sp-ahmad.jpg';
-    const fallbacks = ['/images/sp-ahmad.jpg', '/images/sp-sara.jpg', '/images/sp-khalid.jpg'];
-    return fallbacks[idx % fallbacks.length];
 };
 
 const formatAnswerText = (q, ans) => {
@@ -105,59 +116,71 @@ export default function AssessmentResult({
 
                 {/* Top Action Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-                    <h1 className="text-2xl font-extrabold text-sakina-800">
-                        📊 تقرير التقييم الأولي: {assessment.condition_label || 'التقييم النفسي'}
+                    <h1 className="text-2xl font-extrabold text-sakina-900 flex items-center gap-2.5">
+                        <Activity className="w-7 h-7 text-lavender-600" />
+                        <span>تقرير التقييم الأولي: {assessment.condition_label || 'التقييم النفسي'}</span>
                     </h1>
                     <div className="flex flex-wrap gap-2">
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            className="px-4 py-2 rounded-xl bg-sakina-700 text-white text-xs sm:text-sm font-bold hover:bg-sakina-600 transition shadow-sm"
+                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs sm:text-sm font-bold hover:opacity-95 transition shadow-sm"
                         >
-                            🖨️ طباعة / حفظ التقرير PDF
+                            <Printer className="w-4 h-4" />
+                            <span>طباعة / حفظ PDF</span>
                         </button>
                         <button
                             type="button"
                             onClick={() => setBreathingOpen(true)}
-                            className="px-4 py-2 rounded-xl bg-sakina-100 text-sakina-800 text-xs sm:text-sm font-bold hover:bg-sakina-200 transition"
+                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200 text-xs sm:text-sm font-bold hover:bg-lavender-100 transition"
                         >
-                            🌬️ تمرين تنفس هادئ
+                            <Wind className="w-4 h-4" />
+                            <span>تمرين تنفس</span>
                         </button>
                         <Link
                             href={route('assessment.index')}
-                            className="px-4 py-2 rounded-xl bg-white border border-cream-200 text-xs sm:text-sm font-bold text-sakina-700 hover:bg-sakina-50 transition"
+                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white border border-cream-200 text-xs sm:text-sm font-bold text-sakina-800 hover:bg-cream-50 transition"
                         >
-                            🔄 تقييم حالة أخرى
+                            <RefreshCw className="w-4 h-4" />
+                            <span>تقييم حالة أخرى</span>
                         </Link>
                     </div>
                 </div>
 
                 {/* Examinee Info Card */}
                 {examinee && (
-                    <div className="bg-cream-50 rounded-2xl p-5 border border-cream-300 flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <div className="text-xs font-bold text-gray-500">بيانات المختبِر في التقرير</div>
-                            <div className="text-lg font-extrabold text-sakina-800 mt-0.5">
-                                👤 {examinee.name}
+                    <div className="bg-white/90 rounded-3xl p-5 border border-cream-200 shadow-soft flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-sakina-800 flex items-center justify-center">
+                                <User className="w-5 h-5" />
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold text-gray-500">بيانات المختبِر في التقرير</div>
+                                <div className="text-lg font-extrabold text-sakina-900">{examinee.name}</div>
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-4 text-xs sm:text-sm font-semibold text-gray-600">
-                            <span>📧 {examinee.email}</span>
-                            {examinee.phone && <span>📞 {examinee.phone}</span>}
-                            <span>📅 {new Date(assessment.created_at).toLocaleDateString('ar-EG')}</span>
+                            <span className="inline-flex items-center gap-1.5"><Mail className="w-4 h-4 text-lavender-600" /> {examinee.email}</span>
+                            {examinee.phone && <span className="inline-flex items-center gap-1.5"><Phone className="w-4 h-4 text-sakina-600" /> {examinee.phone}</span>}
+                            <span className="inline-flex items-center gap-1.5"><Calendar className="w-4 h-4 text-lavender-600" /> {new Date(assessment.created_at).toLocaleDateString('ar-EG')}</span>
                         </div>
                     </div>
                 )}
 
-                {/* URGENT SAFETY REPORT SECTION (Independent from Symptom Score) */}
+                {/* URGENT SAFETY REPORT SECTION */}
                 {assessment.safety_flagged && (
-                    <div className="rounded-3xl p-6 bg-rose-50 border-2 border-rose-400 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="rounded-3xl p-6 bg-rose-50 border-2 border-rose-400 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4"
+                    >
                         <div className="space-y-1.5 text-center sm:text-right">
-                            <span className="inline-block px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">
-                                🚨 تقرير السلامة العاجل
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">
+                                <ShieldAlert className="w-3.5 h-3.5" />
+                                <span>تقرير السلامة العاجل</span>
                             </span>
                             <h3 className="text-lg font-extrabold text-rose-900">
-                                🤍 لست وحدك — نرجو التواصل مع مختص بشري فوراً
+                                لست وحدك — نرجو التواصل مع مختص بشري فوراً
                             </h3>
                             <p className="text-xs sm:text-sm text-rose-800 leading-relaxed">
                                 أظهرت إجاباتك في أسئلة السلامة وجود أفكار أو نية حالية لإيذاء النفس. لا يُنتظر في هذه الحالة حساب الدرجات؛ سلامتك أولوية قصوى ويجب التحقق منها مع مختص فوراً.
@@ -166,27 +189,34 @@ export default function AssessmentResult({
                         {specialists[0] && (
                             <a
                                 href={`tel:${specialists[0].contact_phone}`}
-                                className="shrink-0 px-6 py-3.5 rounded-2xl bg-rose-600 text-white text-sm font-extrabold hover:bg-rose-700 transition shadow-sm"
+                                className="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-rose-600 text-white text-sm font-extrabold hover:bg-rose-700 transition shadow-sm"
                             >
-                                📞 اتصال عاجل: {specialists[0].contact_phone}
+                                <Phone className="w-4 h-4" />
+                                <span>اتصال عاجل: {specialists[0].contact_phone}</span>
                             </a>
                         )}
-                    </div>
+                    </motion.div>
                 )}
 
                 {/* Main Descriptive Banner */}
-                <div className={`rounded-3xl p-6 sm:p-8 border-2 shadow-sm ${style.bg}`}>
+                <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`rounded-3xl p-6 sm:p-8 border-2 shadow-soft ${style.bg}`}
+                >
                     <div className="flex flex-col sm:flex-row items-center gap-6">
-                        <div className="w-20 h-20 rounded-full bg-white/80 flex items-center justify-center text-4xl shadow-sm shrink-0">
-                            {style.icon}
+                        <div className="w-20 h-20 rounded-3xl bg-white/90 flex items-center justify-center shadow-sm shrink-0 text-sakina-700">
+                            <Sparkles className="w-9 h-9 text-lavender-600" strokeWidth={1.6} />
                         </div>
                         <div className="flex-1 text-center sm:text-right space-y-2">
                             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
                                 <span className={`px-3.5 py-1 rounded-full text-xs font-bold ${style.badge}`}>
                                     {style.label}
                                 </span>
-                                <span className="text-sm font-extrabold">
-                                    مؤشر الأعراض: {symptomScore} من {symptomMax} ({style.arrow} • {symptomPct}%)
+                                <span className="inline-flex items-center gap-1 text-sm font-extrabold">
+                                    مؤشر الأعراض: {symptomScore} من {symptomMax}
+                                    {style.isUp ? <ArrowUp className="w-4 h-4 inline" /> : <ArrowDown className="w-4 h-4 inline" />}
+                                    ({style.arrowText} • {symptomPct}%)
                                 </span>
                             </div>
                             <p className="text-sm sm:text-base leading-relaxed font-medium">
@@ -197,26 +227,30 @@ export default function AssessmentResult({
                             </p>
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
-                {/* Independent Symptom vs. Daily Impact Cards */}
+                {/* Independent Symptom vs Daily Impact Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm space-y-3">
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-3">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-base font-extrabold text-sakina-800">
-                                📊 مؤشر شدة الأعراض (مستقل)
+                            <h2 className="text-base font-extrabold text-sakina-900 flex items-center gap-2">
+                                <Activity className="w-4 h-4 text-sakina-600" />
+                                <span>مؤشر شدة الأعراض (مستقل)</span>
                             </h2>
-                            <span className={`text-xs font-extrabold ${symptomPct >= 55 ? 'text-rose-600' : 'text-emerald-600'}`}>
-                                {symptomPct >= 55 ? '↑ مرتفع' : '↓ منخفض'} ({symptomPct}%)
+                            <span className={`inline-flex items-center gap-1 text-xs font-extrabold ${symptomPct >= 55 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                                {symptomPct >= 55 ? <ArrowUp className="w-3.5 h-3.5" /> : <ArrowDown className="w-3.5 h-3.5" />}
+                                {symptomPct >= 55 ? 'مرتفع' : 'منخفض'} ({symptomPct}%)
                             </span>
                         </div>
                         <div className="text-3xl font-extrabold text-sakina-900">
                             {symptomScore} <span className="text-base font-semibold text-gray-400">/ {symptomMax}</span>
                         </div>
                         <div className="h-2.5 bg-cream-100 rounded-full overflow-hidden">
-                            <div
-                                className={`h-full rounded-full ${symptomPct >= 55 ? 'bg-rose-500' : 'bg-sakina-500'}`}
-                                style={{ width: `${symptomPct}%` }}
+                            <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${symptomPct}%` }}
+                                transition={{ duration: 0.8, ease: 'easeOut' }}
+                                className={`h-full rounded-full ${symptomPct >= 55 ? 'bg-rose-500' : 'bg-gradient-to-r from-sakina-600 to-lavender-500'}`}
                             />
                         </div>
                         <p className="text-xs text-gray-500">
@@ -224,14 +258,16 @@ export default function AssessmentResult({
                         </p>
                     </div>
 
-                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm space-y-3">
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-3">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-base font-extrabold text-sakina-800">
-                                🌍 تأثير الأعراض في الحياة اليومية (مستقل)
+                            <h2 className="text-base font-extrabold text-sakina-900 flex items-center gap-2">
+                                <Globe className="w-4 h-4 text-lavender-600" />
+                                <span>تأثير الأعراض في الحياة اليومية (مستقل)</span>
                             </h2>
                             {impactMax > 0 && (
-                                <span className={`text-xs font-extrabold ${impactPct >= 55 ? 'text-amber-600' : 'text-emerald-600'}`}>
-                                    {impactPct >= 55 ? '↑ تأثير ملحوظ' : '↓ تأثير محدود'} ({impactPct}%)
+                                <span className={`inline-flex items-center gap-1 text-xs font-extrabold ${impactPct >= 55 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                                    {impactPct >= 55 ? <ArrowUp className="w-3.5 h-3.5" /> : <ArrowDown className="w-3.5 h-3.5" />}
+                                    {impactPct >= 55 ? 'تأثير ملحوظ' : 'تأثير محدود'} ({impactPct}%)
                                 </span>
                             )}
                         </div>
@@ -239,9 +275,11 @@ export default function AssessmentResult({
                             {impactScore} <span className="text-base font-semibold text-gray-400">/ {impactMax || '—'}</span>
                         </div>
                         <div className="h-2.5 bg-cream-100 rounded-full overflow-hidden">
-                            <div
-                                className="h-full rounded-full bg-amber-500"
-                                style={{ width: `${impactPct}%` }}
+                            <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${impactPct}%` }}
+                                transition={{ duration: 0.8, ease: 'easeOut' }}
+                                className="h-full rounded-full bg-lavender-500"
                             />
                         </div>
                         <p className="text-xs text-gray-500">
@@ -254,9 +292,10 @@ export default function AssessmentResult({
                 {(Object.keys(generalAnswers).length > 0 || Object.keys(treatmentAnswers).length > 0) && (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {Object.keys(generalAnswers).length > 0 && (
-                            <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm space-y-3">
-                                <h2 className="text-base font-extrabold text-sakina-800 border-b border-cream-100 pb-2">
-                                    📝 ملخص البيانات الأولية والتاريخ العام
+                            <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-3">
+                                <h2 className="text-base font-extrabold text-sakina-900 border-b border-cream-100 pb-2 flex items-center gap-2">
+                                    <ClipboardCheck className="w-4 h-4 text-sakina-600" />
+                                    <span>ملخص البيانات الأولية والتاريخ العام</span>
                                 </h2>
                                 <div className="space-y-2 text-xs">
                                     {generalQuestions.slice(0, 10).map((q) => {
@@ -274,9 +313,10 @@ export default function AssessmentResult({
                         )}
 
                         {Object.keys(treatmentAnswers).length > 0 && (
-                            <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-sm space-y-3">
-                                <h2 className="text-base font-extrabold text-sakina-800 border-b border-cream-100 pb-2">
-                                    🤝 تفضيلات الخطة العلاجية والمتابعة
+                            <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-3">
+                                <h2 className="text-base font-extrabold text-sakina-900 border-b border-cream-100 pb-2 flex items-center gap-2">
+                                    <HeartHandshake className="w-4 h-4 text-lavender-600" />
+                                    <span>تفضيلات الخطة العلاجية والمتابعة</span>
                                 </h2>
                                 <div className="space-y-2 text-xs">
                                     {treatmentQuestions.map((q) => {
@@ -298,12 +338,12 @@ export default function AssessmentResult({
                 {/* Specialists Direct Phone Contact */}
                 <div className="space-y-4 print:hidden">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-extrabold text-sakina-800">
-                            🩺 أرقام المختصين المعتمدين للتواصل الهاتفي
+                        <h2 className="text-xl font-extrabold text-sakina-900">
+                            أرقام المختصين المعتمدين للتواصل الهاتفي
                         </h2>
                         <Link
                             href={route('specialists.directory')}
-                            className="text-sm font-bold text-sakina-700 hover:underline"
+                            className="text-sm font-bold text-lavender-700 hover:underline"
                         >
                             عرض الدليل الكامل ←
                         </Link>
@@ -313,27 +353,28 @@ export default function AssessmentResult({
                         {specialists.map((sp, idx) => (
                             <div
                                 key={sp.id}
-                                className="bg-gradient-to-b from-white to-sakina-50/40 rounded-3xl p-5 border border-sakina-200 shadow-sm text-center flex flex-col justify-between"
+                                className="bg-white rounded-3xl p-5 border border-cream-200 shadow-soft text-center flex flex-col justify-between"
                             >
                                 <div>
                                     <img
                                         src={getSpecialistImage(sp.user?.name, idx)}
                                         alt={sp.user?.name}
-                                        className="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-sakina-200"
+                                        className="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-lavender-200"
                                     />
-                                    <h3 className="font-bold text-sakina-800 text-base">
+                                    <h3 className="font-bold text-sakina-900 text-base">
                                         {sp.user?.name}
                                     </h3>
-                                    <p className="text-xs font-semibold text-sakina-600 mt-0.5">
+                                    <p className="text-xs font-semibold text-lavender-700 mt-0.5">
                                         {sp.specialty}
                                     </p>
                                 </div>
                                 <div className="mt-4">
                                     <a
                                         href={`tel:${sp.contact_phone}`}
-                                        className="block w-full py-2.5 rounded-full bg-sakina-700 text-white text-center text-xs font-bold hover:bg-sakina-600 transition"
+                                        className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs font-bold hover:opacity-95 transition"
                                     >
-                                        📞 اتصال: {sp.contact_phone}
+                                        <Phone className="w-3.5 h-3.5" />
+                                        <span>{sp.contact_phone}</span>
                                     </a>
                                 </div>
                             </div>

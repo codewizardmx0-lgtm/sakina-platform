@@ -1,50 +1,62 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+    ArrowLeft,
+    BookOpen,
+    ClipboardCheck,
+    Clock,
+    LogOut,
+    Phone,
+    Settings,
+    ShieldCheck,
+    Sparkles,
+    Stethoscope,
+    User,
+    Wind,
+} from 'lucide-react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
 import BreathingModal from '@/Components/BreathingModal';
+import ResponsiveModal from '@/Components/ui/ResponsiveModal';
+import { getArticleImage, getSpecialistImage } from '@/Utils/media';
 
-const getArticleImage = (category = '', idx = 0) => {
-    if (category.includes('القلق')) return '/images/art-breathing.jpg';
-    if (category.includes('الاحتراق') || category.includes('الضغوط')) return '/images/art-burnout.jpg';
-    if (category.includes('النوم')) return '/images/art-sleep.jpg';
-    if (category.includes('الصحة')) return '/images/art-counseling.jpg';
-    const fallbacks = ['/images/art-breathing.jpg', '/images/art-burnout.jpg', '/images/art-sleep.jpg', '/images/art-counseling.jpg'];
-    return fallbacks[idx % fallbacks.length];
+const fadeUp = {
+    hidden: { opacity: 0, y: 18 },
+    visible: (i = 0) => ({
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.4, delay: i * 0.08, ease: 'easeOut' },
+    }),
 };
 
-const getSpecialistImage = (name = '', idx = 0) => {
-    if (name.includes('سارة') || name.includes('ريم')) return '/images/sp-sara.jpg';
-    if (name.includes('خالد')) return '/images/sp-khalid.jpg';
-    if (name.includes('أحمد')) return '/images/sp-ahmad.jpg';
-    const fallbacks = ['/images/sp-ahmad.jpg', '/images/sp-sara.jpg', '/images/sp-khalid.jpg'];
-    return fallbacks[idx % fallbacks.length];
-};
-
-export default function Home({ articles = [], specialists = [], questionsCount = 14 }) {
+export default function Home({ articles = [], specialists = [] }) {
     const { auth } = usePage().props;
     const user = auth?.user;
     const [selectedArticle, setSelectedArticle] = useState(null);
     const [breathingOpen, setBreathingOpen] = useState(false);
 
-    // إذا كان المستخدم مسجلاً كمختص أو إدارة، نخفي الواجهة العادية ونظهر له بوابته وأزراره الخاصة فقط
+    // إذا كان المستخدم مسجلاً كمختص أو إدارة، نخفي الواجهة العادية ونظهر بوابته الخاصة فقط
     if (user && (user.role === 'admin' || user.role === 'specialist')) {
         const isAdmin = user.role === 'admin';
+        const RoleIcon = isAdmin ? Settings : Stethoscope;
         return (
             <SakinaLayout>
                 <Head title={isAdmin ? 'بوابة الإدارة - منصة سكينة' : 'بوابة المستشار - منصة سكينة'} />
                 <section className="relative min-h-[75vh] flex items-center justify-center py-16 px-4 overflow-hidden">
                     <img
-                        src="/images/hero-couple.jpg"
+                        src="/images/bg-watercolor.jpg"
                         alt="خلفية سكينة"
-                        className="absolute inset-0 w-full h-full object-cover opacity-35"
+                        className="absolute inset-0 w-full h-full object-cover opacity-50"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-b from-cream-50/80 via-cream-50/70 to-cream-100/90" />
-
-                    <div className="relative z-10 max-w-xl w-full bg-white/90 backdrop-blur-md rounded-3xl p-8 sm:p-10 border border-cream-200 shadow-xl text-center space-y-5">
-                        <div className="w-20 h-20 rounded-full bg-sakina-100 text-sakina-700 flex items-center justify-center text-4xl mx-auto">
-                            {isAdmin ? '⚙️' : '🩺'}
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="relative z-10 max-w-xl w-full glass-panel rounded-3xl p-8 sm:p-10 shadow-glass text-center space-y-5"
+                    >
+                        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-sakina-800 flex items-center justify-center mx-auto shadow-sm">
+                            <RoleIcon className="w-9 h-9 text-lavender-700" strokeWidth={1.6} />
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold text-sakina-800">
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-sakina-900">
                             مرحباً بك، {user.name}
                         </h1>
                         <p className="text-sm sm:text-base text-gray-600">
@@ -55,20 +67,22 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                         <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
                             <Link
                                 href={route(isAdmin ? 'admin.dashboard' : 'specialist.dashboard')}
-                                className="px-8 py-3.5 rounded-2xl bg-sakina-700 text-white font-bold text-sm hover:bg-sakina-600 transition shadow-md"
+                                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition shadow-md"
                             >
-                                {isAdmin ? '⚙️ الانتقال إلى لوحة الإدارة' : '🩺 الانتقال إلى لوحة المستشار'}
+                                <RoleIcon className="w-4 h-4" />
+                                <span>{isAdmin ? 'الانتقال إلى لوحة الإدارة' : 'الانتقال إلى لوحة المستشار'}</span>
                             </Link>
                             <Link
                                 href={route('logout')}
                                 method="post"
                                 as="button"
-                                className="px-6 py-3.5 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm hover:bg-rose-100 transition"
+                                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-sm hover:bg-rose-100 transition"
                             >
-                                تسجيل الخروج
+                                <LogOut className="w-4 h-4" />
+                                <span>تسجيل الخروج</span>
                             </Link>
                         </div>
-                    </div>
+                    </motion.div>
                 </section>
             </SakinaLayout>
         );
@@ -78,19 +92,23 @@ export default function Home({ articles = [], specialists = [], questionsCount =
         <SakinaLayout>
             <Head title="الرئيسية - منصة سكينة" />
 
-            {/* 1. Desktop Hero (hidden on mobile, centered text between man & woman like reference image 1) */}
+            {/* 1. Desktop Hero (النص والأزرار داخل الصورة في المنتصف بين الرجل والمرأة) */}
             <section className="hidden lg:flex relative overflow-hidden border-b border-cream-200 min-h-[600px] items-center justify-center">
                 <img
                     src="/images/hero-couple.jpg"
                     alt="راحتك النفسية تبدأ هنا"
                     className="absolute inset-0 w-full h-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-cream-50/20" />
+                <div className="absolute inset-0 bg-gradient-to-b from-cream-50/25 via-transparent to-lavender-50/25" />
 
-                {/* المحتوى في المنتصف تماماً في المساحة الفارغة بين الرجل والمرأة */}
-                <div className="relative z-10 max-w-xl mx-auto px-6 py-12 text-center space-y-5 bg-cream-50/65 backdrop-blur-[2px] rounded-3xl border border-white/60 shadow-sm">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sakina-100/95 text-sakina-800 text-xs font-bold">
-                        <span>🌿</span>
+                <motion.div
+                    initial="hidden"
+                    animate="visible"
+                    variants={fadeUp}
+                    className="relative z-10 max-w-xl mx-auto px-8 py-10 text-center space-y-5 glass-panel rounded-3xl shadow-glass"
+                >
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-sakina-100 to-lavender-100 text-sakina-800 text-xs font-bold border border-white">
+                        <Sparkles className="w-3.5 h-3.5 text-lavender-600" />
                         <span>مساحتك الرقمية الآمنة للدعم النفسي</span>
                     </div>
 
@@ -98,130 +116,137 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                         راحتك النفسية تبدأ هنا
                     </h1>
 
-                    <p className="text-base text-sakina-900 font-semibold leading-relaxed">
-                        مساحة هادئة للتأمل والسلام الداخلي — تقييم أولي متخصص لـ 6 حالات نفسية، مقالات توعوية، ودعم يومي
+                    <p className="text-base text-sakina-900/90 font-medium leading-relaxed">
+                        مساحة هادئة للتأمل والسلام الداخلي — تقييم أولي متخصص لـ 6 حالات نفسية، مقالات توعوية، ودعم يومي.
                     </p>
 
                     <div className="flex flex-wrap justify-center gap-3 pt-1">
                         <Link
                             href={route('assessment.index')}
-                            className="px-7 py-3 rounded-full bg-sakina-700 text-white font-bold text-sm hover:bg-sakina-600 shadow-md transition"
+                            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 shadow-md transition active:scale-[0.98]"
                         >
-                            📝 ابدأ التقييم المجاني
+                            <ClipboardCheck className="w-4 h-4" />
+                            <span>ابدأ التقييم المجاني</span>
                         </Link>
                         <Link
                             href={route('articles.index')}
-                            className="px-6 py-3 rounded-full bg-sakina-100 text-sakina-900 border border-sakina-300 font-bold text-sm hover:bg-sakina-200 transition"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/95 text-sakina-900 border border-lavender-200 font-bold text-sm hover:bg-lavender-50 transition"
                         >
-                            📖 استكشف المقالات
+                            <BookOpen className="w-4 h-4 text-lavender-600" />
+                            <span>استكشف المقالات</span>
                         </Link>
                         <button
                             type="button"
                             onClick={() => setBreathingOpen(true)}
-                            className="px-5 py-3 rounded-full bg-white/95 text-sakina-800 border border-sakina-200 font-bold text-sm hover:bg-white transition"
+                            className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200 font-bold text-sm hover:bg-lavender-100 transition active:scale-[0.98]"
                         >
-                            🌬️ تمرين تنفس
+                            <Wind className="w-4 h-4 text-lavender-600" />
+                            <span>تمرين تنفس</span>
                         </button>
                     </div>
 
-                    <div className="pt-2 flex justify-center gap-4 text-xs font-bold text-sakina-900">
-                        <span>✓ مختصون مرخصون</span>
-                        <span>✓ سرية تامة 100%</span>
+                    <div className="pt-2 flex justify-center gap-5 text-xs font-bold text-sakina-900">
+                        <span className="inline-flex items-center gap-1.5">
+                            <ShieldCheck className="w-3.5 h-3.5 text-sakina-600" /> مختصون مرخصون
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                            <ShieldCheck className="w-3.5 h-3.5 text-lavender-600" /> سرية تامة 100%
+                        </span>
                     </div>
-                </div>
+                </motion.div>
             </section>
 
-            {/* 2. Mobile Hero (preserved as approved by user) */}
-            <section className="lg:hidden relative overflow-hidden border-b border-cream-200 py-8">
+            {/* 2. Mobile Hero (الأزرار والنص داخل الصورة نفسها بدون تغطية الشخصيات) */}
+            <section className="lg:hidden relative overflow-hidden border-b border-cream-200 min-h-[560px] flex items-start justify-center pt-8 pb-44 px-4">
                 <img
-                    src="/images/bg-watercolor.jpg"
-                    alt="خلفية سكينة الهادئة"
-                    className="absolute inset-0 w-full h-full object-cover object-center"
+                    src="/images/hero-couple-mobile.jpg"
+                    alt="راحتك النفسية تبدأ هنا"
+                    className="absolute inset-0 w-full h-full object-cover object-bottom"
                 />
-                <div className="absolute inset-0 bg-cream-50/45" />
+                <div className="absolute inset-0 bg-gradient-to-b from-cream-50/80 via-cream-50/40 to-transparent" />
 
-                <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6">
-                    <div className="grid grid-cols-1 gap-6 items-center">
-                        <div className="space-y-4">
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sakina-100/90 text-sakina-800 text-xs font-bold shadow-sm">
-                                <span>🌿</span>
-                                <span>مساحتك الرقمية الآمنة للدعم النفسي</span>
-                            </div>
-
-                            <h1 className="text-3xl font-extrabold text-sakina-900 leading-tight">
-                                راحتك النفسية تبدأ هنا...
-                                <span className="block text-sakina-700 mt-1">لتهدأ وتفهم نفسك</span>
-                            </h1>
-
-                            <p className="text-sm text-gray-700 font-medium leading-relaxed">
-                                منصة سكينة توفر لك تقييماً نفسياً أولياً متخصصاً لـ 6 حالات نفسية، ومحتوى توعوياً هادئاً، واتصالاً مباشراً بمختصين معتمدين.
-                            </p>
-
-                            <div className="flex flex-wrap gap-2.5">
-                                <Link
-                                    href={route('assessment.index')}
-                                    className="px-5 py-3 rounded-2xl bg-sakina-700 text-white font-bold text-sm hover:bg-sakina-600 shadow-md transition"
-                                >
-                                    📝 ابدأ التقييم المجاني
-                                </Link>
-                                <Link
-                                    href={route('specialists.directory')}
-                                    className="px-5 py-3 rounded-2xl bg-white/95 text-sakina-800 border border-sakina-200 font-bold text-sm"
-                                >
-                                    🩺 المختصين
-                                </Link>
-                                <button
-                                    type="button"
-                                    onClick={() => setBreathingOpen(true)}
-                                    className="px-4 py-3 rounded-2xl bg-sakina-100/95 text-sakina-900 font-bold text-xs"
-                                >
-                                    🌬️ تمرين تنفس
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="bg-white/95 backdrop-blur-md rounded-3xl p-4 shadow-xl border border-white/80 space-y-4">
-                            <div className="rounded-2xl overflow-hidden border border-cream-200 bg-cream-50">
-                                <img
-                                    src="/images/hero-couple.jpg"
-                                    alt="مساحة هادئة للتأمل والسلام الداخلي"
-                                    className="w-full aspect-[16/9] object-contain"
-                                />
-                                <div className="bg-sakina-800/90 px-3 py-2 text-center text-white">
-                                    <p className="font-bold text-xs">
-                                        &ldquo;مساحة هادئة للتأمل والسلام الداخلي&rdquo;
-                                    </p>
-                                </div>
-                            </div>
-
-                            {user ? (
-                                <Link
-                                    href={route('dashboard')}
-                                    className="block w-full py-3 rounded-xl bg-sakina-700 text-white text-center font-bold text-sm"
-                                >
-                                    الانتقال إلى ملفي الشخصي
-                                </Link>
-                            ) : (
-                                <div className="grid grid-cols-2 gap-2.5">
-                                    <Link href={route('login')} className="py-3 rounded-xl bg-sakina-700 text-white text-center font-bold text-sm">
-                                        تسجيل الدخول
-                                    </Link>
-                                    <Link href={route('register')} className="py-3 rounded-xl bg-sakina-50 text-sakina-800 border border-sakina-200 text-center font-bold text-sm">
-                                        إنشاء حساب
-                                    </Link>
-                                </div>
-                            )}
-                        </div>
+                <motion.div
+                    initial="hidden"
+                    animate="visible"
+                    variants={fadeUp}
+                    className="relative z-10 max-w-md w-full text-center space-y-4"
+                >
+                    <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sakina-100 to-lavender-100 text-sakina-800 text-xs font-bold shadow-xs">
+                        <Sparkles className="w-3.5 h-3.5 text-lavender-600" />
+                        <span>مساحتك الرقمية الآمنة للدعم النفسي</span>
                     </div>
-                </div>
+
+                    <h1 className="text-3xl font-extrabold text-sakina-900 leading-tight">
+                        راحتك النفسية تبدأ هنا
+                    </h1>
+
+                    <p className="text-sm text-sakina-900 font-semibold leading-relaxed bg-cream-50/70 backdrop-blur-[2px] rounded-2xl px-3.5 py-2.5 border border-white/60">
+                        تقييم أولي متخصص لـ 6 حالات نفسية، مقالات توعوية، ودعم يومي بكل سرية وخصوصية.
+                    </p>
+
+                    <div className="flex flex-wrap justify-center gap-2.5 pt-1">
+                        <Link
+                            href={route('assessment.index')}
+                            className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm shadow-md active:scale-[0.98]"
+                        >
+                            <ClipboardCheck className="w-4 h-4" />
+                            <span>ابدأ التقييم</span>
+                        </Link>
+                        <Link
+                            href={route('specialists.directory')}
+                            className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-white/95 text-sakina-800 border border-lavender-200 font-bold text-sm shadow-xs"
+                        >
+                            <Stethoscope className="w-4 h-4 text-lavender-600" />
+                            <span>المختصين</span>
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={() => setBreathingOpen(true)}
+                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200 font-bold text-xs shadow-xs"
+                        >
+                            <Wind className="w-3.5 h-3.5 text-lavender-600" />
+                            <span>تمرين تنفس</span>
+                        </button>
+                    </div>
+
+                    <div className="pt-1 flex justify-center gap-2">
+                        {user ? (
+                            <Link
+                                href={route('dashboard')}
+                                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-sakina-800/90 text-white text-xs font-bold shadow-sm"
+                            >
+                                <User className="w-3.5 h-3.5" />
+                                <span>ملفي الشخصي</span>
+                            </Link>
+                        ) : (
+                            <>
+                                <Link
+                                    href={route('login')}
+                                    className="px-4 py-2 rounded-full bg-sakina-800/90 text-white text-xs font-bold shadow-sm"
+                                >
+                                    تسجيل الدخول
+                                </Link>
+                                <Link
+                                    href={route('register')}
+                                    className="px-4 py-2 rounded-full bg-white/90 text-sakina-800 border border-lavender-200 text-xs font-bold shadow-sm"
+                                >
+                                    إنشاء حساب
+                                </Link>
+                            </>
+                        )}
+                    </div>
+                </motion.div>
             </section>
 
             {/* How Sakina Works (3 Steps) */}
-            <section className="py-12 bg-sakina-50/70 border-b border-cream-200">
+            <section className="py-14 bg-gradient-to-b from-sakina-50/70 to-lavender-50/40 border-b border-cream-200">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-10">
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-sakina-800">
-                            🌿 كيف تعمل سكينة؟ 🌿
+                        <span className="inline-block px-3.5 py-1 rounded-full bg-lavender-100 text-lavender-700 text-xs font-bold mb-2">
+                            رحلتك بخطوات واضحة
+                        </span>
+                        <h2 className="text-2xl sm:text-3xl font-extrabold text-sakina-900">
+                            كيف تعمل منصة سكينة؟
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 mt-1">
                             ثلاث خطوات بسيطة للبدء في رحلتك نحو الهدوء والاتزان النفسي
@@ -232,45 +257,56 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                         {[
                             {
                                 num: '1',
-                                icon: '📋',
+                                icon: ClipboardCheck,
                                 title: 'أجب على التقييم',
-                                desc: 'أجب عن 14 سؤالاً علمياً مقسمة على 3 أقسام (المزاج، القلق، التعب والإجهاد) خلال 3 دقائق فقط.',
+                                desc: 'أجب عن الأسئلة العامة ثم اختر الحالة النفسية المناسبة لتقييم دقيق ومريح في دقائق.',
                             },
                             {
                                 num: '2',
-                                icon: '📊',
-                                title: 'احصل على رؤى شخصية',
-                                desc: 'يحتسب النظام نتيجتك آلياً ويعرض لك تفصيلاً دقيقاً مع إمكانية طباعة التقرير PDF.',
+                                icon: Sparkles,
+                                title: 'احصل على رؤى وصفية',
+                                desc: 'يحلل النظام أعراضك وتأثيرها اليومي بصورة مستقلة مع إمكانية طباعة التقرير PDF.',
                             },
                             {
                                 num: '3',
-                                icon: '🩺',
+                                icon: Stethoscope,
                                 title: 'تواصل مع مختص',
-                                desc: 'اختر المستشار المناسب من الدليل المعتمد واتصل به مباشرة بكل سرية وخصوصية.',
+                                desc: 'اختر المستشار أو المستشارة المناسبة من الدليل المعتمد واتصل مباشرة بكل سرية.',
                             },
-                        ].map((step) => (
-                            <div
-                                key={step.num}
-                                className="bg-white rounded-2xl p-6 border border-cream-200 shadow-sm relative"
-                            >
-                                <span className="absolute top-4 left-4 w-8 h-8 rounded-full bg-sakina-700 text-white text-sm font-bold flex items-center justify-center">
-                                    {step.num}
-                                </span>
-                                <div className="text-3xl mb-3">{step.icon}</div>
-                                <h3 className="text-lg font-bold text-sakina-800 mb-2">{step.title}</h3>
-                                <p className="text-sm text-gray-600 leading-relaxed">{step.desc}</p>
-                            </div>
-                        ))}
+                        ].map((step, i) => {
+                            const StepIcon = step.icon;
+                            return (
+                                <motion.div
+                                    key={step.num}
+                                    initial="hidden"
+                                    whileInView="visible"
+                                    viewport={{ once: true, amount: 0.2 }}
+                                    custom={i}
+                                    variants={fadeUp}
+                                    className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft relative hover:border-lavender-200 transition"
+                                >
+                                    <span className="absolute top-5 left-5 w-8 h-8 rounded-full bg-gradient-to-br from-sakina-700 to-lavender-600 text-white text-xs font-extrabold flex items-center justify-center shadow-xs">
+                                        {step.num}
+                                    </span>
+                                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sakina-50 to-lavender-100 text-sakina-700 flex items-center justify-center mb-4">
+                                        <StepIcon className="w-6 h-6 text-lavender-700" strokeWidth={1.65} />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-sakina-900 mb-2">{step.title}</h3>
+                                    <p className="text-sm text-gray-600 leading-relaxed">{step.desc}</p>
+                                </motion.div>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
 
-            {/* Educational Articles Section (with Watercolor Illustrations) */}
+            {/* Educational Articles Section */}
             <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                     <div>
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-sakina-800">
-                            📖 المقالات التوعوية
+                        <h2 className="text-2xl sm:text-3xl font-extrabold text-sakina-900 flex items-center gap-2.5">
+                            <BookOpen className="w-7 h-7 text-lavender-600" strokeWidth={1.75} />
+                            <span>المقالات التوعوية</span>
                         </h2>
                         <p className="text-sm text-gray-600 mt-1">
                             محتوى إرشادي هادئ يساعدك على فهم مشاعرك والتعامل مع الضغوط اليومية
@@ -278,54 +314,67 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                     </div>
                     <Link
                         href={route('articles.index')}
-                        className="text-sm font-bold text-sakina-700 hover:text-sakina-500 transition"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-lavender-700 hover:text-sakina-700 transition"
                     >
-                        عرض جميع المقالات ←
+                        <span>عرض جميع المقالات</span>
+                        <ArrowLeft className="w-4 h-4" />
                     </Link>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {articles.map((article, idx) => (
-                        <div
-                            key={article.id}
-                            onClick={() => setSelectedArticle({ ...article, img: getArticleImage(article.category, idx) })}
-                            className="cursor-pointer bg-white rounded-2xl p-4 border border-cream-200 shadow-sm hover:shadow-md hover:border-sakina-300 transition flex flex-col justify-between"
-                        >
-                            <div>
-                                <div className="flex items-center justify-between text-xs mb-2.5">
-                                    <span className="px-2.5 py-1 rounded-full bg-sakina-50 text-sakina-700 font-bold">
-                                        {article.category}
-                                    </span>
-                                    <span className="text-gray-400">{article.reading_time} دقائق</span>
+                    {articles.map((article, idx) => {
+                        const img = getArticleImage(article.category, idx);
+                        return (
+                            <motion.div
+                                key={article.id}
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true, amount: 0.15 }}
+                                custom={idx}
+                                variants={fadeUp}
+                                whileHover={{ y: -4 }}
+                                onClick={() => setSelectedArticle({ ...article, img })}
+                                className="cursor-pointer bg-white rounded-3xl p-4 border border-cream-200 shadow-soft hover:border-lavender-300 transition flex flex-col justify-between"
+                            >
+                                <div>
+                                    <div className="flex items-center justify-between text-xs mb-2.5">
+                                        <span className="px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-700 font-bold border border-lavender-100">
+                                            {article.category}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 text-gray-400">
+                                            <Clock className="w-3 h-3" /> {article.reading_time} دقائق
+                                        </span>
+                                    </div>
+                                    <img
+                                        src={img}
+                                        alt={article.title}
+                                        className="w-full h-36 object-cover rounded-2xl mb-3 border border-cream-200"
+                                    />
+                                    <h3 className="font-bold text-sakina-900 text-base mb-1.5 leading-snug">
+                                        {article.title}
+                                    </h3>
+                                    <p className="text-xs text-gray-600 leading-relaxed line-clamp-3">
+                                        {article.summary}
+                                    </p>
                                 </div>
-                                <img
-                                    src={getArticleImage(article.category, idx)}
-                                    alt={article.title}
-                                    className="w-full h-36 object-cover rounded-xl mb-3 border border-cream-200"
-                                />
-                                <h3 className="font-bold text-sakina-800 text-base mb-1.5 leading-snug">
-                                    {article.title}
-                                </h3>
-                                <p className="text-xs text-gray-600 leading-relaxed line-clamp-3">
-                                    {article.summary}
-                                </p>
-                            </div>
-                            <div className="mt-4 pt-3 border-t border-cream-100 flex items-center justify-between text-xs">
-                                <span className="text-gray-500">{article.author?.name}</span>
-                                <span className="font-bold text-sakina-600">اقرأ المزيد</span>
-                            </div>
-                        </div>
-                    ))}
+                                <div className="mt-4 pt-3 border-t border-cream-100 flex items-center justify-between text-xs">
+                                    <span className="text-gray-500">{article.author?.name}</span>
+                                    <span className="font-bold text-sakina-700">اقرأ المزيد</span>
+                                </div>
+                            </motion.div>
+                        );
+                    })}
                 </div>
             </section>
 
-            {/* Recommended Specialists Section (صورة 3 - بطاقة المستشار النظيفة مع الصورة المائية) */}
-            <section className="py-12 bg-cream-100/80 border-t border-cream-200">
+            {/* Recommended Specialists Section */}
+            <section className="py-14 bg-gradient-to-b from-cream-100/70 to-lavender-50/40 border-t border-cream-200">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                         <div>
-                            <h2 className="text-2xl sm:text-3xl font-extrabold text-sakina-800">
-                                🩺 المختصون الموصى بهم
+                            <h2 className="text-2xl sm:text-3xl font-extrabold text-sakina-900 flex items-center gap-2.5">
+                                <Stethoscope className="w-7 h-7 text-sakina-700" strokeWidth={1.75} />
+                                <span>المختصون الموصى بهم</span>
                             </h2>
                             <p className="text-sm text-gray-600 mt-1">
                                 جميع البيانات والسير الذاتية موثقة ومعتمدة من إدارة منصة سكينة
@@ -333,7 +382,7 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                         </div>
                         <Link
                             href={route('specialists.directory')}
-                            className="px-5 py-2.5 rounded-xl bg-sakina-700 text-white text-sm font-bold hover:bg-sakina-600 transition"
+                            className="px-6 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-sm font-bold hover:opacity-95 transition shadow-sm"
                         >
                             دليل المستشارين الكامل
                         </Link>
@@ -341,20 +390,26 @@ export default function Home({ articles = [], specialists = [], questionsCount =
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {specialists.map((sp, idx) => (
-                            <div
+                            <motion.div
                                 key={sp.id}
-                                className="bg-gradient-to-b from-white to-sakina-50/40 rounded-3xl p-6 border border-sakina-200 shadow-sm text-center flex flex-col justify-between"
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true, amount: 0.15 }}
+                                custom={idx}
+                                variants={fadeUp}
+                                whileHover={{ y: -4 }}
+                                className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft hover:border-lavender-200 text-center flex flex-col justify-between transition"
                             >
                                 <div>
                                     <img
                                         src={getSpecialistImage(sp.user?.name, idx)}
                                         alt={sp.user?.name}
-                                        className="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-2 border-sakina-200 shadow-sm"
+                                        className="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-2 border-lavender-200 shadow-sm"
                                     />
-                                    <h3 className="font-extrabold text-sakina-800 text-lg">
+                                    <h3 className="font-extrabold text-sakina-900 text-lg">
                                         {sp.user?.name}
                                     </h3>
-                                    <p className="text-xs font-bold text-sakina-600 mb-3">
+                                    <p className="text-xs font-bold text-lavender-700 mb-3">
                                         {sp.specialty}
                                     </p>
                                     <p className="text-xs text-gray-600 leading-relaxed mb-4">
@@ -368,70 +423,50 @@ export default function Home({ articles = [], specialists = [], questionsCount =
                                     </span>
                                     <a
                                         href={`tel:${sp.contact_phone}`}
-                                        className="px-4 py-2 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600 transition"
+                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600 transition"
                                     >
-                                        📞 {sp.contact_phone}
+                                        <Phone className="w-3.5 h-3.5" />
+                                        <span>{sp.contact_phone}</span>
                                     </a>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* Article Reader Modal */}
-            {selectedArticle && (
-                <div
-                    className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
-                    onClick={() => setSelectedArticle(null)}
-                >
-                    <div
-                        className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 max-h-[85vh] overflow-y-auto shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-start justify-between gap-4 mb-4">
-                            <div>
-                                <span className="px-3 py-1 rounded-full bg-sakina-50 text-sakina-700 text-xs font-bold">
-                                    {selectedArticle.category}
-                                </span>
-                                <h3 className="text-xl sm:text-2xl font-extrabold text-sakina-800 mt-3">
-                                    {selectedArticle.title}
-                                </h3>
-                                <p className="text-xs text-gray-500 mt-1">
-                                    بقلم: {selectedArticle.author?.name} • وقت القراءة: {selectedArticle.reading_time} دقائق
-                                </p>
-                            </div>
-                            <button
-                                onClick={() => setSelectedArticle(null)}
-                                className="p-2 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200"
-                            >
-                                ✕
-                            </button>
-                        </div>
-
+            {/* Responsive Article Reader (Drawer on Mobile, Glass Modal on Desktop) */}
+            <ResponsiveModal
+                open={Boolean(selectedArticle)}
+                onClose={() => setSelectedArticle(null)}
+                badge={
+                    selectedArticle && (
+                        <span className="px-3 py-1 rounded-full bg-lavender-50 text-lavender-700 border border-lavender-200 text-xs font-bold">
+                            {selectedArticle.category}
+                        </span>
+                    )
+                }
+                title={selectedArticle?.title}
+                subtitle={
+                    selectedArticle &&
+                    `بقلم: ${selectedArticle.author?.name} • وقت القراءة: ${selectedArticle.reading_time} دقائق`
+                }
+            >
+                {selectedArticle && (
+                    <div className="space-y-4">
                         {selectedArticle.img && (
                             <img
                                 src={selectedArticle.img}
                                 alt={selectedArticle.title}
-                                className="w-full h-52 object-cover rounded-2xl mb-4 border border-cream-200"
+                                className="w-full h-52 object-cover rounded-2xl border border-cream-200"
                             />
                         )}
-
                         <div className="prose prose-sm max-w-none text-gray-700 leading-loose whitespace-pre-line border-t border-cream-200 pt-4">
                             {selectedArticle.content}
                         </div>
-
-                        <div className="mt-6 pt-4 border-t border-cream-200 flex justify-end">
-                            <button
-                                onClick={() => setSelectedArticle(null)}
-                                className="px-5 py-2 rounded-xl bg-sakina-700 text-white text-sm font-bold hover:bg-sakina-600"
-                            >
-                                إغلاق
-                            </button>
-                        </div>
                     </div>
-                </div>
-            )}
+                )}
+            </ResponsiveModal>
 
             <BreathingModal isOpen={breathingOpen} onClose={() => setBreathingOpen(false)} />
         </SakinaLayout>

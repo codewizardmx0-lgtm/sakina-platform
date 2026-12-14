@@ -1,14 +1,10 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Award, Phone, Search, ShieldCheck, Stethoscope } from 'lucide-react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
-
-const getSpecialistImage = (name = '', idx = 0) => {
-    if (name.includes('سارة') || name.includes('ريم')) return '/images/sp-sara.jpg';
-    if (name.includes('خالد')) return '/images/sp-khalid.jpg';
-    if (name.includes('أحمد')) return '/images/sp-ahmad.jpg';
-    const fallbacks = ['/images/sp-ahmad.jpg', '/images/sp-sara.jpg', '/images/sp-khalid.jpg'];
-    return fallbacks[idx % fallbacks.length];
-};
+import EmptyState from '@/Components/ui/EmptyState';
+import { getSpecialistImage } from '@/Utils/media';
 
 export default function SpecialistsDirectory({ specialists = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -24,63 +20,77 @@ export default function SpecialistsDirectory({ specialists = [], filters = {} })
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
                 <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sakina-50 text-sakina-700 text-xs font-bold">
-                        <span>🛡️</span>
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-lavender-50 text-lavender-700 border border-lavender-200 text-xs font-bold">
+                        <ShieldCheck className="w-3.5 h-3.5" />
                         <span>جميع البيانات والسير الذاتية موثقة من قبل الإدارة</span>
                     </div>
-                    <h1 className="text-3xl font-extrabold text-sakina-800">
-                        🌿 دليل المستشارين والأخصائيين النفسيين 🌿
+                    <h1 className="text-3xl font-extrabold text-sakina-900">
+                        دليل المستشارين والأخصائيين النفسيين
                     </h1>
                     <p className="text-sm sm:text-base text-gray-600">
-                        اختر المختص المناسب لحالتك وتواصل معه هاتفياً بكل يسر وسرية
+                        اختر المختص أو المختصة المناسبة لحالتك وتواصل هاتفياً بكل يسر وسرية
                     </p>
                 </div>
 
                 {/* Search Bar */}
                 <form onSubmit={handleSearch} className="max-w-xl mx-auto mb-10 flex gap-2">
-                    <input
-                        type="text"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="ابحث باسم المستشار أو التخصص (مثال: القلق، الاحتراق، الأسري)..."
-                        className="flex-1 rounded-2xl border-cream-300 bg-white focus:border-sakina-500 focus:ring-sakina-500 text-sm py-3 px-4 shadow-sm"
-                    />
+                    <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-lavender-600 absolute right-4 top-3.5" />
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="ابحث باسم المستشار أو التخصص (مثال: القلق، الاحتراق، الأسري)..."
+                            className="w-full rounded-full border-cream-300 bg-white focus:border-lavender-500 focus:ring-lavender-500 text-sm py-3 pr-11 pl-4 shadow-soft"
+                        />
+                    </div>
                     <button
                         type="submit"
-                        className="px-6 py-3 rounded-2xl bg-sakina-700 text-white text-sm font-bold hover:bg-sakina-600 transition shadow-sm"
+                        className="px-6 py-3 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-sm font-bold hover:opacity-95 transition shadow-sm"
                     >
-                        🔍 بحث
+                        بحث
                     </button>
                 </form>
 
                 {specialists.length === 0 ? (
-                    <div className="bg-white rounded-3xl p-10 text-center border border-cream-200 text-gray-500">
-                        لا توجد نتائج مطابقة لبحثك حالياً.
-                    </div>
+                    <EmptyState
+                        icon={Stethoscope}
+                        title="لا توجد نتائج مطابقة لبحثك"
+                        description="لم نجد مستشاراً مطابقاً لعبارة البحث الحالية. يمكنك عرض الدليل الكامل."
+                        actionLabel="عرض جميع المختصين"
+                        onAction={() => {
+                            setSearch('');
+                            router.get(route('specialists.directory'));
+                        }}
+                    />
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {specialists.map((sp, idx) => (
-                            <div
+                            <motion.div
                                 key={sp.id}
-                                className="bg-gradient-to-b from-white to-sakina-50/40 rounded-3xl p-6 border-2 border-sakina-100 shadow-sm hover:shadow-md transition text-center flex flex-col justify-between"
+                                initial={{ opacity: 0, y: 14 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: idx * 0.05 }}
+                                whileHover={{ y: -4 }}
+                                className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft hover:border-lavender-300 transition text-center flex flex-col justify-between"
                             >
                                 <div>
                                     <img
                                         src={getSpecialistImage(sp.user?.name, idx)}
                                         alt={sp.user?.name}
-                                        className="w-28 h-28 rounded-full object-cover mx-auto mb-4 border-4 border-sakina-100 shadow-sm"
+                                        className="w-28 h-28 rounded-full object-cover mx-auto mb-4 border-4 border-lavender-100 shadow-sm"
                                     />
 
                                     <div className="flex items-center justify-center gap-2 flex-wrap mb-1">
-                                        <h2 className="text-lg font-extrabold text-sakina-800">
+                                        <h2 className="text-lg font-extrabold text-sakina-900">
                                             {sp.user?.name}
                                         </h2>
-                                        <span className="text-[11px] font-bold text-sakina-700 bg-sakina-50 px-2.5 py-0.5 rounded-full border border-sakina-200">
+                                        <span className="text-[11px] font-bold text-lavender-700 bg-lavender-50 px-2.5 py-0.5 rounded-full border border-lavender-200">
                                             {sp.experience_years} سنوات خبرة
                                         </span>
                                     </div>
 
-                                    <p className="text-xs font-bold text-sakina-600 mb-3">
+                                    <p className="text-xs font-bold text-sakina-700 mb-3">
                                         {sp.title} • {sp.specialty}
                                     </p>
 
@@ -89,9 +99,12 @@ export default function SpecialistsDirectory({ specialists = [], filters = {} })
                                     </p>
 
                                     {sp.certificates && (
-                                        <div className="p-3 rounded-xl bg-sakina-50/70 border border-sakina-200 text-xs text-sakina-900 mb-4">
-                                            <span className="font-bold">🎓 الشهادات: </span>
-                                            {sp.certificates}
+                                        <div className="p-3 rounded-2xl bg-gradient-to-r from-sakina-50 to-lavender-50 border border-lavender-100 text-xs text-sakina-900 mb-4 flex items-start gap-2 text-right">
+                                            <Award className="w-4 h-4 text-lavender-600 shrink-0 mt-0.5" />
+                                            <span>
+                                                <strong className="ml-1">الشهادات:</strong>
+                                                {sp.certificates}
+                                            </span>
                                         </div>
                                     )}
                                 </div>
@@ -99,12 +112,13 @@ export default function SpecialistsDirectory({ specialists = [], filters = {} })
                                 <div className="pt-4 border-t border-cream-200">
                                     <a
                                         href={`tel:${sp.contact_phone}`}
-                                        className="block w-full py-3 rounded-full bg-sakina-700 text-white text-center text-sm font-bold hover:bg-sakina-600 transition shadow-sm"
+                                        className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-sm font-bold hover:opacity-95 transition shadow-sm active:scale-[0.98]"
                                     >
-                                        📞 {sp.contact_phone}
+                                        <Phone className="w-4 h-4" />
+                                        <span>{sp.contact_phone}</span>
                                     </a>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 )}

@@ -1,3 +1,5 @@
+import { Check } from 'lucide-react';
+
 const FREQUENCY_OPTIONS = [
     { value: 0, label: 'أبداً', sub: '0' },
     { value: 1, label: 'بعض الأيام', sub: '1' },
@@ -46,7 +48,7 @@ export default function QuestionInput({ question, value, onChange }) {
                 value={value ?? ''}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="أدخل الرقم..."
-                className="w-full sm:w-48 rounded-xl border-cream-300 bg-cream-50/70 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5 px-4 font-bold"
+                className="w-full sm:w-48 rounded-xl border-cream-300 bg-cream-50/70 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5 px-4 font-bold"
             />
         );
     }
@@ -58,7 +60,7 @@ export default function QuestionInput({ question, value, onChange }) {
                 value={value ?? ''}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="اكتب إجابتك باختصار..."
-                className="w-full rounded-xl border-cream-300 bg-cream-50/70 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5 px-4"
+                className="w-full rounded-xl border-cream-300 bg-cream-50/70 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5 px-4"
             />
         );
     }
@@ -77,10 +79,10 @@ export default function QuestionInput({ question, value, onChange }) {
                                 key={opt.value}
                                 type="button"
                                 onClick={() => onChange({ value: opt.value, note: currentNote })}
-                                className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition ${
+                                className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition active:scale-[0.98] ${
                                     active
-                                        ? 'bg-sakina-700 text-white border-sakina-700 shadow-sm'
-                                        : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-sakina-50'
+                                        ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white border-transparent shadow-sm'
+                                        : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-lavender-50'
                                 }`}
                             >
                                 {opt.label}
@@ -94,7 +96,7 @@ export default function QuestionInput({ question, value, onChange }) {
                         value={currentNote}
                         onChange={(e) => onChange({ value: 1, note: e.target.value })}
                         placeholder="يرجى التوضيح أو تحديد النوع/الدواء (اختياري)..."
-                        className="w-full rounded-xl border-sakina-200 bg-sakina-50/40 focus:border-sakina-500 focus:ring-sakina-500 text-xs py-2 px-3"
+                        className="w-full rounded-xl border-lavender-200 bg-lavender-50/40 focus:border-lavender-500 focus:ring-lavender-500 text-xs py-2 px-3"
                     />
                 )}
             </div>
@@ -122,13 +124,14 @@ export default function QuestionInput({ question, value, onChange }) {
                             key={opt.value}
                             type="button"
                             onClick={() => toggle(opt.value)}
-                            className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition ${
+                            className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition inline-flex items-center justify-center gap-1.5 active:scale-[0.98] ${
                                 active
-                                    ? 'bg-sakina-700 text-white border-sakina-700 shadow-sm'
-                                    : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-sakina-50'
+                                    ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white border-transparent shadow-sm'
+                                    : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-lavender-50'
                             }`}
                         >
-                            {active ? '✓ ' : ''}{opt.label}
+                            {active && <Check className="w-3.5 h-3.5" />}
+                            <span>{opt.label}</span>
                         </button>
                     );
                 })}
@@ -136,7 +139,6 @@ export default function QuestionInput({ question, value, onChange }) {
         );
     }
 
-    // Button-based single choice scales
     let options = FREQUENCY_OPTIONS;
     let colsClass = 'grid-cols-2';
 
@@ -167,12 +169,12 @@ export default function QuestionInput({ question, value, onChange }) {
                         key={String(opt.value)}
                         type="button"
                         onClick={() => onChange(opt.value)}
-                        className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-between gap-2 ${
+                        className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-between gap-2 active:scale-[0.98] ${
                             active
                                 ? isDanger
                                     ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
-                                    : 'bg-sakina-700 text-white border-sakina-700 shadow-sm'
-                                : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-sakina-50 hover:border-sakina-300'
+                                    : 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white border-transparent shadow-sm'
+                                : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-lavender-50 hover:border-lavender-300'
                         }`}
                     >
                         <span>{opt.label}</span>

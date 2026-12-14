@@ -1,3 +1,29 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
+    }
+}
+
+@layer utilities {
+    .bg-sakina-mesh {
+        background-color: #FAF8F5;
+        background-image:
+            radial-gradient(at 85% 15%, rgba(214, 201, 233, 0.35) 0px, transparent 50%),
+            radial-gradient(at 15% 85%, rgba(197, 223, 213, 0.38) 0px, transparent 50%);
+    }
+
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+    }
+}

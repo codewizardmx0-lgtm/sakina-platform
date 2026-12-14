@@ -2,18 +2,18 @@ export default function SakinaLogo({ className = 'h-10 w-10', showText = true, l
     return (
         <div className="inline-flex items-center gap-2.5 select-none">
             <div
-                className={`${className} rounded-full flex items-center justify-center shadow-sm ${
+                className={`${className} rounded-full flex items-center justify-center shadow-sm transition-transform hover:scale-105 ${
                     light
-                        ? 'bg-white/20 text-white border border-white/30'
-                        : 'bg-sakina-600 text-white'
+                        ? 'bg-white/15 text-white border border-white/30'
+                        : 'bg-gradient-to-br from-sakina-600 to-lavender-600 text-white'
                 }`}
             >
                 <svg
                     viewBox="0 0 24 24"
                     fill="none"
-                    className="w-6 h-6"
+                    className="w-5 h-5"
                     stroke="currentColor"
-                    strokeWidth="1.8"
+                    strokeWidth="1.75"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                 >
@@ -27,14 +27,14 @@ export default function SakinaLogo({ className = 'h-10 w-10', showText = true, l
                 <div className="leading-tight">
                     <span
                         className={`block text-xl font-extrabold tracking-tight ${
-                            light ? 'text-white' : 'text-sakina-700'
+                            light ? 'text-white' : 'text-sakina-800'
                         }`}
                     >
                         سكينة
                     </span>
                     <span
-                        className={`block text-[11px] font-medium tracking-wider uppercase ${
-                            light ? 'text-sakina-100' : 'text-sakina-500'
+                        className={`block text-[10px] font-semibold tracking-widest uppercase ${
+                            light ? 'text-lavender-200' : 'text-lavender-600'
                         }`}
                     >
                         Sakina
