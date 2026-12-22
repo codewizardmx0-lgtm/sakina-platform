@@ -2,6 +2,8 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
+import SakinaLogo from '@/Components/SakinaLogo';
+import ImagePicker from '@/Components/ui/ImagePicker';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -10,6 +12,11 @@ export default function Register() {
         phone: '',
         role: 'beneficiary',
         specialty: '',
+        title: '',
+        experience_years: 1,
+        certificates: '',
+        bio: '',
+        avatar: '',
         password: '',
         password_confirmation: '',
         agree: true,
@@ -46,6 +53,10 @@ export default function Register() {
                                 alt="هنا يمكنك أن تكون على طبيعتك"
                                 className="w-full aspect-[16/9] object-contain"
                             />
+                        </div>
+
+                        <div className="hidden lg:flex justify-center mb-4">
+                            <SakinaLogo variant="full" className="h-20 w-auto" />
                         </div>
 
                         {/* Tabs */}
@@ -131,17 +142,72 @@ export default function Register() {
                             </div>
 
                             {data.role === 'specialist' && (
-                                <div>
-                                    <label className="block text-xs font-bold text-gray-700 mb-1">
-                                        التخصص النفسي
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={data.specialty}
-                                        onChange={(e) => setData('specialty', e.target.value)}
-                                        placeholder="مثال: استشاري القلق والاكتئاب"
-                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5"
+                                <div className="p-4 rounded-2xl bg-sakina-50/70 border border-sakina-200 space-y-3">
+                                    <div className="text-xs font-extrabold text-sakina-900">
+                                        البيانات المهنية للمستشار (تُراجع من قبل الإدارة قبل الاعتماد)
+                                    </div>
+                                    <ImagePicker
+                                        label="الصورة الشخصية للمستشار (اختياري)"
+                                        value={data.avatar}
+                                        onChange={(val) => setData('avatar', val)}
+                                        shape="avatar"
                                     />
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="block text-xs font-bold text-gray-700 mb-1">اللقب العلمي</label>
+                                            <input
+                                                type="text"
+                                                value={data.title}
+                                                onChange={(e) => setData('title', e.target.value)}
+                                                placeholder="مثال: أخصائي نفسي إكلينيكي"
+                                                className="w-full rounded-xl border-cream-300 bg-white text-sm py-2"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-gray-700 mb-1">التخصص النفسي</label>
+                                            <input
+                                                type="text"
+                                                value={data.specialty}
+                                                onChange={(e) => setData('specialty', e.target.value)}
+                                                placeholder="مثال: استشاري القلق والاكتئاب"
+                                                className="w-full rounded-xl border-cream-300 bg-white text-sm py-2"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="block text-xs font-bold text-gray-700 mb-1">سنوات الخبرة</label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="60"
+                                                value={data.experience_years}
+                                                onChange={(e) => setData('experience_years', Number(e.target.value))}
+                                                className="w-full rounded-xl border-cream-300 bg-white text-sm py-2"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-gray-700 mb-1">الشهادات والاعتمادات</label>
+                                            <input
+                                                type="text"
+                                                value={data.certificates}
+                                                onChange={(e) => setData('certificates', e.target.value)}
+                                                placeholder="ماجستير / بورد / رخصة..."
+                                                className="w-full rounded-xl border-cream-300 bg-white text-sm py-2"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-gray-700 mb-1">نبذة وسيرة ذاتية مختصرة</label>
+                                        <textarea
+                                            rows="2"
+                                            value={data.bio}
+                                            onChange={(e) => setData('bio', e.target.value)}
+                                            placeholder="اكتب خبراتك وأبرز المجالات التي تقدّم فيها الدعم..."
+                                            className="w-full rounded-xl border-cream-300 bg-white text-sm py-2"
+                                        />
+                                    </div>
                                 </div>
                             )}
 

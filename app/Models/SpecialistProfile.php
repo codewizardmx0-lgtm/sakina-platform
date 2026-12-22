@@ -19,7 +19,9 @@ class SpecialistProfile extends Model
         'bio',
         'certificates',
         'contact_phone',
+        'avatar',
         'is_approved',
+        'rejection_reason',
     ];
 
     protected function casts(): array

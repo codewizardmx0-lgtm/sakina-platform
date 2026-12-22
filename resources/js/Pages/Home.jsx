@@ -350,7 +350,7 @@ export default function Home({ articles = [], specialists = [] }) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                     {articles.map((article, idx) => {
-                        const img = getArticleImage(article.category, idx);
+                        const img = getArticleImage(article.category, idx, article.cover_image);
                         return (
                             <motion.div
                                 key={article.id}
@@ -429,7 +429,7 @@ export default function Home({ articles = [], specialists = [] }) {
                             >
                                 <div>
                                     <img
-                                        src={getSpecialistImage(sp.user?.name, idx)}
+                                        src={getSpecialistImage(sp.user?.name, idx, sp.avatar)}
                                         alt={sp.user?.name}
                                         className="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-2 border-sakina-200 shadow-sm"
                                     />

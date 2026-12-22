@@ -14,6 +14,7 @@ import {
     Activity,
     ArrowRight,
     Calendar,
+    Camera,
     CheckCircle2,
     ClipboardCheck,
     CloudRain,
@@ -25,13 +26,17 @@ import {
     Smile,
     Sparkles,
     Sun,
+    Trash2,
     TrendingUp,
     User,
     Zap,
 } from 'lucide-react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
 import EmptyState from '@/Components/ui/EmptyState';
+import ImagePicker from '@/Components/ui/ImagePicker';
+import ResponsiveModal from '@/Components/ui/ResponsiveModal';
 import { getInitials } from '@/Utils/media';
+import { getSeverityLabel, getSeverityStyle } from '@/Utils/severity';
 
 const MOOD_OPTIONS = [
     { key: 'happy', icon: Smile, label: 'مرتاح' },
@@ -51,6 +56,15 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
     const { auth } = usePage().props;
     const user = auth.user;
     const [activeTab, setActiveTab] = useState('activities');
+    const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+    const avatarForm = useForm({ avatar: user.avatar || '' });
+
+    const submitAvatar = (e) => {
+        e.preventDefault();
+        avatarForm.post(route('user.avatar.update'), {
+            onSuccess: () => setAvatarModalOpen(false),
+        });
+    };
 
     const moodForm = useForm({
         mood: 'calm',
@@ -85,8 +99,29 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                         <div className="bg-white rounded-3xl border border-cream-200 shadow-soft overflow-hidden text-center">
                             <div className="h-24 bg-gradient-to-r from-sakina-800 via-sakina-700 to-sakina-600" />
                             <div className="px-6 pb-6">
-                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-sakina-700 to-sakina-600 text-white border-4 border-white shadow-md flex items-center justify-center text-2xl font-extrabold mx-auto -mt-12 mb-3">
-                                    {getInitials(user.name)}
+                                <div className="relative w-24 h-24 mx-auto -mt-12 mb-3">
+                                    {user.avatar ? (
+                                        <img
+                                            src={user.avatar}
+                                            alt={user.name}
+                                            className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md"
+                                        />
+                                    ) : (
+                                        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-sakina-700 to-sakina-600 text-white border-4 border-white shadow-md flex items-center justify-center text-2xl font-extrabold">
+                                            {getInitials(user.name)}
+                                        </div>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            avatarForm.setData('avatar', user.avatar || '');
+                                            setAvatarModalOpen(true);
+                                        }}
+                                        className="absolute bottom-0 left-0 w-8 h-8 rounded-full bg-sakina-700 text-white border-2 border-white flex items-center justify-center shadow-sm hover:bg-sakina-600 transition"
+                                        title="تغيير الصورة الشخصية"
+                                    >
+                                        <Camera className="w-3.5 h-3.5" />
+                                    </button>
                                 </div>
                                 <h1 className="text-2xl font-extrabold text-sakina-900">{user.name}</h1>
                                 <p className="text-sm text-gray-500">{user.email}</p>
@@ -169,7 +204,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                 </span>
                                             </div>
                                             <p className="text-xs text-gray-500 mb-5">
-                                                انخفاض الدرجة الموحدة (من 42) يشير إلى استقرار وتحسن نفسي أكبر
+                                                النسبة المئوية لتكرار الأعراض (0–100%) عبر جميع الحالات النفسية التي قيّمتها
                                             </p>
                                             <div className="h-56 w-full" dir="ltr">
                                                 <ResponsiveContainer width="100%" height="100%">
@@ -182,7 +217,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                         </defs>
                                                         <CartesianGrid strokeDasharray="4 4" stroke="#E6DFD3" />
                                                         <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} />
-                                                        <YAxis domain={[0, 42]} tick={{ fontSize: 11, fill: '#6B7280' }} />
+                                                        <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#6B7280' }} />
                                                         <Tooltip
                                                             contentStyle={{
                                                                 borderRadius: '16px',
@@ -191,11 +226,14 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                                 fontSize: '12px',
                                                                 direction: 'rtl',
                                                             }}
-                                                            formatter={(val) => [`${val} من 42`, 'المؤشر']}
+                                                            formatter={(val, _name, props) => [
+                                                                `${val}% (${props?.payload?.score ?? 0}/${props?.payload?.max ?? 42}) — ${props?.payload?.condition ?? ''}`,
+                                                                props?.payload?.label || 'المؤشر',
+                                                            ]}
                                                         />
                                                         <Area
                                                             type="monotone"
-                                                            dataKey="total"
+                                                            dataKey="percent"
                                                             stroke="#1B4D3E"
                                                             strokeWidth={3}
                                                             fillOpacity={1}
@@ -273,9 +311,19 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                                     <strong>{opt.label}</strong>
                                                                     {log.note && <span className="text-gray-600">— {log.note}</span>}
                                                                 </span>
-                                                                <span className="text-gray-400">
-                                                                    {new Date(log.created_at).toLocaleDateString('ar-EG')}
-                                                                </span>
+                                                                <div className="flex items-center gap-2 shrink-0">
+                                                                    <span className="text-gray-400">
+                                                                        {new Date(log.created_at).toLocaleDateString('ar-EG')}
+                                                                    </span>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => router.delete(route('user.moods.destroy', log.id), { preserveScroll: true })}
+                                                                        className="text-gray-400 hover:text-rose-600 transition"
+                                                                        title="حذف التدوينة"
+                                                                    >
+                                                                        <Trash2 className="w-3.5 h-3.5" />
+                                                                    </button>
+                                                                </div>
                                                             </div>
                                                         );
                                                     })
@@ -302,7 +350,8 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                             ) : (
                                                 <div className="space-y-2.5 max-h-80 overflow-y-auto">
                                                     {assessments.map((a) => {
-                                                        const sev = SEVERITY_BADGES[a.severity_level] || SEVERITY_BADGES.moderate;
+                                                        const pal = getSeverityStyle(a.result_color, a.severity_level);
+                                                        const sev = { label: getSeverityLabel(a), cls: pal.pill };
                                                         const sScore = a.symptom_score ?? a.total_score;
                                                         const sMax = a.symptom_max_score || 42;
                                                         return (
@@ -419,6 +468,26 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                     </div>
                 </div>
             </div>
+
+            <ResponsiveModal
+                open={avatarModalOpen}
+                onClose={() => setAvatarModalOpen(false)}
+                title="تحديث الصورة الشخصية"
+                subtitle="اختر صورة شخصية أو أضف رابطاً — تُحفظ مضغوطة داخل قاعدة البيانات"
+            >
+                <form onSubmit={submitAvatar} className="space-y-4">
+                    <ImagePicker
+                        label="صورتك الشخصية"
+                        value={avatarForm.data.avatar}
+                        onChange={(val) => avatarForm.setData('avatar', val)}
+                        shape="avatar"
+                    />
+                    <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setAvatarModalOpen(false)} className="px-5 py-2 rounded-full bg-cream-100 text-gray-700 text-xs font-bold">إلغاء</button>
+                        <button type="submit" disabled={avatarForm.processing} className="px-6 py-2 rounded-full bg-sakina-700 text-white text-xs font-bold">حفظ الصورة</button>
+                    </div>
+                </form>
+            </ResponsiveModal>
         </SakinaLayout>
     );
 }

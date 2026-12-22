@@ -102,7 +102,7 @@ export default function SpecialistsDirectory({
                             >
                                 <div>
                                     <img
-                                        src={getSpecialistImage(sp.user?.name, idx)}
+                                        src={getSpecialistImage(sp.user?.name, idx, sp.avatar)}
                                         alt={sp.user?.name}
                                         className="w-28 h-28 rounded-full object-cover mx-auto mb-4 border-4 border-sakina-100 shadow-sm"
                                     />

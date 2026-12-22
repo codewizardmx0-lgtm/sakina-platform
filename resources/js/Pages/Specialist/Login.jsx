@@ -32,7 +32,7 @@ export default function SpecialistLogin() {
             >
                 <div className="text-center space-y-2">
                     <div className="flex justify-center">
-                        <SakinaLogo />
+                        <SakinaLogo variant="full" className="h-24 w-auto" />
                     </div>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sakina-50 text-sakina-700 border border-sakina-200 text-xs font-extrabold">
                         <Stethoscope className="w-3.5 h-3.5" />

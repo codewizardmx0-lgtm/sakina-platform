@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, Lock, Mail, Settings, ShieldCheck, Sparkles, Stethoscope, User } from 'lucide-react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
+import SakinaLogo from '@/Components/SakinaLogo';
 
 export default function Login({ status, canResetPassword }) {
     const [showPass, setShowPass] = useState(false);
@@ -53,6 +54,10 @@ export default function Login({ status, canResetPassword }) {
                                 alt="هنا يمكنك أن تكون على طبيعتك"
                                 className="w-full aspect-[16/9] object-contain"
                             />
+                        </div>
+
+                        <div className="hidden lg:flex justify-center mb-4">
+                            <SakinaLogo variant="full" className="h-20 w-auto" />
                         </div>
 
                         {/* Tabs */}

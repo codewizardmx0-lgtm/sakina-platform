@@ -11,10 +11,17 @@ class ScoringRule extends Model
 
     protected $fillable = [
         'level',
+        'section_key',
+        'score_mode',
         'label',
         'min_score',
         'max_score',
+        'color',
+        'severity_group',
         'recommendation',
+        'advice_title',
+        'tips',
+        'order_index',
     ];
 
     protected function casts(): array
@@ -22,6 +29,8 @@ class ScoringRule extends Model
         return [
             'min_score' => 'integer',
             'max_score' => 'integer',
+            'order_index' => 'integer',
+            'tips' => 'array',
         ];
     }
 }

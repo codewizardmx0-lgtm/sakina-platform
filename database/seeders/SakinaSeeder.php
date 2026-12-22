@@ -287,33 +287,66 @@ class SakinaSeeder extends Seeder
             }
         }
 
-        // 7. Dynamic Scoring Rules
+        // 7. Dynamic Scoring Rules (unlimited ranges, percent or raw, global or per-condition)
         $rules = [
             [
                 'level' => 'low',
+                'section_key' => null,
+                'score_mode' => 'percent',
                 'label' => 'طبيعي',
                 'min_score' => 0,
-                'max_score' => 14,
+                'max_score' => 33,
+                'color' => 'emerald',
+                'severity_group' => 'low',
                 'recommendation' => 'نتيجتك تقع ضمن النطاق الطبيعي والمستقر. استمر في العادات الصحية اليومية، النوم المنتظم، وممارسة الاسترخاء للحفاظ على توازنك النفسي.',
+                'advice_title' => 'النصيحة العلاجية للحالة الطبيعية',
+                'tips' => [
+                    'حافظ على مواعيد نوم واستيقاظ ثابتة قدر الإمكان.',
+                    'استمر في التواصل الاجتماعي الإيجابي والأنشطة الممتعة.',
+                    'استفد من المقالات التوعوية ومفكرة المزاج في ملفك لمتابعة استقرارك.',
+                ],
+                'order_index' => 1,
             ],
             [
                 'level' => 'moderate',
+                'section_key' => null,
+                'score_mode' => 'percent',
                 'label' => 'متوسط',
-                'min_score' => 15,
-                'max_score' => 28,
+                'min_score' => 34,
+                'max_score' => 67,
+                'color' => 'amber',
+                'severity_group' => 'moderate',
                 'recommendation' => 'تشير النتيجة إلى وجود مؤشرات متوسطة تستدعي الانتباه والعناية المبكرة. ننصحك باتباع الإرشادات العلاجية وتمارين التنفس وتنظيم الضغوط، ويمكنك التواصل مع مختص للمتابعة.',
+                'advice_title' => 'النصيحة العلاجية للحالة المتوسطة',
+                'tips' => [
+                    'طبّق تمرين التنفس العميق لمدة 5 دقائق عند الشعور بالتوتر أو تسارع الأفكار.',
+                    'قسّم مهامك اليومية وقلل من الأعباء غير الضرورية خلال هذا الأسبوع.',
+                    'استفد من أرقام المختصين في الواجهة الرابعة لترتيب استشارة أولية.',
+                ],
+                'order_index' => 2,
             ],
             [
                 'level' => 'high',
+                'section_key' => null,
+                'score_mode' => 'percent',
                 'label' => 'خطير',
-                'min_score' => 29,
-                'max_score' => 42,
+                'min_score' => 68,
+                'max_score' => 100,
+                'color' => 'rose',
+                'severity_group' => 'high',
                 'recommendation' => 'تشير النتيجة إلى مستوى مرتفع يستدعي تدخلاً ومتابعة متخصصة عاجلة. نوصيك بشدة بالتواصل الفوري مع أحد المختصين المعتمدين لبدء خطة دعم ورعاية مناسبة.',
+                'advice_title' => 'النصيحة العلاجية العاجلة',
+                'tips' => [
+                    'تواصل فوراً مع أحد المختصين المعتمدين في المنصة أو أقرب مركز رعاية نفسية.',
+                    'لا تبقَ منعزلاً لفترات طويلة وشارك شخصاً مقرباً وموثوقاً بما تمر به.',
+                    'في حال وجود أي أفكار لإيذاء النفس، اطلب المساعدة البشرية والطبية فوراً.',
+                ],
+                'order_index' => 3,
             ],
         ];
 
         foreach ($rules as $rule) {
-            ScoringRule::updateOrCreate(['level' => $rule['level']], $rule);
+            ScoringRule::updateOrCreate(['level' => $rule['level'], 'section_key' => null], $rule);
         }
 
         // 8. Sample Mood Logs

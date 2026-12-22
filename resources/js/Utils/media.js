@@ -1,4 +1,6 @@
-export const getArticleImage = (category = '', idx = 0) => {
+export const getArticleImage = (category = '', idx = 0, coverImage = null) => {
+    if (coverImage && String(coverImage).trim() !== '') return coverImage;
+
     if (category.includes('القلق')) return '/images/art-breathing.jpg';
     if (category.includes('الاحتراق') || category.includes('الضغوط')) return '/images/art-burnout.jpg';
     if (category.includes('النوم')) return '/images/art-sleep.jpg';
@@ -15,7 +17,9 @@ export const getArticleImage = (category = '', idx = 0) => {
     return fallbacks[idx % fallbacks.length];
 };
 
-export const getSpecialistImage = (name = '', idx = 0) => {
+export const getSpecialistImage = (name = '', idx = 0, avatar = null) => {
+    if (avatar && String(avatar).trim() !== '') return avatar;
+
     if (name.includes('ريم')) return '/images/sp-reem.jpg';
     if (name.includes('سارة')) return '/images/sp-sara.jpg';
     if (name.includes('خالد')) return '/images/sp-khalid.jpg';

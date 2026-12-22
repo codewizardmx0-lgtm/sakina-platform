@@ -22,7 +22,7 @@ class HomeController extends Controller
         $specialists = SpecialistProfile::with('user:id,name')
             ->where('is_approved', true)
             ->take(4)
-            ->get(['id', 'user_id', 'title', 'specialty', 'experience_years', 'bio', 'certificates', 'is_approved']);
+            ->get(['id', 'user_id', 'title', 'specialty', 'experience_years', 'bio', 'certificates', 'avatar', 'is_approved']);
 
         return Inertia::render('Home', [
             'articles' => $articles,

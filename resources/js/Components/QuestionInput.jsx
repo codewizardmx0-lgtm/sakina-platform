@@ -139,10 +139,15 @@ export default function QuestionInput({ question, value, onChange }) {
         );
     }
 
+    const hasCustomOptions = Array.isArray(question.options) && question.options.length > 0;
+
     let options = FREQUENCY_OPTIONS;
     let colsClass = 'grid-cols-2';
 
-    if (scale === 'impact_0_3') {
+    if (hasCustomOptions) {
+        options = question.options;
+        colsClass = options.length <= 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2';
+    } else if (scale === 'impact_0_3') {
         options = IMPACT_OPTIONS;
         colsClass = 'grid-cols-2';
     } else if (scale === 'duration_1_5') {
@@ -155,8 +160,8 @@ export default function QuestionInput({ question, value, onChange }) {
         options = OCD_TIME_OPTIONS;
         colsClass = 'grid-cols-1 sm:grid-cols-2';
     } else if (scale === 'safety' || scale === 'choice') {
-        options = question.options || YES_NO_UNSURE_OPTIONS;
-        colsClass = options.length <= 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2';
+        options = YES_NO_UNSURE_OPTIONS;
+        colsClass = 'grid-cols-1 sm:grid-cols-3';
     }
 
     return (

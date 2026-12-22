@@ -21,6 +21,7 @@ class User extends Authenticatable
         'role',
         'phone',
         'birth_date',
+        'avatar',
         'is_active',
     ];
 

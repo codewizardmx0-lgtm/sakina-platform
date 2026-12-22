@@ -101,7 +101,7 @@ export default function ArticlesIndex({ articles = [] }) {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {filtered.map((article, idx) => {
-                            const img = getArticleImage(article.category, idx);
+                            const img = getArticleImage(article.category, idx, article.cover_image);
                             return (
                                 <motion.div
                                     key={article.id}

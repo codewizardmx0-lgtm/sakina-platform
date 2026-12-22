@@ -20,22 +20,14 @@ import {
 } from 'lucide-react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
 import QuestionInput from '@/Components/QuestionInput';
+import { getSectionIcon } from '@/Utils/sectionIcons';
 
 const STEPS = [
     { id: 1, title: '1. الأسئلة العامة', sub: 'البيانات الأولية' },
     { id: 2, title: '2. الأسئلة التشخيصية', sub: 'اختيار المحور والأعراض' },
-    { id: 3, title: '3. النتيجة (التشخيص)', sub: 'طبيعي / متوسط / خطير' },
+    { id: 3, title: '3. النتيجة (التشخيص)', sub: 'حسب قواعد التقييم' },
     { id: 4, title: '4. الخطة والنصائح والمختصون', sub: 'كلها في واجهة واحدة' },
 ];
-
-const CONDITION_ICONS = {
-    depression: CloudRain,
-    anxiety: Zap,
-    burnout: Flame,
-    ocd: RefreshCw,
-    ptsd: ShieldAlert,
-    sleep: Moon,
-};
 
 export default function AssessmentIndex({
     questions = [],
@@ -45,7 +37,7 @@ export default function AssessmentIndex({
 }) {
     const [step, setStep] = useState(1);
     const [generalAnswers, setGeneralAnswers] = useState(lastGeneralAnswers || {});
-    const [conditionKey, setConditionKey] = useState('depression');
+    const [conditionKey, setConditionKey] = useState(conditions[0]?.key || 'depression');
     const [conditionAnswers, setConditionAnswers] = useState({});
     const [errorMsg, setErrorMsg] = useState('');
     const [submitting, setSubmitting] = useState(false);
@@ -358,7 +350,7 @@ export default function AssessmentIndex({
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {conditions.map((cond) => {
                                         const selected = conditionKey === cond.key;
-                                        const CondIcon = CONDITION_ICONS[cond.key] || Sparkles;
+                                        const CondIcon = getSectionIcon(cond.icon || cond.key);
                                         const condCount = questions.filter((q) => q.section_key === cond.key).length;
                                         return (
                                             <motion.button

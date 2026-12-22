@@ -16,8 +16,10 @@ class Article extends Model
         'category',
         'summary',
         'content',
+        'cover_image',
         'reading_time',
         'status',
+        'rejection_reason',
         'published_at',
     ];
 

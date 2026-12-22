@@ -32,8 +32,13 @@ class RegisteredUserController extends Controller
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => 'nullable|in:beneficiary,specialist',
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:30',
             'specialty' => 'nullable|string|max:255',
+            'title' => 'nullable|string|max:100',
+            'experience_years' => 'nullable|integer|min:0|max:60',
+            'certificates' => 'nullable|string|max:1000',
+            'bio' => 'nullable|string|max:2000',
+            'avatar' => 'nullable|string|max:500000',
         ]);
 
         $role = $request->input('role', 'beneficiary');
@@ -44,17 +49,20 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
             'role' => $role,
             'phone' => $request->phone,
+            'avatar' => $request->input('avatar') ?: null,
             'is_active' => true,
         ]);
 
         if ($role === 'specialist') {
             SpecialistProfile::create([
                 'user_id' => $user->id,
-                'title' => 'أخصائي نفسي',
+                'title' => $request->input('title') ?: 'أخصائي نفسي',
                 'specialty' => $request->input('specialty') ?: 'الاستشارات النفسية العامة',
-                'experience_years' => 3,
-                'bio' => 'مختص في تقديم الدعم النفسي والإرشاد الأولي.',
+                'experience_years' => $request->input('experience_years') ?? 1,
+                'certificates' => $request->input('certificates') ?: null,
+                'bio' => $request->input('bio') ?: 'مختص في تقديم الدعم النفسي والإرشاد الأولي.',
                 'contact_phone' => $request->input('phone') ?: '770000000',
+                'avatar' => $request->input('avatar') ?: null,
                 'is_approved' => false,
             ]);
         }

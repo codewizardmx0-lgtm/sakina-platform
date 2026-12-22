@@ -208,4 +208,77 @@ class SakinaPlatformTest extends TestCase
         $admin = User::where('email', 'admin@sakina.com')->first();
         $this->actingAs($admin)->get('/admin/export/assessments')->assertStatus(200);
     }
+
+    public function test_admin_can_manage_dynamic_sections_questions_with_options_and_unlimited_scoring_rules(): void
+    {
+        $this->seed(SakinaSeeder::class);
+        $admin = User::where('email', 'admin@sakina.com')->first();
+        $beneficiary = User::where('email', 'user@sakina.com')->first();
+
+        // 1. Create a new psychological condition section
+        $this->actingAs($admin)->post('/admin/sections', [
+            'key' => 'social_anxiety',
+            'label' => 'الرهاب الاجتماعي',
+            'english_label' => 'Social Anxiety',
+            'goal' => 'تقييم القلق في المواقف الاجتماعية.',
+            'icon' => 'smile',
+            'type' => 'condition',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('assessment_sections', [
+            'key' => 'social_anxiety',
+            'label' => 'الرهاب الاجتماعي',
+            'is_active' => true,
+        ]);
+
+        // 2. Create a custom question with 5 custom options
+        $this->actingAs($admin)->post('/admin/questions', [
+            'category' => 'social_anxiety',
+            'sub_section' => 'الأعراض الاجتماعية',
+            'question_text' => 'هل تتجنب التجمعات الكبيرة؟',
+            'scale_type' => 'choice',
+            'counts_in_score' => true,
+            'options' => [
+                ['value' => 0, 'label' => 'أبداً', 'sub' => '0'],
+                ['value' => 1, 'label' => 'نادراً', 'sub' => '1'],
+                ['value' => 2, 'label' => 'أحياناً', 'sub' => '2'],
+                ['value' => 3, 'label' => 'غالباً', 'sub' => '3'],
+                ['value' => 4, 'label' => 'دائماً', 'sub' => '4'],
+            ],
+        ])->assertRedirect();
+
+        $customQ = Question::where('section_key', 'social_anxiety')->first();
+        $this->assertNotNull($customQ);
+        $this->assertCount(5, $customQ->options);
+
+        // 3. Create custom raw-score rule (0-2 = مستقر جداً, 3-4 = مرتفع جداً)
+        $this->actingAs($admin)->post('/admin/scoring-rules', [
+            'label' => 'مرتفع جداً',
+            'section_key' => 'social_anxiety',
+            'score_mode' => 'raw',
+            'min_score' => 3,
+            'max_score' => 4,
+            'color' => 'orange',
+            'severity_group' => 'high',
+            'advice_title' => 'توجيه للرهاب الاجتماعي المرتفع',
+            'recommendation' => 'يوصى بمتابعة متخصصة.',
+            'tips' => ['تدرب تدريجياً على المواقف الآمنة.'],
+        ])->assertRedirect();
+
+        // 4. Beneficiary submits assessment -> custom rule applies!
+        $this->actingAs($beneficiary)->post('/assessment', [
+            'condition_key' => 'social_anxiety',
+            'condition_answers' => [
+                $customQ->id => 3,
+            ],
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('assessments', [
+            'condition_key' => 'social_anxiety',
+            'symptom_score' => 3,
+            'symptom_max_score' => 4,
+            'result_label' => 'مرتفع جداً',
+            'result_color' => 'orange',
+        ]);
+    }
 }

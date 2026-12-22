@@ -28,18 +28,12 @@ import SakinaLogo from '@/Components/SakinaLogo';
 import BreathingModal from '@/Components/BreathingModal';
 import QuestionInput from '@/Components/QuestionInput';
 import { getSpecialistImage } from '@/Utils/media';
+import { getSeverityLabel, getSeverityStyle } from '@/Utils/severity';
 
-const SEVERITY_STYLES = {
+const FALLBACK_ADVICE = {
     low: {
-        bg: 'bg-emerald-50/90 border-emerald-300 text-emerald-950',
-        badge: 'bg-emerald-700 text-white',
-        label: 'طبيعي',
         subtitle: 'حالة مستقرة ضمن النطاق الطبيعي',
-        arrowText: 'مؤشر طبيعي منخفض',
-        isUp: false,
         adviceTitle: 'النصيحة العلاجية للحالة الطبيعية',
-        adviceMain:
-            'حالتك مستقرة وبصحة نفسية مطمئنة. التوجيه العلاجي الوقائي لك هو الحفاظ على روتين النوم المنتظم، ممارسة النشاط البدني الخفيف، وتخصيص 10 دقائق يومياً للتنفس العميق والامتنان للوقاية من تراكم الضغوط.',
         tips: [
             'حافظ على مواعيد نوم واستيقاظ ثابتة قدر الإمكان.',
             'استمر في التواصل الاجتماعي الإيجابي والأنشطة الممتعة.',
@@ -47,15 +41,8 @@ const SEVERITY_STYLES = {
         ],
     },
     moderate: {
-        bg: 'bg-amber-50/90 border-amber-300 text-amber-950',
-        badge: 'bg-amber-600 text-white',
-        label: 'متوسط',
         subtitle: 'تظهر مؤشرات متوسطة تحتاج إلى عناية ومتابعة',
-        arrowText: 'مؤشر متوسط',
-        isUp: true,
         adviceTitle: 'النصيحة العلاجية للحالة المتوسطة',
-        adviceMain:
-            'تشير النتيجة إلى ضغوط أو أعراض متوسطة يمكن السيطرة عليها مبكراً. التوجيه العلاجي الموصى به هو البدء بتقنيات تنظيم التوتر (تمارين التنفس 4-7-8 وتقليل المنبهات)، وتحديد مصدر الضغط الأساسي، والتفكير في جلسة إرشاد نفسي قصيرة قبل تفاقم الأعراض.',
         tips: [
             'طبّق تمرين التنفس العميق لمدة 5 دقائق عند الشعور بالتوتر أو تسارع الأفكار.',
             'قسّم مهامك اليومية وقلل من الأعباء غير الضرورية خلال هذا الأسبوع.',
@@ -63,15 +50,8 @@ const SEVERITY_STYLES = {
         ],
     },
     high: {
-        bg: 'bg-rose-50/90 border-rose-300 text-rose-950',
-        badge: 'bg-rose-600 text-white',
-        label: 'خطير',
         subtitle: 'مؤشر مرتفع يستدعي تدخلاً ومتابعة متخصصة',
-        arrowText: 'مؤشر خطير مرتفع',
-        isUp: true,
         adviceTitle: 'النصيحة العلاجية العاجلة',
-        adviceMain:
-            'تشير النتيجة إلى ارتفاع شديد في تكرار الأعراض أو وجود مؤشر سلامة يستوجب التدخل. التوجيه العلاجي الأساسي هنا هو عدم الاعتماد على الحلول الفردية وحدها، والتواصل الفوري مع مختص نفسي أو طبيب لتقييم الحالة سريرياً ووضع خطة علاجية آمنة ومباشرة.',
         tips: [
             'تواصل فوراً مع أحد المختصين المعتمدين في المنصة أو أقرب مركز رعاية نفسية.',
             'لا تبقَ منعزلاً لفترات طويلة وشارك شخصاً مقرباً وموثوقاً بما تمر به.',
@@ -124,7 +104,20 @@ export default function AssessmentResult({
     const [treatmentAnswers, setTreatmentAnswers] = useState(assessment.treatment_answers || {});
     const [savingPlan, setSavingPlan] = useState(false);
 
-    const style = SEVERITY_STYLES[assessment.severity_level] || SEVERITY_STYLES.moderate;
+    const pal = getSeverityStyle(assessment.result_color, assessment.severity_level);
+    const fb = FALLBACK_ADVICE[assessment.severity_level] || FALLBACK_ADVICE.moderate;
+    const style = {
+        bg: pal.bg,
+        badge: pal.badge,
+        bar: pal.bar,
+        text: pal.text,
+        label: getSeverityLabel(assessment),
+        subtitle: fb.subtitle,
+        isUp: assessment.severity_level !== 'low',
+        adviceTitle: assessment.result_advice_title || fb.adviceTitle,
+        adviceMain: assessment.recommendation,
+        tips: Array.isArray(assessment.result_tips) && assessment.result_tips.length > 0 ? assessment.result_tips : fb.tips,
+    };
     const symptomScore = assessment.symptom_score ?? assessment.total_score ?? 0;
     const symptomMax = assessment.symptom_max_score || 42;
     const symptomPct = symptomMax > 0 ? Math.round((symptomScore / symptomMax) * 100) : 0;
@@ -358,15 +351,7 @@ export default function AssessmentResult({
                                         <span className="text-sm font-extrabold text-sakina-900">
                                             المؤشر الرقمي للأعراض
                                         </span>
-                                        <span
-                                            className={`inline-flex items-center gap-1 text-sm font-extrabold ${
-                                                assessment.severity_level === 'high'
-                                                    ? 'text-rose-600'
-                                                    : assessment.severity_level === 'moderate'
-                                                    ? 'text-amber-600'
-                                                    : 'text-emerald-700'
-                                            }`}
-                                        >
+                                        <span className={`inline-flex items-center gap-1 text-sm font-extrabold ${style.text}`}>
                                             {style.isUp ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
                                             <span>
                                                 {symptomScore} من {symptomMax} ({style.label} • {symptomPct}%)
@@ -378,13 +363,7 @@ export default function AssessmentResult({
                                             initial={{ width: 0 }}
                                             animate={{ width: `${symptomPct}%` }}
                                             transition={{ duration: 0.8, ease: 'easeOut' }}
-                                            className={`h-full rounded-full ${
-                                                assessment.severity_level === 'high'
-                                                    ? 'bg-rose-500'
-                                                    : assessment.severity_level === 'moderate'
-                                                    ? 'bg-amber-500'
-                                                    : 'bg-sakina-600'
-                                            }`}
+                                            className={`h-full rounded-full ${style.bar}`}
                                         />
                                     </div>
                                     <div className="flex flex-wrap justify-between text-xs text-gray-500 font-semibold pt-1">
@@ -612,7 +591,7 @@ export default function AssessmentResult({
                                         >
                                             <div>
                                                 <img
-                                                    src={getSpecialistImage(sp.user?.name, idx)}
+                                                    src={getSpecialistImage(sp.user?.name, idx, sp.avatar)}
                                                     alt={sp.user?.name}
                                                     className="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-sakina-200"
                                                 />

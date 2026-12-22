@@ -17,7 +17,7 @@ class SpecialistDirectoryController extends Controller
         $hasAssessment = $user ? $user->assessments()->exists() : false;
         $canViewContacts = $user && (in_array($user->role, ['super_admin', 'admin', 'specialist'], true) || $hasAssessment);
 
-        $columns = ['id', 'user_id', 'title', 'specialty', 'experience_years', 'bio', 'certificates', 'is_approved'];
+        $columns = ['id', 'user_id', 'title', 'specialty', 'experience_years', 'bio', 'certificates', 'avatar', 'is_approved'];
         if ($canViewContacts) {
             $columns[] = 'contact_phone';
         }
