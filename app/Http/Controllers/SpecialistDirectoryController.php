@@ -12,6 +12,15 @@ class SpecialistDirectoryController extends Controller
     public function index(Request $request): Response
     {
         $search = $request->string('search')->trim()->value();
+        $user = $request->user();
+
+        $hasAssessment = $user ? $user->assessments()->exists() : false;
+        $canViewContacts = $user && (in_array($user->role, ['super_admin', 'admin', 'specialist'], true) || $hasAssessment);
+
+        $columns = ['id', 'user_id', 'title', 'specialty', 'experience_years', 'bio', 'certificates', 'is_approved'];
+        if ($canViewContacts) {
+            $columns[] = 'contact_phone';
+        }
 
         $specialists = SpecialistProfile::with('user:id,name,email')
             ->where('is_approved', true)
@@ -22,11 +31,13 @@ class SpecialistDirectoryController extends Controller
                         ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
                 });
             })
-            ->get();
+            ->get($columns);
 
         return Inertia::render('Specialists/Directory', [
             'specialists' => $specialists,
             'filters' => ['search' => $search],
+            'canViewContacts' => $canViewContacts,
+            'isLoggedIn' => (bool) $user,
         ]);
     }
 }

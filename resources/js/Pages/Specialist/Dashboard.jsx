@@ -62,7 +62,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                         <img
                             src={getSpecialistImage(user.name)}
                             alt={user.name}
-                            className="w-14 h-14 rounded-2xl object-cover border-2 border-lavender-200 shadow-xs"
+                            className="w-14 h-14 rounded-2xl object-cover border-2 border-sakina-200 shadow-xs"
                         />
                         <div>
                             <h1 className="text-xl font-extrabold text-sakina-900">
@@ -95,7 +95,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                     >
                         <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft">
                             <h2 className="text-lg font-extrabold text-sakina-900 mb-1 flex items-center gap-2">
-                                <FilePlus2 className="w-5 h-5 text-lavender-600" />
+                                <FilePlus2 className="w-5 h-5 text-sakina-600" />
                                 <span>نشر مقال توعوي وإرشادي جديد</span>
                             </h2>
                             <p className="text-xs text-gray-500 mb-4">
@@ -110,7 +110,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                         value={articleForm.data.title}
                                         onChange={(e) => articleForm.setData('title', e.target.value)}
                                         placeholder="مثال: كيف تتعامل مع ضغوط الاختبارات؟"
-                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                         required
                                     />
                                 </div>
@@ -120,7 +120,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                         <select
                                             value={articleForm.data.category}
                                             onChange={(e) => articleForm.setData('category', e.target.value)}
-                                            className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                            className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                         >
                                             <option value="القلق والتوتر">القلق والتوتر</option>
                                             <option value="الضغوط والاحتراق">الضغوط والاحتراق</option>
@@ -136,7 +136,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                             max="30"
                                             value={articleForm.data.reading_time}
                                             onChange={(e) => articleForm.setData('reading_time', e.target.value)}
-                                            className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                            className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                             required
                                         />
                                     </div>
@@ -147,7 +147,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                         type="text"
                                         value={articleForm.data.summary}
                                         onChange={(e) => articleForm.setData('summary', e.target.value)}
-                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                         required
                                     />
                                 </div>
@@ -157,14 +157,14 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                         rows="4"
                                         value={articleForm.data.content}
                                         onChange={(e) => articleForm.setData('content', e.target.value)}
-                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                         required
                                     />
                                 </div>
                                 <button
                                     type="submit"
                                     disabled={articleForm.processing}
-                                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-sm font-bold hover:opacity-95 transition shadow-sm"
+                                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-sm font-bold hover:opacity-95 transition shadow-sm"
                                 >
                                     إرسال المقال للمراجعة
                                 </button>
@@ -173,7 +173,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
 
                         <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft">
                             <h3 className="text-base font-extrabold text-sakina-900 mb-4 flex items-center gap-2">
-                                <BookOpen className="w-4 h-4 text-lavender-600" />
+                                <BookOpen className="w-4 h-4 text-sakina-600" />
                                 <span>مقالاتي المرسلة ({articles.length})</span>
                             </h3>
                             {articles.length === 0 ? (
@@ -217,7 +217,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                         className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft"
                     >
                         <h2 className="text-lg font-extrabold text-sakina-900 mb-4 flex items-center gap-2">
-                            <UserCheck className="w-5 h-5 text-lavender-600" />
+                            <UserCheck className="w-5 h-5 text-sakina-600" />
                             <span>بياناتي المهنية في الدليل</span>
                         </h2>
                         <form onSubmit={submitProfile} className="space-y-4">
@@ -228,7 +228,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                         type="text"
                                         value={profileForm.data.title}
                                         onChange={(e) => profileForm.setData('title', e.target.value)}
-                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                         required
                                     />
                                 </div>
@@ -238,7 +238,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                         type="text"
                                         value={profileForm.data.specialty}
                                         onChange={(e) => profileForm.setData('specialty', e.target.value)}
-                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                         required
                                     />
                                 </div>
@@ -251,7 +251,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                         min="0"
                                         value={profileForm.data.experience_years}
                                         onChange={(e) => profileForm.setData('experience_years', e.target.value)}
-                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                         required
                                     />
                                 </div>
@@ -261,7 +261,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                         type="text"
                                         value={profileForm.data.contact_phone}
                                         onChange={(e) => profileForm.setData('contact_phone', e.target.value)}
-                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                         required
                                     />
                                 </div>
@@ -272,7 +272,7 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                     rows="3"
                                     value={profileForm.data.bio}
                                     onChange={(e) => profileForm.setData('bio', e.target.value)}
-                                    className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                    className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                     required
                                 />
                             </div>
@@ -282,13 +282,13 @@ export default function SpecialistDashboard({ specialistProfile, articles = [] }
                                     type="text"
                                     value={profileForm.data.certificates}
                                     onChange={(e) => profileForm.setData('certificates', e.target.value)}
-                                    className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                    className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                 />
                             </div>
                             <button
                                 type="submit"
                                 disabled={profileForm.processing}
-                                className="px-6 py-3 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-sm font-bold hover:opacity-95 transition shadow-sm"
+                                className="px-6 py-3 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-sm font-bold hover:opacity-95 transition shadow-sm"
                             >
                                 حفظ التحديثات
                             </button>

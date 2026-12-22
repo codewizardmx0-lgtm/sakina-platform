@@ -17,14 +17,26 @@ class SakinaSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Admin Account
+        // 1. Super Admin Account
         $admin = User::updateOrCreate(
             ['email' => 'admin@sakina.com'],
             [
-                'name' => 'إدارة منصة سكينة',
+                'name' => 'Super Admin',
+                'password' => Hash::make('password'),
+                'role' => 'super_admin',
+                'phone' => '770000000',
+                'is_active' => true,
+            ]
+        );
+
+        // 1b. Regular Moderator Admin Account
+        User::updateOrCreate(
+            ['email' => 'moderator@sakina.com'],
+            [
+                'name' => 'مشرف النظام',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
-                'phone' => '770000000',
+                'phone' => '770000099',
                 'is_active' => true,
             ]
         );
@@ -279,24 +291,24 @@ class SakinaSeeder extends Seeder
         $rules = [
             [
                 'level' => 'low',
-                'label' => 'مستوى منخفض (مستقر)',
+                'label' => 'طبيعي',
                 'min_score' => 0,
                 'max_score' => 14,
-                'recommendation' => 'حالتك النفسية تبدو مستقرة ضمن النطاق الطبيعي. استمر في العادات الصحية، النوم الكافي، وتصفح المقالات التوعوية لتعزيز توازنك اليومي.',
+                'recommendation' => 'نتيجتك تقع ضمن النطاق الطبيعي والمستقر. استمر في العادات الصحية اليومية، النوم المنتظم، وممارسة الاسترخاء للحفاظ على توازنك النفسي.',
             ],
             [
                 'level' => 'moderate',
-                'label' => 'مستوى متوسط',
+                'label' => 'متوسط',
                 'min_score' => 15,
                 'max_score' => 28,
-                'recommendation' => 'تشير إجاباتك إلى وجود مؤشرات متوسطة للضغوط النفسية. ننصحك بتطبيق تمارين التنفس العميق (4-7-8)، وتقليل مسببات التوتر قبل النوم، كما يمكنك استشارة أحد المختصين للاطمئنان.',
+                'recommendation' => 'تشير النتيجة إلى وجود مؤشرات متوسطة تستدعي الانتباه والعناية المبكرة. ننصحك باتباع الإرشادات العلاجية وتمارين التنفس وتنظيم الضغوط، ويمكنك التواصل مع مختص للمتابعة.',
             ],
             [
                 'level' => 'high',
-                'label' => 'مستوى مرتفع (يستدعي الاهتمام)',
+                'label' => 'خطير',
                 'min_score' => 29,
                 'max_score' => 42,
-                'recommendation' => 'تشير إجاباتك إلى ارتفاع ملحوظ في مستويات الضغط أو القلق. هذا المؤشر أولي وتوعوي، ونوصيك بشدة بالتواصل المباشر وبكل سرية مع أحد المستشارين المعتمدين أدناه للحصول على خطة دعم مناسبة.',
+                'recommendation' => 'تشير النتيجة إلى مستوى مرتفع يستدعي تدخلاً ومتابعة متخصصة عاجلة. نوصيك بشدة بالتواصل الفوري مع أحد المختصين المعتمدين لبدء خطة دعم ورعاية مناسبة.',
             ],
         ];
 

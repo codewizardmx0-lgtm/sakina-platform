@@ -13,7 +13,7 @@ export default function Edit({ mustVerifyEmail, status }) {
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-lavender-700 flex items-center justify-center">
+                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sakina-100 to-sakina-50 text-sakina-700 flex items-center justify-center">
                             <Settings className="w-6 h-6" strokeWidth={1.65} />
                         </div>
                         <div>
@@ -24,7 +24,7 @@ export default function Edit({ mustVerifyEmail, status }) {
 
                     <Link
                         href={route('user.profile')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-cream-200 text-xs font-bold text-sakina-800 hover:bg-lavender-50 transition"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-cream-200 text-xs font-bold text-sakina-800 hover:bg-sakina-50 transition"
                     >
                         <ArrowRight className="w-3.5 h-3.5" />
                         <span>العودة للملف الشخصي</span>

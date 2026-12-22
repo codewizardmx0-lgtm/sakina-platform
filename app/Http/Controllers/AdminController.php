@@ -65,10 +65,37 @@ class AdminController extends Controller
         ]);
     }
 
-    public function toggleUser(User $user): RedirectResponse
+    public function storeAdmin(Request $request): RedirectResponse
     {
-        if ($user->role === 'admin') {
-            return back()->with('error', 'لا يمكن تعطيل حساب الإدارة.');
+        abort_unless($request->user()?->role === 'super_admin', 403, 'صلاحية إضافة المشرفين مخصصة لـ Super Admin فقط.');
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:6',
+            'phone' => 'nullable|string|max:30',
+        ]);
+
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => 'admin',
+            'phone' => $validated['phone'] ?? null,
+            'is_active' => true,
+        ]);
+
+        return back()->with('success', 'تمت إضافة المشرف الجديد بصلاحيات الإدارة بنجاح.');
+    }
+
+    public function toggleUser(Request $request, User $user): RedirectResponse
+    {
+        if ($user->role === 'super_admin') {
+            return back()->with('error', 'لا يمكن تعطيل حساب Super Admin.');
+        }
+
+        if ($user->role === 'admin' && $request->user()?->role !== 'super_admin') {
+            return back()->with('error', 'صلاحية تعديل المشرفين متاحة لـ Super Admin فقط.');
         }
 
         $user->update(['is_active' => ! $user->is_active]);
@@ -76,10 +103,14 @@ class AdminController extends Controller
         return back()->with('success', 'تم تحديث حالة المستخدم.');
     }
 
-    public function destroyUser(User $user): RedirectResponse
+    public function destroyUser(Request $request, User $user): RedirectResponse
     {
-        if ($user->role === 'admin') {
-            return back()->with('error', 'لا يمكن حذف حساب الإدارة.');
+        if ($user->role === 'super_admin') {
+            return back()->with('error', 'لا يمكن حذف حساب Super Admin.');
+        }
+
+        if ($user->role === 'admin' && $request->user()?->role !== 'super_admin') {
+            return back()->with('error', 'صلاحية حذف المشرفين متاحة لـ Super Admin فقط.');
         }
 
         $user->delete();

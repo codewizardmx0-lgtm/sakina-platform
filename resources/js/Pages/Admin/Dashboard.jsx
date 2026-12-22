@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -39,10 +39,20 @@ export default function AdminDashboard({
     questions = [],
     scoringRules = [],
 }) {
+    const { auth } = usePage().props;
+    const isSuperAdmin = auth?.user?.role === 'super_admin';
     const [tab, setTab] = useState('overview');
     const [questionSectionFilter, setQuestionSectionFilter] = useState('all');
     const [editingQuestion, setEditingQuestion] = useState(null);
     const [showAddSpecialist, setShowAddSpecialist] = useState(false);
+    const [showAddAdmin, setShowAddAdmin] = useState(false);
+
+    const adminForm = useForm({
+        name: '',
+        email: '',
+        phone: '',
+        password: '',
+    });
 
     const questionForm = useForm({
         category: 'depression',
@@ -100,6 +110,16 @@ export default function AdminDashboard({
         });
     };
 
+    const addAdmin = (e) => {
+        e.preventDefault();
+        adminForm.post(route('admin.admins.store'), {
+            onSuccess: () => {
+                adminForm.reset();
+                setShowAddAdmin(false);
+            },
+        });
+    };
+
     const navItems = [
         { id: 'overview', label: 'نظرة عامة والتحليلات', badge: 0, icon: BarChart3 },
         { id: 'specialists', label: 'المستشارون والاعتماد', badge: stats.pending_specialists, icon: Stethoscope },
@@ -110,9 +130,9 @@ export default function AdminDashboard({
     ];
 
     const severityChartData = [
-        { name: 'منخفض (مستقر)', value: chartData.severity?.low || 0, color: '#2A9D8F' },
-        { name: 'متوسط', value: chartData.severity?.moderate || 0, color: '#7C63A6' },
-        { name: 'مرتفع', value: chartData.severity?.high || 0, color: '#E11D48' },
+        { name: 'طبيعي', value: chartData.severity?.low || 0, color: '#2A9D8F' },
+        { name: 'متوسط', value: chartData.severity?.moderate || 0, color: '#D97706' },
+        { name: 'خطير', value: chartData.severity?.high || 0, color: '#E11D48' },
     ];
 
     const axesChartData = [
@@ -138,7 +158,7 @@ export default function AdminDashboard({
                     </div>
                     <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-soft">
                         <div className="text-xs font-bold text-gray-500">التقييمات المنجزة</div>
-                        <div className="text-3xl font-extrabold text-lavender-700 mt-1">{stats.total_assessments}</div>
+                        <div className="text-3xl font-extrabold text-sakina-700 mt-1">{stats.total_assessments}</div>
                     </div>
                     <div className="bg-white rounded-3xl p-5 border border-cream-200 shadow-soft">
                         <div className="text-xs font-bold text-gray-500">المقالات المنشورة</div>
@@ -168,7 +188,7 @@ export default function AdminDashboard({
                         <div className="flex justify-end">
                             <a
                                 href={route('admin.export.assessments')}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs font-bold hover:opacity-95 transition shadow-sm"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-xs font-bold hover:opacity-95 transition shadow-sm"
                             >
                                 <Download className="w-4 h-4" />
                                 <span>تصدير الإحصائيات المجهولة (CSV / Excel)</span>
@@ -241,7 +261,7 @@ export default function AdminDashboard({
                                             <Tooltip
                                                 contentStyle={{ borderRadius: '12px', fontSize: '12px', direction: 'rtl' }}
                                             />
-                                            <Bar dataKey="avg" name="المتوسط" fill="#654D8E" radius={[10, 10, 0, 0]} />
+                                            <Bar dataKey="avg" name="المتوسط" fill="#1B4D3E" radius={[10, 10, 0, 0]} />
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </div>
@@ -259,7 +279,7 @@ export default function AdminDashboard({
                             </h2>
                             <button
                                 onClick={() => setShowAddSpecialist(!showAddSpecialist)}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs font-bold hover:opacity-95"
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-xs font-bold hover:opacity-95"
                             >
                                 <Plus className="w-4 h-4" />
                                 <span>{showAddSpecialist ? 'إلغاء' : 'إضافة مستشار جديد'}</span>
@@ -348,7 +368,7 @@ export default function AdminDashboard({
                                         <img
                                             src={getSpecialistImage(sp.user?.name, idx)}
                                             alt={sp.user?.name}
-                                            className="w-14 h-14 rounded-full object-cover border-2 border-lavender-200 shrink-0"
+                                            className="w-14 h-14 rounded-full object-cover border-2 border-sakina-200 shrink-0"
                                         />
                                         <div>
                                             <div className="flex items-center gap-2 flex-wrap">
@@ -421,7 +441,7 @@ export default function AdminDashboard({
                                     <div>
                                         <div className="flex items-center gap-2">
                                             <span className="font-bold text-sakina-900">{art.title}</span>
-                                            <span className="px-2.5 py-0.5 rounded-full bg-lavender-50 text-lavender-700 text-xs font-bold">
+                                            <span className="px-2.5 py-0.5 rounded-full bg-sakina-50 text-sakina-700 text-xs font-bold">
                                                 {art.category}
                                             </span>
                                         </div>
@@ -497,7 +517,7 @@ export default function AdminDashboard({
                                 />
                                 <button
                                     type="submit"
-                                    className="sm:col-span-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-sm font-bold hover:opacity-95"
+                                    className="sm:col-span-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-sm font-bold hover:opacity-95"
                                 >
                                     + إضافة
                                 </button>
@@ -523,8 +543,8 @@ export default function AdminDashboard({
                                     onClick={() => setQuestionSectionFilter(pill.k)}
                                     className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
                                         questionSectionFilter === pill.k
-                                            ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white shadow-xs'
-                                            : 'bg-cream-100 text-gray-600 hover:bg-lavender-50'
+                                            ? 'bg-gradient-to-r from-sakina-700 to-sakina-600 text-white shadow-xs'
+                                            : 'bg-cream-100 text-gray-600 hover:bg-sakina-50'
                                     }`}
                                 >
                                     {pill.l}
@@ -580,7 +600,7 @@ export default function AdminDashboard({
                                         className="p-3.5 rounded-2xl border border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                                     >
                                         <div>
-                                            <span className="text-xs font-bold text-lavender-700 bg-lavender-50 px-2.5 py-0.5 rounded-full ml-2">
+                                            <span className="text-xs font-bold text-sakina-700 bg-sakina-50 px-2.5 py-0.5 rounded-full ml-2">
                                                 {q.category_label}
                                             </span>
                                             <span className="text-[11px] font-bold text-sakina-700 bg-sakina-50 px-2 py-0.5 rounded-full ml-2">
@@ -593,7 +613,7 @@ export default function AdminDashboard({
                                         <div className="flex items-center gap-2 shrink-0">
                                             <button
                                                 onClick={() => startEditQuestion(q)}
-                                                className="px-3 py-1.5 rounded-full bg-lavender-50 text-lavender-700 text-xs font-bold"
+                                                className="px-3 py-1.5 rounded-full bg-sakina-50 text-sakina-700 text-xs font-bold"
                                             >
                                                 تعديل
                                             </button>
@@ -639,12 +659,102 @@ export default function AdminDashboard({
                     </div>
                 )}
 
-                {/* Tab 6: Users */}
+                {/* Tab 6: Users & Moderators */}
                 {tab === 'users' && (
-                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-4">
-                        <h2 className="text-lg font-extrabold text-sakina-900">
-                            قائمة الحسابات المسجلة ({users.length})
-                        </h2>
+                    <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-5">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-lg font-extrabold text-sakina-900">
+                                قائمة الحسابات والمشرفين ({users.length})
+                            </h2>
+                            {isSuperAdmin && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowAddAdmin(!showAddAdmin)}
+                                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600 transition shadow-sm"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                    <span>إضافة مشرف جديد (Admin)</span>
+                                </button>
+                            )}
+                        </div>
+
+                        {isSuperAdmin && showAddAdmin && (
+                            <form
+                                onSubmit={addAdmin}
+                                className="p-5 rounded-2xl bg-sakina-50 border border-sakina-200 space-y-4"
+                            >
+                                <h3 className="text-sm font-extrabold text-sakina-900">
+                                    بيانات المشرف الجديد (يُمنح صلاحيات الإدارة دون إدارة المشرفين)
+                                </h3>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div>
+                                        <label className="block text-[11px] font-bold text-gray-600 mb-1">اسم المشرف</label>
+                                        <input
+                                            type="text"
+                                            value={adminForm.data.name}
+                                            onChange={(e) => adminForm.setData('name', e.target.value)}
+                                            className="w-full rounded-xl border-cream-300 text-sm"
+                                            required
+                                        />
+                                        {adminForm.errors.name && (
+                                            <p className="text-[11px] text-rose-600 mt-1">{adminForm.errors.name}</p>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold text-gray-600 mb-1">البريد الإلكتروني</label>
+                                        <input
+                                            type="email"
+                                            value={adminForm.data.email}
+                                            onChange={(e) => adminForm.setData('email', e.target.value)}
+                                            className="w-full rounded-xl border-cream-300 text-sm"
+                                            required
+                                        />
+                                        {adminForm.errors.email && (
+                                            <p className="text-[11px] text-rose-600 mt-1">{adminForm.errors.email}</p>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold text-gray-600 mb-1">رقم الجوال (اختياري)</label>
+                                        <input
+                                            type="text"
+                                            value={adminForm.data.phone}
+                                            onChange={(e) => adminForm.setData('phone', e.target.value)}
+                                            className="w-full rounded-xl border-cream-300 text-sm"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold text-gray-600 mb-1">كلمة المرور</label>
+                                        <input
+                                            type="password"
+                                            value={adminForm.data.password}
+                                            onChange={(e) => adminForm.setData('password', e.target.value)}
+                                            className="w-full rounded-xl border-cream-300 text-sm"
+                                            required
+                                        />
+                                        {adminForm.errors.password && (
+                                            <p className="text-[11px] text-rose-600 mt-1">{adminForm.errors.password}</p>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAddAdmin(false)}
+                                        className="px-4 py-2 rounded-full bg-white border border-cream-300 text-xs font-bold text-gray-700"
+                                    >
+                                        إلغاء
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={adminForm.processing}
+                                        className="px-6 py-2 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600 transition"
+                                    >
+                                        {adminForm.processing ? 'جاري الإضافة...' : 'حفظ وإضافة المشرف'}
+                                    </button>
+                                </div>
+                            </form>
+                        )}
+
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-right">
                                 <thead className="bg-cream-100 text-sakina-900 text-xs">
@@ -657,48 +767,61 @@ export default function AdminDashboard({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-cream-100">
-                                    {users.map((u) => (
-                                        <tr key={u.id}>
-                                            <td className="p-3 font-bold text-sakina-900">{u.name}</td>
-                                            <td className="p-3 text-gray-500">{u.email}</td>
-                                            <td className="p-3">
-                                                <span className="px-2.5 py-0.5 rounded-full bg-lavender-50 text-lavender-700 text-xs font-bold">
-                                                    {u.role === 'admin'
-                                                        ? 'إدارة'
-                                                        : u.role === 'specialist'
-                                                        ? 'مستشار'
-                                                        : 'مستفيد'}
-                                                </span>
-                                            </td>
-                                            <td className="p-3">
-                                                <span className={`text-xs font-bold ${u.is_active ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                                    {u.is_active ? 'نشط' : 'معطل'}
-                                                </span>
-                                            </td>
-                                            <td className="p-3 flex gap-2">
-                                                {u.role !== 'admin' && (
-                                                    <>
-                                                        <button
-                                                            onClick={() => router.patch(route('admin.users.toggle', u.id))}
-                                                            className="px-3 py-1 rounded-full border border-cream-300 text-xs font-bold hover:bg-cream-100"
-                                                        >
-                                                            {u.is_active ? 'تعطيل' : 'تفعيل'}
-                                                        </button>
-                                                        <button
-                                                            onClick={() => {
-                                                                if (confirm('هل تريد حذف هذا الحساب نهائياً؟')) {
-                                                                    router.delete(route('admin.users.destroy', u.id));
-                                                                }
-                                                            }}
-                                                            className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100"
-                                                        >
-                                                            حذف
-                                                        </button>
-                                                    </>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {users.map((u) => {
+                                        const canManage =
+                                            u.role !== 'super_admin' &&
+                                            (u.role !== 'admin' || isSuperAdmin);
+                                        return (
+                                            <tr key={u.id}>
+                                                <td className="p-3 font-bold text-sakina-900">{u.name}</td>
+                                                <td className="p-3 text-gray-500">{u.email}</td>
+                                                <td className="p-3">
+                                                    <span
+                                                        className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                                            u.role === 'super_admin'
+                                                                ? 'bg-sakina-700 text-white'
+                                                                : 'bg-sakina-50 text-sakina-800 border border-sakina-200'
+                                                        }`}
+                                                    >
+                                                        {u.role === 'super_admin'
+                                                            ? 'Super Admin'
+                                                            : u.role === 'admin'
+                                                            ? 'مشرف (Admin)'
+                                                            : u.role === 'specialist'
+                                                            ? 'مستشار'
+                                                            : 'مستفيد'}
+                                                    </span>
+                                                </td>
+                                                <td className="p-3">
+                                                    <span className={`text-xs font-bold ${u.is_active ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                                        {u.is_active ? 'نشط' : 'معطل'}
+                                                    </span>
+                                                </td>
+                                                <td className="p-3 flex gap-2">
+                                                    {canManage && (
+                                                        <>
+                                                            <button
+                                                                onClick={() => router.patch(route('admin.users.toggle', u.id))}
+                                                                className="px-3 py-1 rounded-full border border-cream-300 text-xs font-bold hover:bg-cream-100"
+                                                            >
+                                                                {u.is_active ? 'تعطيل' : 'تفعيل'}
+                                                            </button>
+                                                            <button
+                                                                onClick={() => {
+                                                                    if (confirm('هل تريد حذف هذا الحساب نهائياً؟')) {
+                                                                        router.delete(route('admin.users.destroy', u.id));
+                                                                    }
+                                                                }}
+                                                                className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100"
+                                                            >
+                                                                حذف
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>

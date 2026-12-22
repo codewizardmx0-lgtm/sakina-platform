@@ -14,11 +14,13 @@ export default function AdminLayout({ children, activeTab, setActiveTab, navItem
         if (flash?.error) toast.error(flash.error);
     }, [flash?.success, flash?.error]);
 
+    const isSuperAdmin = user?.role === 'super_admin';
+
     return (
         <div className="min-h-screen flex bg-sakina-mesh text-gray-800" dir="rtl">
-            {/* Sidebar: Deep Botanical Sage & Soft Lavender Executive Theme */}
+            {/* Sidebar: Pure Deep Botanical Sage Executive Theme */}
             <aside
-                className={`fixed inset-y-0 right-0 z-40 w-68 bg-gradient-to-b from-sakina-800 via-sakina-900 to-lavender-900 text-sakina-50 flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 shadow-xl ${
+                className={`fixed inset-y-0 right-0 z-40 w-68 bg-gradient-to-b from-sakina-800 via-sakina-900 to-sakina-900 text-sakina-50 flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 shadow-xl ${
                     sidebarOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
             >
@@ -28,12 +30,14 @@ export default function AdminLayout({ children, activeTab, setActiveTab, navItem
                             <SakinaLogo showText={false} light className="w-9 h-9" />
                             <div>
                                 <div className="text-sm font-extrabold text-white">سكينة الإدارة</div>
-                                <div className="text-[10px] text-lavender-200 font-bold tracking-wider">ADMIN CONSOLE</div>
+                                <div className="text-[10px] text-sakina-200 font-bold tracking-wider">
+                                    {isSuperAdmin ? 'SUPER ADMIN' : 'ADMIN CONSOLE'}
+                                </div>
                             </div>
                         </div>
                         <button
                             onClick={() => setSidebarOpen(false)}
-                            className="lg:hidden text-lavender-200 hover:text-white"
+                            className="lg:hidden text-sakina-200 hover:text-white"
                             aria-label="إغلاق"
                         >
                             <X className="w-5 h-5" />
@@ -53,7 +57,7 @@ export default function AdminLayout({ children, activeTab, setActiveTab, navItem
                                     }}
                                     className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition ${
                                         active
-                                            ? 'bg-gradient-to-r from-lavender-500 to-sakina-500 text-white shadow-md'
+                                            ? 'bg-sakina-500 text-white shadow-md'
                                             : 'text-sakina-100 hover:bg-white/10 hover:text-white'
                                     }`}
                                 >
@@ -98,22 +102,26 @@ export default function AdminLayout({ children, activeTab, setActiveTab, navItem
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => setSidebarOpen(true)}
-                            className="lg:hidden p-2 rounded-xl bg-lavender-50 text-sakina-800"
+                            className="lg:hidden p-2 rounded-xl bg-sakina-50 text-sakina-800"
                             aria-label="فتح القائمة"
                         >
                             <Menu className="w-5 h-5" />
                         </button>
                         <span className="inline-flex items-center gap-2 text-sm font-bold text-sakina-800">
-                            <ShieldCheck className="w-4 h-4 text-lavender-600" />
+                            <ShieldCheck className="w-4 h-4 text-sakina-600" />
                             <span>بوابة الإدارة والتحكم المركزي</span>
                         </span>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="text-left hidden sm:block">
-                            <div className="text-xs font-extrabold text-sakina-900">{user?.name}</div>
-                            <div className="text-[11px] text-lavender-700 font-bold">مدير النظام</div>
+                            <div className="text-xs font-extrabold text-sakina-900">
+                                {isSuperAdmin ? 'Super Admin' : user?.name}
+                            </div>
+                            <div className="text-[11px] text-sakina-700 font-bold">
+                                {isSuperAdmin ? 'المشرف العام للنظام' : 'مشرف النظام'}
+                            </div>
                         </div>
-                        <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-sakina-700 to-lavender-700 text-white flex items-center justify-center shadow-xs">
+                        <div className="w-9 h-9 rounded-2xl bg-sakina-700 text-white flex items-center justify-center shadow-xs">
                             <Settings className="w-4 h-4" />
                         </div>
                     </div>

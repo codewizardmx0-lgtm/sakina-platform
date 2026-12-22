@@ -21,7 +21,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
         <section className={className}>
             <header className="mb-5">
                 <h2 className="text-lg font-extrabold text-sakina-900 flex items-center gap-2">
-                    <User className="w-5 h-5 text-lavender-600" />
+                    <User className="w-5 h-5 text-sakina-600" />
                     <span>المعلومات الشخصية</span>
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-gray-500">
@@ -39,7 +39,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                         type="text"
                         value={data.name}
                         onChange={(e) => setData('name', e.target.value)}
-                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                         required
                     />
                     {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
@@ -54,7 +54,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                         type="email"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
-                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                         required
                     />
                     {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
@@ -71,7 +71,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                             value={data.phone}
                             onChange={(e) => setData('phone', e.target.value)}
                             placeholder="77xxxxxxx"
-                            className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                            className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                         />
                         {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>}
                     </div>
@@ -85,7 +85,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                             type="date"
                             value={data.birth_date}
                             onChange={(e) => setData('birth_date', e.target.value)}
-                            className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                            className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                         />
                         {errors.birth_date && <p className="text-xs text-rose-600 mt-1">{errors.birth_date}</p>}
                     </div>
@@ -116,7 +116,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                     <button
                         type="submit"
                         disabled={processing}
-                        className="px-6 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs sm:text-sm font-bold hover:opacity-95 transition shadow-sm disabled:opacity-50"
+                        className="px-6 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-xs sm:text-sm font-bold hover:opacity-95 transition shadow-sm disabled:opacity-50"
                     >
                         حفظ البيانات
                     </button>

@@ -62,7 +62,7 @@ class AssessmentController extends Controller
         $conditionsMap = collect(ClinicalQuestionsData::conditionsMeta())->keyBy('key');
         $conditionLabel = $conditionsMap[$conditionKey]['label'] ?? $conditionKey;
 
-        // 1. تقييم قاعدة السلامة الأساسية فوراً (أسئلة 22-25 في الاكتئاب أو أي سؤال سلامة)
+        // 1. تقييم قاعدة السلامة الأساسية فوراً
         $safetyFlagged = false;
         $safetyLevel = 'safe';
 
@@ -83,7 +83,7 @@ class AssessmentController extends Controller
             }
         }
 
-        // 2. حساب مجموع أسئلة الأعراض للحالة المختارة فقط (باستبعاد المدة والتاريخ والعلاج والسلامة)
+        // 2. حساب مجموع أسئلة الأعراض للحالة المختارة فقط
         $symptomScore = 0;
         $symptomMax = 0;
 
@@ -116,25 +116,24 @@ class AssessmentController extends Controller
             $impactMax += $maxForQ;
         }
 
-        // 4. تحديد المؤشر الوصفي (غير تشخيصي)
+        // 4. صياغة النتيجة (طبيعي، متوسط، خطير) مع التوضيح أولاً ثم المؤشر
         $symptomRatio = $symptomMax > 0 ? round(($symptomScore / $symptomMax) * 100) : 0;
         $impactRatio = $impactMax > 0 ? round(($impactScore / $impactMax) * 100) : 0;
 
         if ($safetyFlagged) {
             $severity = 'high';
-            $recommendation = 'تنبيه سلامة عاجل: تشير إجاباتك في قسم السلامة إلى وجود أفكار أو خطة حالية لإيذاء النفس. نرجو منك عدم البقاء بمفردك والتواصل فوراً مع أحد المختصين أو خدمات الطوارئ للحصول على دعم بشري عاجل.';
+            $recommendation = "التشخيص الأولي: خطير (تنبيه سلامة عاجل). تشير إجاباتك في محور ({$conditionLabel}) إلى وجود مؤشرات سلامة حرجة تتطلب رعاية إنسانية وطبية فورية وعدم الاكتفاء بالمتابعة الذاتية.";
         } elseif ($symptomRatio <= 33) {
             $severity = 'low';
-            $recommendation = "مؤشر وصفي أولي: تكرار الأعراض في محور ({$conditionLabel}) منخفض نسبياً ({$symptomScore} من {$symptomMax}). هذا المؤشر وصفي فقط ولا يُعد تشخيصاً طبياً. استمر في العادات الصحية والمحتوى التوعوي.";
+            $recommendation = "التشخيص الأولي: طبيعي. تشير إجاباتك في محور ({$conditionLabel}) إلى استقرار عام وتكرار محدود جداً للأعراض خلال الأسبوعين الماضيين، دون تعطّل ملحوظ في أنشطتك اليومية.";
         } elseif ($symptomRatio <= 67) {
             $severity = 'moderate';
-            $recommendation = "مؤشر وصفي أولي: توجد مؤشرات متوسطة لتكرار الأعراض في محور ({$conditionLabel}) بدرجة ({$symptomScore} من {$symptomMax}) وتأثير يومي ({$impactRatio}%). هذا المؤشر وصفي ولا يُعد تشخيصاً طبياً، ونوصي بالاستفادة من الإرشادات أو التحدث مع مختص.";
+            $recommendation = "التشخيص الأولي: متوسط. تظهر في إجاباتك أعراض متكررة بدرجة متوسطة ضمن محور ({$conditionLabel}) مع تأثير نسبي ({$impactRatio}%) في الحياة اليومية أو النوم أو التركيز، مما يستدعي عناية وقائية ومتابعة إرشادية.";
         } else {
             $severity = 'high';
-            $recommendation = "مؤشر وصفي أولي: تشير إجاباتك إلى ارتفاع ملحوظ في تكرار الأعراض ضمن محور ({$conditionLabel}) بدرجة ({$symptomScore} من {$symptomMax}) وتأثير يومي ({$impactRatio}%). هذا المؤشر وصفي ولا يُعد تشخيصاً طبياً، ونوصي بشدة بالتواصل مع أحد المختصين المعتمدين.";
+            $recommendation = "التشخيص الأولي: خطير (مرتفع الشدة). تشير إجاباتك إلى تكرار مرتفع وملحوظ لأعراض ({$conditionLabel}) مع تأثير يومي واضح ({$impactRatio}%)، وهو مستوى يستوجب الانتباه الجاد والتواصل المباشر مع مختص نفسي معتمد.";
         }
 
-        // درجة موحدة من 42 للحفاظ على توافق الرسم البياني الزمني عبر التقييمات المختلفة
         $normalizedTotal = $symptomMax > 0 ? (int) round(($symptomScore / $symptomMax) * 42) : 0;
 
         $assessment = Assessment::create([
@@ -176,10 +175,9 @@ class AssessmentController extends Controller
             return redirect()->route('assessment.index');
         }
 
-        // Enforce privacy: only owner, admin, or current guest session can view
         $user = $request->user();
         $isOwner = $user && $assessment->user_id === $user->id;
-        $isAdmin = $user && $user->role === 'admin';
+        $isAdmin = $user && in_array($user->role, ['admin', 'super_admin'], true);
         $isCurrentSession = session('last_assessment_id') === $assessment->id;
 
         if (! $isOwner && ! $isAdmin && ! $isCurrentSession) {
@@ -209,6 +207,28 @@ class AssessmentController extends Controller
             'conditionQuestions' => $conditionQuestions,
             'generalQuestions' => $generalQuestions,
             'treatmentQuestions' => $treatmentQuestions,
+            'initialView' => $request->query('view') === 'plan' ? 'plan' : 'result',
         ]);
+    }
+
+    public function saveTreatmentPlan(Request $request, Assessment $assessment): RedirectResponse
+    {
+        $user = $request->user();
+        $isOwner = $user && $assessment->user_id === $user->id;
+        $isAdmin = $user && in_array($user->role, ['admin', 'super_admin'], true);
+
+        if (! $isOwner && ! $isAdmin) {
+            abort(403, 'غير مصرح لك بتحديث هذا التقييم.');
+        }
+
+        $validated = $request->validate([
+            'treatment_answers' => 'required|array',
+        ]);
+
+        $assessment->update([
+            'treatment_answers' => $validated['treatment_answers'],
+        ]);
+
+        return back()->with('success', 'تم حفظ تفضيلات الخطة العلاجية في ملفك بنجاح.');
     }
 }

@@ -18,7 +18,7 @@ export default function SpecialistLayout({ children, activeTab, setActiveTab, na
         <div className="min-h-screen flex bg-sakina-mesh text-gray-800" dir="rtl">
             {/* Specialist Sidebar */}
             <aside
-                className={`fixed inset-y-0 right-0 z-40 w-64 bg-gradient-to-b from-sakina-800 via-sakina-900 to-lavender-900 text-white flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 shadow-xl ${
+                className={`fixed inset-y-0 right-0 z-40 w-64 bg-gradient-to-b from-sakina-800 via-sakina-900 to-sakina-900 text-white flex flex-col justify-between transition-transform duration-200 lg:static lg:translate-x-0 shadow-xl ${
                     sidebarOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
             >
@@ -28,12 +28,12 @@ export default function SpecialistLayout({ children, activeTab, setActiveTab, na
                             <SakinaLogo showText={false} light className="w-9 h-9" />
                             <div>
                                 <div className="text-sm font-extrabold text-white">بوابة المختص</div>
-                                <div className="text-[10px] text-lavender-200 font-bold tracking-wider">SPECIALIST PORTAL</div>
+                                <div className="text-[10px] text-sakina-200 font-bold tracking-wider">SPECIALIST PORTAL</div>
                             </div>
                         </div>
                         <button
                             onClick={() => setSidebarOpen(false)}
-                            className="lg:hidden text-lavender-200 hover:text-white"
+                            className="lg:hidden text-sakina-200 hover:text-white"
                             aria-label="إغلاق"
                         >
                             <X className="w-5 h-5" />
@@ -53,7 +53,7 @@ export default function SpecialistLayout({ children, activeTab, setActiveTab, na
                                     }}
                                     className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-bold transition ${
                                         active
-                                            ? 'bg-gradient-to-r from-lavender-500 to-sakina-500 text-white shadow-sm'
+                                            ? 'bg-gradient-to-r from-sakina-600 to-sakina-500 text-white shadow-sm'
                                             : 'text-sakina-100 hover:bg-white/10'
                                     }`}
                                 >
@@ -98,22 +98,22 @@ export default function SpecialistLayout({ children, activeTab, setActiveTab, na
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => setSidebarOpen(true)}
-                            className="lg:hidden p-2 rounded-xl bg-lavender-50 text-sakina-800"
+                            className="lg:hidden p-2 rounded-xl bg-sakina-50 text-sakina-800"
                             aria-label="فتح القائمة"
                         >
                             <Menu className="w-5 h-5" />
                         </button>
                         <span className="inline-flex items-center gap-2 text-sm font-bold text-sakina-800">
-                            <Stethoscope className="w-4 h-4 text-lavender-600" />
+                            <Stethoscope className="w-4 h-4 text-sakina-600" />
                             <span>مكتب المستشار النفسي</span>
                         </span>
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="text-left hidden sm:block">
                             <div className="text-xs font-extrabold text-sakina-900">{user?.name}</div>
-                            <div className="text-[11px] text-lavender-700 font-bold">مستشار نفسي</div>
+                            <div className="text-[11px] text-sakina-700 font-bold">مستشار نفسي</div>
                         </div>
-                        <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-lavender-700 flex items-center justify-center font-bold">
+                        <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-sakina-100 to-sakina-50 text-sakina-700 flex items-center justify-center font-bold">
                             <Stethoscope className="w-4 h-4" />
                         </div>
                     </div>

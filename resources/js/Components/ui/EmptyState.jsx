@@ -11,7 +11,7 @@ export default function EmptyState({
 }) {
     return (
         <div className="bg-white/90 rounded-3xl border border-cream-200 p-10 text-center shadow-soft space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-sakina-700 flex items-center justify-center mx-auto shadow-sm">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-sakina-100 to-sakina-50 text-sakina-700 flex items-center justify-center mx-auto shadow-sm">
                 <Icon className="w-7 h-7" strokeWidth={1.65} />
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">

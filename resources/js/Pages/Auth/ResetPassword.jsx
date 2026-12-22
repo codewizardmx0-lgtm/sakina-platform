@@ -36,7 +36,7 @@ export default function ResetPassword({ token, email }) {
                     className="relative z-10 max-w-md w-full glass-panel rounded-3xl p-8 shadow-glass space-y-5"
                 >
                     <div className="text-center">
-                        <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-lavender-700 flex items-center justify-center mb-3">
+                        <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sakina-100 to-sakina-50 text-sakina-700 flex items-center justify-center mb-3">
                             <KeyRound className="w-7 h-7" strokeWidth={1.65} />
                         </div>
                         <h1 className="text-xl font-extrabold text-sakina-900">
@@ -51,12 +51,12 @@ export default function ResetPassword({ token, email }) {
                         <div>
                             <label className="block text-xs font-bold text-gray-700 mb-1.5">البريد الإلكتروني</label>
                             <div className="relative">
-                                <Mail className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                                <Mail className="w-4 h-4 text-sakina-600 absolute right-3.5 top-3.5" />
                                 <input
                                     type="email"
                                     value={data.email}
                                     onChange={(e) => setData('email', e.target.value)}
-                                    className="w-full rounded-xl border-cream-300 bg-white/85 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-3 pr-10"
+                                    className="w-full rounded-xl border-cream-300 bg-white/85 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-3 pr-10"
                                     required
                                 />
                             </div>
@@ -66,13 +66,13 @@ export default function ResetPassword({ token, email }) {
                         <div>
                             <label className="block text-xs font-bold text-gray-700 mb-1.5">كلمة المرور الجديدة</label>
                             <div className="relative">
-                                <Lock className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                                <Lock className="w-4 h-4 text-sakina-600 absolute right-3.5 top-3.5" />
                                 <input
                                     type="password"
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
                                     placeholder="••••••••"
-                                    className="w-full rounded-xl border-cream-300 bg-white/85 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-3 pr-10"
+                                    className="w-full rounded-xl border-cream-300 bg-white/85 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-3 pr-10"
                                     required
                                 />
                             </div>
@@ -82,13 +82,13 @@ export default function ResetPassword({ token, email }) {
                         <div>
                             <label className="block text-xs font-bold text-gray-700 mb-1.5">تأكيد كلمة المرور</label>
                             <div className="relative">
-                                <Lock className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                                <Lock className="w-4 h-4 text-sakina-600 absolute right-3.5 top-3.5" />
                                 <input
                                     type="password"
                                     value={data.password_confirmation}
                                     onChange={(e) => setData('password_confirmation', e.target.value)}
                                     placeholder="أعد كتابة كلمة المرور"
-                                    className="w-full rounded-xl border-cream-300 bg-white/85 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-3 pr-10"
+                                    className="w-full rounded-xl border-cream-300 bg-white/85 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-3 pr-10"
                                     required
                                 />
                             </div>
@@ -100,7 +100,7 @@ export default function ResetPassword({ token, email }) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition shadow-md disabled:opacity-50"
+                            className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm hover:opacity-95 transition shadow-md disabled:opacity-50"
                         >
                             {processing ? 'جاري التحديث...' : 'حفظ كلمة المرور الجديدة'}
                         </button>

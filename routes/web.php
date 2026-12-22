@@ -21,6 +21,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/assessment', [AssessmentController::class, 'index'])->name('assessment.index');
     Route::post('/assessment', [AssessmentController::class, 'store'])->name('assessment.store');
     Route::get('/assessment/result/{assessment?}', [AssessmentController::class, 'result'])->name('assessment.result');
+    Route::patch('/assessment/{assessment}/treatment-plan', [AssessmentController::class, 'saveTreatmentPlan'])->name('assessment.treatment-plan');
 });
 
 // 3. دليل المستشارين وطلبات التواصل الأولي
@@ -33,7 +34,7 @@ Route::patch('/consultations/{consultationRequest}/status', [ConsultationRequest
 // توجيه ذكي للوحة التحكم حسب الدور
 Route::get('/dashboard', function () {
     $user = auth()->user();
-    if ($user->role === 'admin') {
+    if (in_array($user->role, ['admin', 'super_admin'], true)) {
         return redirect()->route('admin.dashboard');
     }
     if ($user->role === 'specialist') {
@@ -61,7 +62,7 @@ Route::get('/specialist/login', function () {
     return Inertia::render('Specialist/Login');
 })->name('specialist.login');
 
-Route::middleware(['auth', 'role:specialist,admin'])->prefix('specialist')->name('specialist.')->group(function () {
+Route::middleware(['auth', 'role:specialist,admin,super_admin'])->prefix('specialist')->name('specialist.')->group(function () {
     Route::get('/dashboard', [SpecialistDashboardController::class, 'index'])->name('dashboard');
     Route::post('/profile', [SpecialistDashboardController::class, 'updateProfile'])->name('profile.update');
     Route::post('/articles', [SpecialistDashboardController::class, 'storeArticle'])->name('articles.store');
@@ -69,17 +70,18 @@ Route::middleware(['auth', 'role:specialist,admin'])->prefix('specialist')->name
 
 // 6. بوابة الإدارة المنفصلة (Dedicated Admin Portal /Admin)
 Route::get('/admin/login', function () {
-    if (auth()->check() && auth()->user()->role === 'admin') {
+    if (auth()->check() && in_array(auth()->user()->role, ['admin', 'super_admin'], true)) {
         return redirect()->route('admin.dashboard');
     }
 
     return Inertia::render('Admin/Login');
 })->name('admin.login');
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::get('/Admin', [AdminController::class, 'index'])->name('admin.dashboard');
     Route::get('/admin', fn () => redirect()->route('admin.dashboard'));
 
+    Route::post('/admin/admins', [AdminController::class, 'storeAdmin'])->name('admin.admins.store');
     Route::patch('/admin/users/{user}/toggle', [AdminController::class, 'toggleUser'])->name('admin.users.toggle');
     Route::delete('/admin/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
 

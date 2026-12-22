@@ -16,14 +16,14 @@
     .bg-sakina-mesh {
         background-color: #FAF8F5;
         background-image:
-            radial-gradient(at 85% 15%, rgba(214, 201, 233, 0.35) 0px, transparent 50%),
-            radial-gradient(at 15% 85%, rgba(197, 223, 213, 0.38) 0px, transparent 50%);
+            radial-gradient(at 85% 15%, rgba(226, 239, 234, 0.55) 0px, transparent 50%),
+            radial-gradient(at 15% 85%, rgba(197, 223, 213, 0.42) 0px, transparent 50%);
     }
 
     .glass-panel {
-        background: rgba(255, 255, 255, 0.86);
+        background: rgba(255, 255, 255, 0.88);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.78);
     }
 }

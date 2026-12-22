@@ -22,10 +22,10 @@ import SakinaLayout from '@/Layouts/SakinaLayout';
 import QuestionInput from '@/Components/QuestionInput';
 
 const STEPS = [
-    { id: 1, title: '1. البيانات الأولية', sub: '14 سؤالاً عاماً' },
-    { id: 2, title: '2. تحديد الحالة', sub: 'اختيار المحور النفسي' },
-    { id: 3, title: '3. الأسئلة المتخصصة', sub: 'أعراض الحالة المختارة' },
-    { id: 4, title: '4. الخطة العلاجية', sub: '12 سؤالاً للمتابعة' },
+    { id: 1, title: '1. الأسئلة العامة', sub: 'البيانات الأولية' },
+    { id: 2, title: '2. الأسئلة التشخيصية', sub: 'اختيار المحور والأعراض' },
+    { id: 3, title: '3. النتيجة (التشخيص)', sub: 'طبيعي / متوسط / خطير' },
+    { id: 4, title: '4. الخطة والنصائح والمختصون', sub: 'كلها في واجهة واحدة' },
 ];
 
 const CONDITION_ICONS = {
@@ -47,7 +47,6 @@ export default function AssessmentIndex({
     const [generalAnswers, setGeneralAnswers] = useState(lastGeneralAnswers || {});
     const [conditionKey, setConditionKey] = useState('depression');
     const [conditionAnswers, setConditionAnswers] = useState({});
-    const [treatmentAnswers, setTreatmentAnswers] = useState({});
     const [errorMsg, setErrorMsg] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
@@ -58,10 +57,6 @@ export default function AssessmentIndex({
     const conditionQuestions = useMemo(
         () => questions.filter((q) => q.section_key === conditionKey),
         [questions, conditionKey]
-    );
-    const treatmentQuestions = useMemo(
-        () => questions.filter((q) => q.section_key === 'treatment_plan'),
-        [questions]
     );
 
     const currentConditionMeta = conditions.find((c) => c.key === conditionKey) || conditions[0];
@@ -90,17 +85,34 @@ export default function AssessmentIndex({
             });
     }, [conditionQuestions, conditionAnswers]);
 
+    const handleBackToPreviousPage = () => {
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            router.visit(route('home'));
+        }
+    };
+
     const handleGeneralChange = (q, val) => {
         setErrorMsg('');
         setGeneralAnswers((prev) => ({ ...prev, [q.id]: val }));
         if (q.order_index === 14 && conditions.some((c) => c.key === val)) {
             setConditionKey(val);
+            setConditionAnswers({});
         }
     };
 
     const goToStep = (nextStep) => {
         setErrorMsg('');
-        if (nextStep === 4 && conditionQuestions.length > 0) {
+        setStep(nextStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleSubmit = (e, bypassValidation = false) => {
+        if (e) e.preventDefault();
+        setErrorMsg('');
+
+        if (!bypassValidation && conditionQuestions.length > 0) {
             const unanswered = conditionQuestions.filter((q) => {
                 const ans = conditionAnswers[q.id];
                 if (q.scale_type === 'text') return false;
@@ -109,19 +121,14 @@ export default function AssessmentIndex({
                 return ans === undefined || ans === '';
             });
             if (unanswered.length > 0) {
-                const msg = `يرجى الإجابة على جميع أسئلة الحالة المختارة (${conditionQuestions.length - unanswered.length} من ${conditionQuestions.length} مكتمل).`;
+                const msg = `يرجى الإجابة على جميع الأسئلة التشخيصية للحالة المختارة (${conditionQuestions.length - unanswered.length} من ${conditionQuestions.length} مكتمل).`;
                 setErrorMsg(msg);
                 toast.warning(msg);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
             }
         }
-        setStep(nextStep);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
         setSubmitting(true);
         router.post(
             route('assessment.store'),
@@ -129,7 +136,7 @@ export default function AssessmentIndex({
                 condition_key: conditionKey,
                 general_answers: generalAnswers,
                 condition_answers: conditionAnswers,
-                treatment_answers: treatmentAnswers,
+                treatment_answers: {},
             },
             {
                 onFinish: () => setSubmitting(false),
@@ -151,11 +158,11 @@ export default function AssessmentIndex({
                     />
                 </div>
 
-                {/* 4-Step Progress Bar */}
+                {/* 4-Stage Progress Bar */}
                 <div className="bg-white/95 rounded-3xl p-4 sm:p-6 border border-cream-200 shadow-soft mb-6">
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-lavender-700 flex items-center justify-center shrink-0">
+                            <div className="w-11 h-11 rounded-2xl bg-sakina-100 text-sakina-700 flex items-center justify-center shrink-0">
                                 <ClipboardList className="w-6 h-6" strokeWidth={1.7} />
                             </div>
                             <div>
@@ -163,17 +170,28 @@ export default function AssessmentIndex({
                                     نظام التقييم النفسي الأولي المتخصص
                                 </h1>
                                 <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                                    استبيان منظم يفصل بين البيانات الأولية والأعراض والتأثير اليومي والسلامة والخطة العلاجية
+                                    4 مراحل واضحة: الأسئلة العامة ← الأسئلة التشخيصية ← النتيجة ← الخطة والنصائح والمختصون
                                 </p>
                             </div>
                         </div>
-                        <Link
-                            href={route('home')}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-50 border border-cream-200 text-xs font-bold text-gray-700 hover:bg-cream-100"
-                        >
-                            <Home className="w-3.5 h-3.5" />
-                            <span>الرئيسية</span>
-                        </Link>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={step > 1 ? () => goToStep(step - 1) : handleBackToPreviousPage}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sakina-50 border border-sakina-200 text-xs font-bold text-sakina-800 hover:bg-sakina-100 transition"
+                            >
+                                <ArrowRight className="w-3.5 h-3.5" />
+                                <span>رجوع للواجهة السابقة</span>
+                            </button>
+                            <Link
+                                href={route('home')}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-50 border border-cream-200 text-xs font-bold text-gray-700 hover:bg-cream-100"
+                            >
+                                <Home className="w-3.5 h-3.5" />
+                                <span>الرئيسية</span>
+                            </Link>
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -187,17 +205,17 @@ export default function AssessmentIndex({
                                     onClick={() => (s.id < step ? goToStep(s.id) : null)}
                                     className={`p-3 rounded-2xl border text-right transition ${
                                         active
-                                            ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white border-transparent shadow-sm'
+                                            ? 'bg-gradient-to-r from-sakina-700 to-sakina-600 text-white border-transparent shadow-sm'
                                             : done
-                                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                            : 'bg-cream-50 text-gray-500 border-cream-200'
+                                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100/70'
+                                            : 'bg-cream-50 text-gray-500 border-cream-200 cursor-default'
                                     }`}
                                 >
                                     <div className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
                                         {done && <Check className="w-3.5 h-3.5" />}
                                         <span>{s.title}</span>
                                     </div>
-                                    <div className={`text-[11px] mt-0.5 ${active ? 'text-lavender-100' : 'opacity-80'}`}>
+                                    <div className={`text-[11px] mt-0.5 ${active ? 'text-sakina-100' : 'opacity-80'}`}>
                                         {s.sub}
                                     </div>
                                 </button>
@@ -227,10 +245,10 @@ export default function AssessmentIndex({
                                 </div>
                                 <div>
                                     <h2 className="text-lg font-extrabold text-rose-900">
-                                        تنبيه سريري عاجل: سلامتك هي الأولوية القصوى
+                                        تنبيه سلامة عاجل: سلامتك هي الأولوية القصوى
                                     </h2>
                                     <p className="text-xs sm:text-sm text-rose-800 mt-1 leading-relaxed">
-                                        لاحظنا في إجاباتك وجود أفكار حالية تتعلق بإيذاء النفس. بناءً على قاعدة السلامة الأساسية، نوصي بإيقاف التقييم الروتيني والتواصل الفوري مع مختص بشري أو خدمة الطوارئ الآن.
+                                        لاحظنا في إجاباتك وجود أفكار حالية تتعلق بإيذاء النفس. نوصي بالتوقف الآن والتواصل الفوري مع مختص بشري أو خدمة الطوارئ.
                                     </p>
                                 </div>
                             </div>
@@ -247,16 +265,16 @@ export default function AssessmentIndex({
                         <div className="pt-1">
                             <button
                                 type="button"
-                                onClick={handleSubmit}
+                                onClick={(e) => handleSubmit(e, true)}
                                 className="px-5 py-2.5 rounded-full bg-rose-800 text-white text-xs font-bold hover:bg-rose-900"
                             >
-                                حفظ التقرير وإظهار أرقام المساعدة العاجلة فوراً
+                                حفظ التقرير وإظهار نتيجة التشخيص وأرقام المساعدة فوراً
                             </button>
                         </div>
                     </motion.div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={(e) => handleSubmit(e, false)}>
                     <AnimatePresence mode="wait">
                         {/* STEP 1: General Questions (14) */}
                         {step === 1 && (
@@ -268,8 +286,8 @@ export default function AssessmentIndex({
                                 transition={{ duration: 0.25 }}
                                 className="space-y-6"
                             >
-                                <div className="bg-gradient-to-r from-sakina-700 to-lavender-700 text-white px-6 py-3.5 rounded-full text-center font-extrabold text-sm sm:text-base shadow-sm">
-                                    المرحلة الأولى: البيانات الأولية والأسئلة العامة ({generalQuestions.length} سؤالاً)
+                                <div className="bg-gradient-to-r from-sakina-700 to-sakina-600 text-white px-6 py-3.5 rounded-full text-center font-extrabold text-sm sm:text-base shadow-sm">
+                                    الواجهة الأولى: الأسئلة العامة ({generalQuestions.length} سؤالاً)
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -280,7 +298,7 @@ export default function AssessmentIndex({
                                         >
                                             <div>
                                                 <div className="flex justify-between items-center text-xs mb-2">
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-lavender-50 text-lavender-700 border border-lavender-100 font-bold">
+                                                    <span className="px-2.5 py-0.5 rounded-full bg-sakina-50 text-sakina-700 border border-sakina-200 font-bold">
                                                         {q.sub_section}
                                                     </span>
                                                     <span className="text-gray-400 font-bold">
@@ -301,20 +319,28 @@ export default function AssessmentIndex({
                                     ))}
                                 </div>
 
-                                <div className="flex justify-end pt-2">
+                                <div className="flex flex-wrap justify-between gap-3 pt-2">
+                                    <button
+                                        type="button"
+                                        onClick={handleBackToPreviousPage}
+                                        className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-white border border-cream-300 text-gray-700 font-bold text-sm hover:bg-cream-50"
+                                    >
+                                        <ArrowRight className="w-4 h-4" />
+                                        <span>رجوع للواجهة السابقة</span>
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => goToStep(2)}
-                                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-extrabold text-sm sm:text-base hover:opacity-95 shadow-md transition active:scale-[0.98]"
+                                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-extrabold text-sm sm:text-base hover:opacity-95 shadow-md transition active:scale-[0.98]"
                                     >
-                                        <span>التالي: تحديد الحالة النفسية</span>
+                                        <span>التالي: الأسئلة التشخيصية</span>
                                         <ArrowLeft className="w-4 h-4" />
                                     </button>
                                 </div>
                             </motion.div>
                         )}
 
-                        {/* STEP 2: Choose One of the 6 Psychological Conditions */}
+                        {/* STEP 2: Condition Selection + Diagnostic Questions Combined */}
                         {step === 2 && (
                             <motion.div
                                 key="step2"
@@ -322,55 +348,55 @@ export default function AssessmentIndex({
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: 16 }}
                                 transition={{ duration: 0.25 }}
-                                className="space-y-6"
+                                className="space-y-8"
                             >
-                                <div className="bg-gradient-to-r from-sakina-700 to-lavender-700 text-white px-6 py-3.5 rounded-full text-center font-extrabold text-sm sm:text-base shadow-sm">
-                                    المرحلة الثانية: اختر الحالة النفسية لتقييمها بشكل مستقل
+                                <div className="bg-gradient-to-r from-sakina-700 to-sakina-600 text-white px-6 py-3.5 rounded-full text-center font-extrabold text-sm sm:text-base shadow-sm">
+                                    الواجهة الثانية: الأسئلة التشخيصية (اختر الحالة وأجب عن أسئلتها)
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                {/* Condition Selector Cards (Unified Single Count - No Conflicting Numbers) */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {conditions.map((cond) => {
                                         const selected = conditionKey === cond.key;
                                         const CondIcon = CONDITION_ICONS[cond.key] || Sparkles;
+                                        const condCount = questions.filter((q) => q.section_key === cond.key).length;
                                         return (
                                             <motion.button
                                                 key={cond.key}
                                                 type="button"
-                                                whileHover={{ y: -3 }}
+                                                whileHover={{ y: -2 }}
                                                 whileTap={{ scale: 0.99 }}
                                                 onClick={() => {
                                                     setConditionKey(cond.key);
                                                     setConditionAnswers({});
+                                                    setErrorMsg('');
                                                 }}
-                                                className={`text-right rounded-3xl p-6 border-2 transition flex flex-col justify-between gap-4 ${
+                                                className={`text-right rounded-3xl p-5 border-2 transition flex flex-col justify-between gap-3 ${
                                                     selected
-                                                        ? 'bg-gradient-to-br from-sakina-50 to-lavender-50 border-lavender-600 shadow-soft ring-2 ring-lavender-200'
-                                                        : 'bg-white border-cream-200 hover:border-lavender-300 shadow-xs'
+                                                        ? 'bg-sakina-50 border-sakina-700 shadow-soft ring-2 ring-sakina-200'
+                                                        : 'bg-white border-cream-200 hover:border-sakina-300 shadow-xs'
                                                 }`}
                                             >
                                                 <div>
-                                                    <div className="flex items-center justify-between mb-3">
-                                                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-lavender-700 flex items-center justify-center">
+                                                    <div className="flex items-center justify-between mb-2.5">
+                                                        <div className="w-10 h-10 rounded-2xl bg-sakina-100 text-sakina-700 flex items-center justify-center">
                                                             <CondIcon className="w-5 h-5" strokeWidth={1.7} />
                                                         </div>
-                                                        <span className="px-3 py-1 rounded-full bg-white border border-cream-200 text-xs font-bold text-sakina-800">
-                                                            {cond.total_count} سؤالاً
+                                                        <span className="px-3 py-1 rounded-full bg-white border border-sakina-200 text-xs font-extrabold text-sakina-800">
+                                                            {condCount} سؤالاً تشخيصياً
                                                         </span>
                                                     </div>
-                                                    <h2 className="text-lg font-extrabold text-sakina-900">
+                                                    <h2 className="text-base sm:text-lg font-extrabold text-sakina-900">
                                                         {cond.label}
                                                     </h2>
-                                                    <p className="text-xs font-semibold text-lavender-700 mb-2">
-                                                        {cond.english}
-                                                    </p>
-                                                    <p className="text-xs text-gray-600 leading-relaxed">
+                                                    <p className="text-xs text-gray-600 leading-relaxed mt-1">
                                                         {cond.goal}
                                                     </p>
                                                 </div>
-                                                <div className="pt-3 border-t border-cream-200 flex items-center justify-between text-xs font-bold">
-                                                    <span className="text-gray-500">أسئلة الأعراض: {cond.symptom_count}</span>
-                                                    <span className={selected ? 'text-lavender-700 font-extrabold' : 'text-sakina-700'}>
-                                                        {selected ? '✓ محدد حالياً' : 'اختيار'}
+                                                <div className="pt-2.5 border-t border-cream-200 flex items-center justify-between text-xs font-bold">
+                                                    <span className="text-gray-500">تقييم شامل ومستقل</span>
+                                                    <span className={selected ? 'text-sakina-800 font-extrabold' : 'text-sakina-600'}>
+                                                        {selected ? '✓ محدد حالياً' : 'اختيار الحالة'}
                                                     </span>
                                                 </div>
                                             </motion.button>
@@ -378,52 +404,23 @@ export default function AssessmentIndex({
                                     })}
                                 </div>
 
-                                <div className="flex justify-between pt-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => goToStep(1)}
-                                        className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-white border border-cream-300 text-gray-700 font-bold text-sm"
-                                    >
-                                        <ArrowRight className="w-4 h-4" />
-                                        <span>السابق</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => goToStep(3)}
-                                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-extrabold text-sm sm:text-base hover:opacity-95 shadow-md transition active:scale-[0.98]"
-                                    >
-                                        <span>بدء أسئلة ({currentConditionMeta?.label})</span>
-                                        <ArrowLeft className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </motion.div>
-                        )}
-
-                        {/* STEP 3: Condition-Specific Questions */}
-                        {step === 3 && (
-                            <motion.div
-                                key="step3"
-                                initial={{ opacity: 0, x: -16 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 16 }}
-                                transition={{ duration: 0.25 }}
-                                className="space-y-8"
-                            >
-                                <div className="bg-white rounded-3xl p-5 border border-lavender-200 shadow-soft flex flex-wrap items-center justify-between gap-3">
+                                {/* Active Condition Header */}
+                                <div className="bg-white rounded-3xl p-5 border border-sakina-200 shadow-soft flex flex-wrap items-center justify-between gap-3">
                                     <div>
-                                        <span className="text-xs font-bold text-lavender-700">الحالة المختارة للتقييم</span>
+                                        <span className="text-xs font-bold text-sakina-700">المحور التشخيصي المختار</span>
                                         <h2 className="text-xl font-extrabold text-sakina-900">
                                             {currentConditionMeta?.label} ({conditionQuestions.length} سؤالاً)
                                         </h2>
                                     </div>
-                                    <span className="text-xs font-bold text-lavender-800 bg-lavender-50 px-4 py-1.5 rounded-full border border-lavender-200">
+                                    <span className="text-xs font-bold text-sakina-800 bg-sakina-50 px-4 py-1.5 rounded-full border border-sakina-200">
                                         مُجاب عليه: {Object.keys(conditionAnswers).length} / {conditionQuestions.length}
                                     </span>
                                 </div>
 
+                                {/* Condition Questions Grouped by Sub-Section */}
                                 {groupedConditionSections.map((group) => (
                                     <div key={group.title} className="space-y-4">
-                                        <div className="bg-gradient-to-r from-sakina-700 to-lavender-700 text-white px-6 py-3 rounded-full text-center font-extrabold text-sm sm:text-base shadow-sm">
+                                        <div className="bg-sakina-800 text-white px-6 py-3 rounded-full text-center font-extrabold text-sm sm:text-base shadow-sm">
                                             {group.title}
                                         </div>
 
@@ -435,7 +432,7 @@ export default function AssessmentIndex({
                                                         q.is_safety
                                                             ? 'border-rose-200 bg-rose-50/25'
                                                             : conditionAnswers[q.id] !== undefined
-                                                            ? 'border-lavender-300 bg-lavender-50/20'
+                                                            ? 'border-sakina-400 bg-sakina-50/30'
                                                             : 'border-cream-200'
                                                     }`}
                                                 >
@@ -449,7 +446,7 @@ export default function AssessmentIndex({
                                                                         ? 'bg-emerald-50 text-emerald-700'
                                                                         : q.counts_in_impact
                                                                         ? 'bg-amber-50 text-amber-800'
-                                                                        : 'bg-lavender-50 text-lavender-700'
+                                                                        : 'bg-sakina-50 text-sakina-700'
                                                                 }`}
                                                             >
                                                                 {q.is_safety
@@ -481,93 +478,23 @@ export default function AssessmentIndex({
                                     </div>
                                 ))}
 
-                                <div className="flex justify-between pt-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => goToStep(2)}
-                                        className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-white border border-cream-300 text-gray-700 font-bold text-sm"
-                                    >
-                                        <ArrowRight className="w-4 h-4" />
-                                        <span>تغيير الحالة</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => goToStep(4)}
-                                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-extrabold text-sm sm:text-base hover:opacity-95 shadow-md transition active:scale-[0.98]"
-                                    >
-                                        <span>التالي: أسئلة الخطة العلاجية</span>
-                                        <ArrowLeft className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </motion.div>
-                        )}
-
-                        {/* STEP 4: Treatment Plan Questions (12) */}
-                        {step === 4 && (
-                            <motion.div
-                                key="step4"
-                                initial={{ opacity: 0, x: -16 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: 16 }}
-                                transition={{ duration: 0.25 }}
-                                className="space-y-6"
-                            >
-                                <div className="bg-gradient-to-r from-sakina-700 to-lavender-700 text-white px-6 py-3.5 rounded-full text-center font-extrabold text-sm sm:text-base shadow-sm">
-                                    المرحلة الرابعة: أسئلة تحديد الخطة العلاجية ({treatmentQuestions.length} سؤالاً)
-                                </div>
-
-                                <div className="bg-lavender-50 border border-lavender-200 rounded-2xl p-4 text-xs sm:text-sm text-lavender-900 font-semibold flex items-center gap-2">
-                                    <Sparkles className="w-4 h-4 text-lavender-700 shrink-0" />
-                                    <span>هذه الأسئلة لا تُستخدم لحساب شدة الاضطراب، وإنما تساعد المختص في فهم أهدافك وتفضيلاتك العلاجية.</span>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {treatmentQuestions.map((q, idx) => (
-                                        <div
-                                            key={q.id}
-                                            className="bg-white rounded-3xl p-5 border border-cream-200 shadow-soft flex flex-col justify-between gap-4"
-                                        >
-                                            <div>
-                                                <div className="flex justify-between items-center text-xs mb-2">
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-lavender-50 text-lavender-700 font-bold">
-                                                        {q.sub_section}
-                                                    </span>
-                                                    <span className="text-gray-400 font-bold">
-                                                        {idx + 1} من {treatmentQuestions.length}
-                                                    </span>
-                                                </div>
-                                                <p className="font-bold text-sakina-900 text-sm sm:text-base leading-relaxed">
-                                                    {idx + 1}. {q.question_text}
-                                                </p>
-                                            </div>
-
-                                            <QuestionInput
-                                                question={q}
-                                                value={treatmentAnswers[q.id]}
-                                                onChange={(val) =>
-                                                    setTreatmentAnswers((prev) => ({ ...prev, [q.id]: val }))
-                                                }
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-
                                 <div className="flex flex-wrap justify-between gap-3 pt-4">
                                     <button
                                         type="button"
-                                        onClick={() => goToStep(3)}
-                                        className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-white border border-cream-300 text-gray-700 font-bold text-sm"
+                                        onClick={() => goToStep(1)}
+                                        className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-white border border-cream-300 text-gray-700 font-bold text-sm hover:bg-cream-50"
                                     >
                                         <ArrowRight className="w-4 h-4" />
-                                        <span>العودة لأسئلة الحالة</span>
+                                        <span>رجوع للأسئلة العامة</span>
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={submitting}
-                                        className="inline-flex items-center gap-2 px-10 py-4 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-extrabold text-base hover:opacity-95 shadow-lg transition disabled:opacity-50 active:scale-[0.98]"
+                                        className="inline-flex items-center gap-2 px-10 py-4 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-extrabold text-base hover:opacity-95 shadow-lg transition disabled:opacity-50 active:scale-[0.98]"
                                     >
                                         <Sparkles className="w-4 h-4" />
-                                        <span>{submitting ? 'جاري تحليل التقرير...' : 'إظهار التقرير الوصفي والتوصيات'}</span>
+                                        <span>{submitting ? 'جاري تحليل التشخيص...' : 'التالي: عرض النتيجة (التشخيص)'}</span>
+                                        <ArrowLeft className="w-4 h-4" />
                                     </button>
                                 </div>
                             </motion.div>

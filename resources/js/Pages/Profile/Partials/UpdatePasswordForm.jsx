@@ -36,7 +36,7 @@ export default function UpdatePasswordForm({ className = '' }) {
         <section className={className}>
             <header className="mb-5">
                 <h2 className="text-lg font-extrabold text-sakina-900 flex items-center gap-2">
-                    <Lock className="w-5 h-5 text-lavender-600" />
+                    <Lock className="w-5 h-5 text-sakina-600" />
                     <span>تحديث كلمة المرور</span>
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-gray-500">
@@ -56,7 +56,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                         onChange={(e) => setData('current_password', e.target.value)}
                         type="password"
                         placeholder="••••••••"
-                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                         autoComplete="current-password"
                     />
                     {errors.current_password && <p className="text-xs text-rose-600 mt-1">{errors.current_password}</p>}
@@ -73,7 +73,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                         onChange={(e) => setData('password', e.target.value)}
                         type="password"
                         placeholder="••••••••"
-                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                         autoComplete="new-password"
                     />
                     {errors.password && <p className="text-xs text-rose-600 mt-1">{errors.password}</p>}
@@ -89,7 +89,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                         onChange={(e) => setData('password_confirmation', e.target.value)}
                         type="password"
                         placeholder="أعد كتابة كلمة المرور الجديدة"
-                        className="w-full rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                        className="w-full rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                         autoComplete="new-password"
                     />
                     {errors.password_confirmation && (
@@ -101,7 +101,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="px-6 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs sm:text-sm font-bold hover:opacity-95 transition shadow-sm disabled:opacity-50"
+                        className="px-6 py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-xs sm:text-sm font-bold hover:opacity-95 transition shadow-sm disabled:opacity-50"
                     >
                         تحديث كلمة المرور
                     </button>

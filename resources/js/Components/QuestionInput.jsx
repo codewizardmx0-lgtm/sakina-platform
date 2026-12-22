@@ -48,7 +48,7 @@ export default function QuestionInput({ question, value, onChange }) {
                 value={value ?? ''}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="أدخل الرقم..."
-                className="w-full sm:w-48 rounded-xl border-cream-300 bg-cream-50/70 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5 px-4 font-bold"
+                className="w-full sm:w-48 rounded-xl border-cream-300 bg-cream-50/70 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5 px-4 font-bold"
             />
         );
     }
@@ -60,7 +60,7 @@ export default function QuestionInput({ question, value, onChange }) {
                 value={value ?? ''}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="اكتب إجابتك باختصار..."
-                className="w-full rounded-xl border-cream-300 bg-cream-50/70 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5 px-4"
+                className="w-full rounded-xl border-cream-300 bg-cream-50/70 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5 px-4"
             />
         );
     }
@@ -81,8 +81,8 @@ export default function QuestionInput({ question, value, onChange }) {
                                 onClick={() => onChange({ value: opt.value, note: currentNote })}
                                 className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition active:scale-[0.98] ${
                                     active
-                                        ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white border-transparent shadow-sm'
-                                        : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-lavender-50'
+                                        ? 'bg-gradient-to-r from-sakina-700 to-sakina-600 text-white border-transparent shadow-sm'
+                                        : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-sakina-50'
                                 }`}
                             >
                                 {opt.label}
@@ -96,7 +96,7 @@ export default function QuestionInput({ question, value, onChange }) {
                         value={currentNote}
                         onChange={(e) => onChange({ value: 1, note: e.target.value })}
                         placeholder="يرجى التوضيح أو تحديد النوع/الدواء (اختياري)..."
-                        className="w-full rounded-xl border-lavender-200 bg-lavender-50/40 focus:border-lavender-500 focus:ring-lavender-500 text-xs py-2 px-3"
+                        className="w-full rounded-xl border-sakina-200 bg-sakina-50/40 focus:border-sakina-500 focus:ring-sakina-500 text-xs py-2 px-3"
                     />
                 )}
             </div>
@@ -126,8 +126,8 @@ export default function QuestionInput({ question, value, onChange }) {
                             onClick={() => toggle(opt.value)}
                             className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition inline-flex items-center justify-center gap-1.5 active:scale-[0.98] ${
                                 active
-                                    ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white border-transparent shadow-sm'
-                                    : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-lavender-50'
+                                    ? 'bg-gradient-to-r from-sakina-700 to-sakina-600 text-white border-transparent shadow-sm'
+                                    : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-sakina-50'
                             }`}
                         >
                             {active && <Check className="w-3.5 h-3.5" />}
@@ -173,8 +173,8 @@ export default function QuestionInput({ question, value, onChange }) {
                             active
                                 ? isDanger
                                     ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
-                                    : 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white border-transparent shadow-sm'
-                                : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-lavender-50 hover:border-lavender-300'
+                                    : 'bg-gradient-to-r from-sakina-700 to-sakina-600 text-white border-transparent shadow-sm'
+                                : 'bg-cream-50/70 text-gray-700 border-cream-200 hover:bg-sakina-50 hover:border-sakina-300'
                         }`}
                     >
                         <span>{opt.label}</span>

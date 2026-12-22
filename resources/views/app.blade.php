@@ -6,6 +6,11 @@
 
         <title inertia>{{ config('app.name', 'منصة سكينة') }}</title>
 
+        <!-- Favicon (Icon mark without text) -->
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" href="/images/sakina-icon.png">
+        <link rel="apple-touch-icon" href="/images/sakina-icon.png">
+
         <!-- Arabic Typography: IBM Plex Sans Arabic (Headings) + Tajawal (Body) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +22,7 @@
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
         @inertiaHead
     </head>
-    <body class="font-sans antialiased bg-[#FAF8F5] text-[#1F2937] selection:bg-[#654D8E] selection:text-white">
+    <body class="font-sans antialiased bg-[#FAF8F5] text-[#1F2937] selection:bg-sakina-700 selection:text-white">
         @inertia
     </body>
 </html>

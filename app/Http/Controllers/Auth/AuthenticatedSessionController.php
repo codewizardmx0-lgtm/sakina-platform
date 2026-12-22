@@ -35,7 +35,7 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
-        if ($user->role === 'admin') {
+        if (in_array($user->role, ['admin', 'super_admin'], true)) {
             return redirect()->intended(route('admin.dashboard', absolute: false));
         }
         if ($user->role === 'specialist') {

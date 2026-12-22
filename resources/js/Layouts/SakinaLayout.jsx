@@ -26,24 +26,26 @@ export default function SakinaLayout({ children }) {
         if (flash?.error) toast.error(flash.error);
     }, [flash?.success, flash?.error]);
 
-    const dashboardRoute =
-        user?.role === 'admin'
-            ? route('admin.dashboard')
-            : user?.role === 'specialist'
-            ? route('specialist.dashboard')
-            : route('user.profile');
+    const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
+
+    const dashboardRoute = isAdmin
+        ? route('admin.dashboard')
+        : user?.role === 'specialist'
+        ? route('specialist.dashboard')
+        : route('user.profile');
 
     const dashboardLabel =
-        user?.role === 'admin'
+        user?.role === 'super_admin'
+            ? 'لوحة Super Admin'
+            : user?.role === 'admin'
             ? 'لوحة الإدارة'
             : user?.role === 'specialist'
             ? 'لوحة المستشار'
             : 'ملفي الشخصي';
 
-    const DashIcon =
-        user?.role === 'admin' ? Settings : user?.role === 'specialist' ? Stethoscope : User;
+    const DashIcon = isAdmin ? Settings : user?.role === 'specialist' ? Stethoscope : User;
 
-    const isStaff = user?.role === 'admin' || user?.role === 'specialist';
+    const isStaff = isAdmin || user?.role === 'specialist';
 
     const navItems = [
         { href: route('home'), label: 'الرئيسية', icon: HomeIcon, active: route().current('home') },
@@ -56,57 +58,63 @@ export default function SakinaLayout({ children }) {
         <div className="min-h-screen flex flex-col bg-sakina-mesh text-gray-800 overflow-x-hidden" dir="rtl">
             {/* Glassmorphic Header */}
             <header className="sticky top-0 z-40 bg-cream-50/85 backdrop-blur-md border-b border-cream-200/80 print:hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                    <Link href={isStaff ? dashboardRoute : route('home')} className="hover:opacity-90 transition">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                    <Link href={isStaff ? dashboardRoute : route('home')} className="hover:opacity-90 transition shrink-0 whitespace-nowrap">
                         <SakinaLogo />
                     </Link>
 
                     {/* Desktop Nav */}
                     {!isStaff ? (
-                        <nav className="hidden md:flex items-center gap-1.5 text-sm font-bold text-gray-700">
+                        <nav className="hidden lg:flex items-center gap-1 text-sm font-bold text-gray-700 shrink-0">
                             {navItems.map((item) => {
                                 const Icon = item.icon;
                                 return (
                                     <Link
                                         key={item.label}
                                         href={item.href}
-                                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition ${
+                                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full whitespace-nowrap transition ${
                                             item.active
-                                                ? 'bg-gradient-to-r from-sakina-50 to-lavender-50 text-sakina-800 border border-lavender-200/80 shadow-xs'
+                                                ? 'bg-gradient-to-r from-sakina-50 to-emerald-50 text-sakina-800 border border-sakina-200/80 shadow-xs'
                                                 : 'hover:text-sakina-700 hover:bg-white/70'
                                         }`}
                                     >
-                                        <Icon className="w-4 h-4 text-lavender-600" strokeWidth={1.75} />
+                                        <Icon className="w-4 h-4 text-sakina-600 shrink-0" strokeWidth={1.75} />
                                         <span>{item.label}</span>
                                     </Link>
                                 );
                             })}
                         </nav>
                     ) : (
-                        <div className="hidden md:inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lavender-50 border border-lavender-200 text-xs font-bold text-lavender-800">
-                            <ShieldCheck className="w-4 h-4 text-lavender-600" />
-                            <span>{user.role === 'admin' ? 'وضع الإدارة المركزية' : 'بوابة المستشار النفسي'}</span>
+                        <div className="hidden lg:inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sakina-50 border border-sakina-200 text-xs font-bold text-sakina-800 whitespace-nowrap shrink-0">
+                            <ShieldCheck className="w-4 h-4 text-sakina-700 shrink-0" />
+                            <span>
+                                {user?.role === 'super_admin'
+                                    ? 'وضع المشرف العام (Super Admin)'
+                                    : user?.role === 'admin'
+                                    ? 'وضع الإدارة المركزية'
+                                    : 'بوابة المستشار النفسي'}
+                            </span>
                         </div>
                     )}
 
                     {/* Auth Actions */}
-                    <div className="hidden md:flex items-center gap-2.5">
+                    <div className="hidden lg:flex items-center gap-2 shrink-0">
                         {user ? (
                             <>
                                 <Link
                                     href={dashboardRoute}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sakina-50 text-sakina-800 border border-sakina-200 text-xs font-bold hover:bg-sakina-100 transition active:scale-[0.98]"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sakina-50 text-sakina-800 border border-sakina-200 text-xs font-bold hover:bg-sakina-100 transition active:scale-[0.98] whitespace-nowrap"
                                 >
-                                    <DashIcon className="w-3.5 h-3.5 text-lavender-600" />
+                                    <DashIcon className="w-3.5 h-3.5 text-sakina-600 shrink-0" />
                                     <span>{dashboardLabel}</span>
                                 </Link>
                                 <Link
                                     href={route('logout')}
                                     method="post"
                                     as="button"
-                                    className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition"
+                                    className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition whitespace-nowrap"
                                 >
-                                    <LogOut className="w-3.5 h-3.5" />
+                                    <LogOut className="w-3.5 h-3.5 shrink-0" />
                                     <span>خروج</span>
                                 </Link>
                             </>
@@ -114,13 +122,13 @@ export default function SakinaLayout({ children }) {
                             <>
                                 <Link
                                     href={route('login')}
-                                    className="px-4 py-2 rounded-full text-xs font-bold text-sakina-800 hover:bg-white/80 transition"
+                                    className="px-4 py-2 rounded-full text-xs font-bold text-sakina-800 hover:bg-white/80 transition whitespace-nowrap"
                                 >
                                     تسجيل الدخول
                                 </Link>
                                 <Link
                                     href={route('register')}
-                                    className="px-5 py-2 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs font-bold hover:opacity-95 shadow-sm transition active:scale-[0.98]"
+                                    className="px-5 py-2 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-xs font-bold hover:opacity-95 shadow-sm transition active:scale-[0.98] whitespace-nowrap"
                                 >
                                     حساب جديد
                                 </Link>
@@ -128,11 +136,11 @@ export default function SakinaLayout({ children }) {
                         )}
                     </div>
 
-                    {/* Mobile Menu Toggle */}
+                    {/* Mobile / Tablet Menu Toggle */}
                     <button
                         type="button"
                         onClick={() => setMobileOpen(!mobileOpen)}
-                        className="md:hidden p-2 rounded-xl bg-white/80 border border-cream-200 text-sakina-800"
+                        className="lg:hidden p-2 rounded-xl bg-white/80 border border-cream-200 text-sakina-800 shrink-0"
                         aria-label="القائمة"
                     >
                         {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -146,7 +154,7 @@ export default function SakinaLayout({ children }) {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            className="md:hidden overflow-hidden bg-white/95 backdrop-blur-md border-b border-cream-200"
+                            className="lg:hidden overflow-hidden bg-white/95 backdrop-blur-md border-b border-cream-200"
                         >
                             <div className="px-4 py-4 space-y-1.5">
                                 {!isStaff &&
@@ -157,9 +165,9 @@ export default function SakinaLayout({ children }) {
                                                 key={item.label}
                                                 href={item.href}
                                                 onClick={() => setMobileOpen(false)}
-                                                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-700 hover:bg-lavender-50 hover:text-sakina-800"
+                                                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-bold text-sm text-gray-700 hover:bg-sakina-50 hover:text-sakina-800"
                                             >
-                                                <Icon className="w-4 h-4 text-lavender-600" />
+                                                <Icon className="w-4 h-4 text-sakina-600" />
                                                 <span>{item.label}</span>
                                             </Link>
                                         );
@@ -192,7 +200,7 @@ export default function SakinaLayout({ children }) {
                                             </Link>
                                             <Link
                                                 href={route('register')}
-                                                className="flex-1 text-center py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs font-bold"
+                                                className="flex-1 text-center py-2.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-xs font-bold"
                                             >
                                                 حساب جديد
                                             </Link>
@@ -226,15 +234,15 @@ export default function SakinaLayout({ children }) {
                             <Link href={route('articles.index')} className="hover:text-white transition">
                                 المقالات التوعوية
                             </Link>
-                            <Link href={route('specialist.login')} className="hover:text-white transition text-lavender-200">
+                            <Link href={route('specialist.login')} className="hover:text-white transition text-sakina-200">
                                 بوابة المختصين
                             </Link>
-                            <Link href={route('admin.login')} className="hover:text-white transition text-lavender-200">
+                            <Link href={route('admin.login')} className="hover:text-white transition text-sakina-200">
                                 بوابة الإدارة
                             </Link>
                         </div>
                         <div className="text-xs bg-white/10 px-4 py-2 rounded-full border border-white/15 inline-flex items-center gap-2">
-                            <ShieldCheck className="w-4 h-4 text-lavender-200" />
+                            <ShieldCheck className="w-4 h-4 text-sakina-200" />
                             <span>تقييم أولي غير تشخيصي • سرية تامة 100%</span>
                         </div>
                     </div>

@@ -4,8 +4,8 @@ import { Pause, Play, Wind } from 'lucide-react';
 import ResponsiveModal from '@/Components/ui/ResponsiveModal';
 
 const PHASES = [
-    { label: 'شهيق عميق عبر الأنف...', seconds: 4, scale: 1.24, ring: 'from-sakina-200/70 to-lavender-200/70' },
-    { label: 'احبس أنفاسك بهدوء...', seconds: 7, scale: 1.24, ring: 'from-lavender-300/70 to-sakina-300/70' },
+    { label: 'شهيق عميق عبر الأنف...', seconds: 4, scale: 1.24, ring: 'from-sakina-200/70 to-sakina-200/70' },
+    { label: 'احبس أنفاسك بهدوء...', seconds: 7, scale: 1.24, ring: 'from-sakina-300/70 to-sakina-300/70' },
     { label: 'زفير بطيء ومريح...', seconds: 8, scale: 0.94, ring: 'from-sakina-100/70 to-cream-200/70' },
 ];
 
@@ -44,7 +44,7 @@ export default function BreathingModal({ isOpen, onClose }) {
             onClose={onClose}
             maxWidth="max-w-md"
             badge={
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lavender-50 text-lavender-700 text-xs font-bold border border-lavender-200">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sakina-50 text-sakina-700 text-xs font-bold border border-sakina-200">
                     <Wind className="w-3.5 h-3.5" />
                     <span>تمرين التنفس الهادئ (4-7-8)</span>
                 </span>
@@ -58,14 +58,14 @@ export default function BreathingModal({ isOpen, onClose }) {
                         animate={{ scale: running ? current.scale : 1 }}
                         transition={{ duration: 1.1, ease: 'easeInOut' }}
                         className={`w-44 h-44 rounded-full bg-gradient-to-br ${
-                            running ? current.ring : 'from-sakina-100/80 to-lavender-100/80'
+                            running ? current.ring : 'from-sakina-100/80 to-sakina-100/80'
                         } flex items-center justify-center border-4 border-white shadow-glass`}
                     >
                         <div className="w-32 h-32 rounded-full bg-white/85 backdrop-blur-sm flex flex-col items-center justify-center shadow-inner">
                             <div className="text-4xl font-extrabold text-sakina-800">
                                 {running ? secondsLeft : '4-7-8'}
                             </div>
-                            <div className="text-xs font-bold text-lavender-700 mt-1">
+                            <div className="text-xs font-bold text-sakina-700 mt-1">
                                 {running ? 'ثانية' : 'جاهز للبدء'}
                             </div>
                         </div>
@@ -80,7 +80,7 @@ export default function BreathingModal({ isOpen, onClose }) {
                     <button
                         type="button"
                         onClick={() => setRunning(!running)}
-                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition shadow-md active:scale-[0.98]"
+                        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm hover:opacity-95 transition shadow-md active:scale-[0.98]"
                     >
                         {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                         <span>{running ? 'إيقاف مؤقت' : 'ابدأ التمرين'}</span>

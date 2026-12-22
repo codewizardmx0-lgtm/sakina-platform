@@ -45,7 +45,7 @@ class ConsultationRequestController extends Controller
         ]);
 
         $user = $request->user();
-        if ($user->role !== 'admin' && $consultationRequest->specialistProfile?->user_id !== $user->id) {
+        if (! in_array($user->role, ['admin', 'super_admin'], true) && $consultationRequest->specialistProfile?->user_id !== $user->id) {
             abort(403);
         }
 

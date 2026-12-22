@@ -6,7 +6,7 @@ export default function Dashboard() {
     const { auth } = usePage().props;
     const role = auth?.user?.role;
     const targetRoute =
-        role === 'admin'
+        role === 'admin' || role === 'super_admin'
             ? route('admin.dashboard')
             : role === 'specialist'
               ? route('specialist.dashboard')
@@ -18,7 +18,7 @@ export default function Dashboard() {
 
             <div className="max-w-3xl mx-auto px-4 py-12" dir="rtl">
                 <div className="bg-white rounded-3xl border border-cream-200 shadow-soft p-8 text-center space-y-4">
-                    <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-sakina-700 flex items-center justify-center">
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sakina-100 to-sakina-50 text-sakina-700 flex items-center justify-center">
                         <LayoutDashboard className="w-7 h-7" />
                     </div>
                     <h1 className="text-2xl font-extrabold text-sakina-900">
@@ -30,7 +30,7 @@ export default function Dashboard() {
                     <div className="pt-2">
                         <Link
                             href={targetRoute}
-                            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm hover:opacity-95 transition"
                         >
                             <span>الانتقال إلى لوحتي</span>
                             <ArrowLeft className="w-4 h-4" />

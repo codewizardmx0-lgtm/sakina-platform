@@ -84,15 +84,75 @@ class SakinaPlatformTest extends TestCase
         ]);
     }
 
-    public function test_admin_dashboard_is_protected_by_role(): void
+    public function test_admin_dashboard_is_protected_by_role_and_super_admin_can_add_admins(): void
     {
         $this->seed(SakinaSeeder::class);
 
         $beneficiary = User::where('email', 'user@sakina.com')->first();
         $this->actingAs($beneficiary)->get('/Admin')->assertStatus(403);
 
-        $admin = User::where('email', 'admin@sakina.com')->first();
-        $this->actingAs($admin)->get('/Admin')->assertStatus(200);
+        // Log out beneficiary before testing guest login redirects
+        $this->post('/logout');
+
+        // Super Admin login redirects directly to /Admin
+        $this->post('/login', [
+            'email' => 'admin@sakina.com',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard', absolute: false));
+
+        // Seeded second admin (moderator) login also redirects directly to /Admin
+        $this->post('/logout');
+        $this->post('/login', [
+            'email' => 'moderator@sakina.com',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard', absolute: false));
+
+        $superAdmin = User::where('email', 'admin@sakina.com')->first();
+        $this->assertEquals('super_admin', $superAdmin->role);
+        $this->actingAs($superAdmin)->get('/Admin')->assertStatus(200);
+
+        // Super Admin can create a regular admin
+        $this->actingAs($superAdmin)->post('/admin/admins', [
+            'name' => 'مشرف جديد',
+            'email' => 'mod@sakina.com',
+            'phone' => '770123456',
+            'password' => 'password123',
+        ])->assertRedirect();
+
+        $mod = User::where('email', 'mod@sakina.com')->first();
+        $this->assertNotNull($mod);
+        $this->assertEquals('admin', $mod->role);
+        $this->actingAs($mod)->get('/Admin')->assertStatus(200);
+
+        // Regular admin cannot create another admin
+        $this->actingAs($mod)->post('/admin/admins', [
+            'name' => 'محاولة',
+            'email' => 'mod2@sakina.com',
+            'password' => 'password123',
+        ])->assertStatus(403);
+    }
+
+    public function test_specialist_phone_numbers_are_hidden_until_logged_in_with_assessment(): void
+    {
+        $this->seed(SakinaSeeder::class);
+        $spPhone = SpecialistProfile::where('is_approved', true)->first()->contact_phone;
+
+        // Guest on home page & directory should not receive specialist phone number
+        $this->get('/')->assertStatus(200)->assertDontSee($spPhone);
+        $this->get('/specialists-directory')->assertStatus(200)->assertDontSee($spPhone);
+
+        // Logged in user without any assessment still cannot see specialist phone
+        $newUser = User::factory()->create(['role' => 'beneficiary']);
+        $this->actingAs($newUser)->get('/specialists-directory')->assertStatus(200)->assertDontSee($spPhone);
+
+        // Logged in user WITH an assessment can see specialist phone in directory and plan view
+        $beneficiary = User::where('email', 'user@sakina.com')->first();
+        $this->actingAs($beneficiary)->get('/specialists-directory')->assertStatus(200)->assertSee($spPhone);
+
+        $assessment = $beneficiary->assessments()->first();
+        $this->actingAs($beneficiary)->patch("/assessment/{$assessment->id}/treatment-plan", [
+            'treatment_answers' => [1 => 'تحسين النوم'],
+        ])->assertRedirect();
     }
 
     public function test_dedicated_login_portals_and_consultation_requests_work(): void

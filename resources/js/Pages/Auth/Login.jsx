@@ -37,7 +37,7 @@ export default function Login({ status, canResetPassword }) {
                     alt="خلفية سكينة الهادئة"
                     className="absolute inset-0 w-full h-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-br from-cream-50/50 via-transparent to-lavender-50/40" />
+                <div className="absolute inset-0 bg-gradient-to-br from-cream-50/50 via-transparent to-sakina-50/40" />
 
                 <div className="relative z-10 max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     {/* Form Card */}
@@ -57,7 +57,7 @@ export default function Login({ status, canResetPassword }) {
 
                         {/* Tabs */}
                         <div className="flex gap-2 p-1.5 bg-cream-100/90 rounded-2xl mb-6 border border-cream-200">
-                            <span className="flex-1 py-2.5 text-center rounded-xl bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm shadow-xs">
+                            <span className="flex-1 py-2.5 text-center rounded-xl bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm shadow-xs">
                                 تسجيل دخول
                             </span>
                             <Link
@@ -89,13 +89,13 @@ export default function Login({ status, canResetPassword }) {
                                     البريد الإلكتروني
                                 </label>
                                 <div className="relative">
-                                    <Mail className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                                    <Mail className="w-4 h-4 text-sakina-600 absolute right-3.5 top-3.5" />
                                     <input
                                         type="email"
                                         value={data.email}
                                         onChange={(e) => setData('email', e.target.value)}
                                         placeholder="example@email.com"
-                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-3 pr-10"
+                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-3 pr-10"
                                         required
                                     />
                                 </div>
@@ -107,19 +107,19 @@ export default function Login({ status, canResetPassword }) {
                                     كلمة المرور
                                 </label>
                                 <div className="relative">
-                                    <Lock className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                                    <Lock className="w-4 h-4 text-sakina-600 absolute right-3.5 top-3.5" />
                                     <input
                                         type={showPass ? 'text' : 'password'}
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
                                         placeholder="••••••••"
-                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-3 pr-10 pl-10"
+                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-3 pr-10 pl-10"
                                         required
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPass(!showPass)}
-                                        className="absolute left-3 top-3 text-gray-400 hover:text-lavender-700"
+                                        className="absolute left-3 top-3 text-gray-400 hover:text-sakina-700"
                                         aria-label="إظهار كلمة المرور"
                                     >
                                         {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -134,14 +134,14 @@ export default function Login({ status, canResetPassword }) {
                                         type="checkbox"
                                         checked={data.remember}
                                         onChange={(e) => setData('remember', e.target.checked)}
-                                        className="rounded border-gray-300 text-lavender-600 focus:ring-lavender-500"
+                                        className="rounded border-gray-300 text-sakina-600 focus:ring-sakina-500"
                                     />
                                     <span>تذكرني</span>
                                 </label>
                                 {canResetPassword && (
                                     <Link
                                         href={route('password.request')}
-                                        className="text-lavender-700 font-semibold hover:underline"
+                                        className="text-sakina-700 font-semibold hover:underline"
                                     >
                                         نسيت كلمة المرور؟
                                     </Link>
@@ -151,7 +151,7 @@ export default function Login({ status, canResetPassword }) {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition shadow-md disabled:opacity-50 active:scale-[0.98]"
+                                className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm hover:opacity-95 transition shadow-md disabled:opacity-50 active:scale-[0.98]"
                             >
                                 {processing ? 'جاري الدخول...' : 'دخول آمن'}
                             </button>
@@ -160,7 +160,7 @@ export default function Login({ status, canResetPassword }) {
                         {/* Quick Demo Accounts */}
                         <div className="mt-6 pt-5 border-t border-cream-200">
                             <p className="text-xs font-bold text-gray-500 mb-2.5 flex items-center gap-1.5">
-                                <Sparkles className="w-3.5 h-3.5 text-lavender-600" />
+                                <Sparkles className="w-3.5 h-3.5 text-sakina-600" />
                                 <span>حسابات تجريبية سريعة (للعرض والاختبار):</span>
                             </p>
                             <div className="flex flex-wrap gap-2">
@@ -174,22 +174,29 @@ export default function Login({ status, canResetPassword }) {
                                 <button
                                     type="button"
                                     onClick={() => fillDemo('ahmad@sakina.com')}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200 text-xs font-bold hover:bg-lavender-100"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sakina-50 text-sakina-800 border border-sakina-200 text-xs font-bold hover:bg-sakina-100"
                                 >
                                     <Stethoscope className="w-3.5 h-3.5" /> مستشار نفسي
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => fillDemo('admin@sakina.com')}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sakina-700 text-white text-xs font-bold hover:bg-sakina-600"
+                                >
+                                    <ShieldCheck className="w-3.5 h-3.5" /> Super Admin
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => fillDemo('moderator@sakina.com')}
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 text-sakina-900 border border-cream-300 text-xs font-bold hover:bg-cream-200"
                                 >
-                                    <Settings className="w-3.5 h-3.5" /> الإدارة
+                                    <Settings className="w-3.5 h-3.5" /> مشرف (Admin)
                                 </button>
                             </div>
                         </div>
 
-                        <div className="mt-5 p-3 rounded-2xl bg-gradient-to-r from-sakina-50 to-lavender-50 border border-lavender-100 flex items-center gap-2.5 text-xs text-sakina-900 font-semibold">
-                            <ShieldCheck className="w-4 h-4 text-lavender-700 shrink-0" />
+                        <div className="mt-5 p-3 rounded-2xl bg-gradient-to-r from-sakina-50 to-emerald-50 border border-sakina-100 flex items-center gap-2.5 text-xs text-sakina-900 font-semibold">
+                            <ShieldCheck className="w-4 h-4 text-sakina-700 shrink-0" />
                             <span>بياناتك مشفرة ولا تظهر للمختصين إلا بإذنك</span>
                         </div>
                     </motion.div>

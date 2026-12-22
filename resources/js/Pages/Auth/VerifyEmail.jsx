@@ -28,7 +28,7 @@ export default function VerifyEmail({ status }) {
                     animate={{ opacity: 1, y: 0 }}
                     className="relative z-10 max-w-md w-full glass-panel rounded-3xl p-8 shadow-glass space-y-5 text-center"
                 >
-                    <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sakina-100 to-lavender-100 text-lavender-700 flex items-center justify-center">
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-sakina-100 to-sakina-50 text-sakina-700 flex items-center justify-center">
                         <MailCheck className="w-7 h-7" strokeWidth={1.65} />
                     </div>
                     <h1 className="text-xl font-extrabold text-sakina-900">تأكيد البريد الإلكتروني</h1>
@@ -46,7 +46,7 @@ export default function VerifyEmail({ status }) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition shadow-md disabled:opacity-50"
+                            className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm hover:opacity-95 transition shadow-md disabled:opacity-50"
                         >
                             إعادة إرسال رابط التفعيل
                         </button>

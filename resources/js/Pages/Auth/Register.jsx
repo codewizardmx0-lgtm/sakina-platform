@@ -32,7 +32,7 @@ export default function Register() {
                     alt="خلفية سكينة الهادئة"
                     className="absolute inset-0 w-full h-full object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-br from-cream-50/50 via-transparent to-lavender-50/40" />
+                <div className="absolute inset-0 bg-gradient-to-br from-cream-50/50 via-transparent to-sakina-50/40" />
 
                 <div className="relative z-10 max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                     <motion.div
@@ -56,7 +56,7 @@ export default function Register() {
                             >
                                 تسجيل دخول
                             </Link>
-                            <span className="flex-1 py-2.5 text-center rounded-xl bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm shadow-xs">
+                            <span className="flex-1 py-2.5 text-center rounded-xl bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm shadow-xs">
                                 حساب جديد
                             </span>
                         </div>
@@ -81,7 +81,7 @@ export default function Register() {
                                         value={data.name}
                                         onChange={(e) => setData('name', e.target.value)}
                                         placeholder="أدخل اسمك الكامل"
-                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5"
+                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5"
                                         required
                                     />
                                     {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
@@ -96,7 +96,7 @@ export default function Register() {
                                         value={data.phone}
                                         onChange={(e) => setData('phone', e.target.value)}
                                         placeholder="77xxxxxxx"
-                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5"
+                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5"
                                     />
                                 </div>
                             </div>
@@ -110,7 +110,7 @@ export default function Register() {
                                     value={data.email}
                                     onChange={(e) => setData('email', e.target.value)}
                                     placeholder="example@email.com"
-                                    className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5"
+                                    className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5"
                                     required
                                 />
                                 {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
@@ -123,7 +123,7 @@ export default function Register() {
                                 <select
                                     value={data.role}
                                     onChange={(e) => setData('role', e.target.value)}
-                                    className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5 font-semibold"
+                                    className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5 font-semibold"
                                 >
                                     <option value="beneficiary">مستفيد (باحث عن الدعم والتقييم)</option>
                                     <option value="specialist">مستشار نفسي (لتقديم الدعم والمقالات)</option>
@@ -140,7 +140,7 @@ export default function Register() {
                                         value={data.specialty}
                                         onChange={(e) => setData('specialty', e.target.value)}
                                         placeholder="مثال: استشاري القلق والاكتئاب"
-                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5"
+                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5"
                                     />
                                 </div>
                             )}
@@ -155,7 +155,7 @@ export default function Register() {
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
                                         placeholder="••••••••"
-                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5"
+                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5"
                                         required
                                     />
                                     {errors.password && <p className="text-xs text-rose-600 mt-1">{errors.password}</p>}
@@ -170,7 +170,7 @@ export default function Register() {
                                         value={data.password_confirmation}
                                         onChange={(e) => setData('password_confirmation', e.target.value)}
                                         placeholder="أعد كتابة كلمة المرور"
-                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-lavender-500 focus:ring-lavender-500 text-sm py-2.5"
+                                        className="w-full rounded-xl border-cream-300 bg-white/80 focus:border-sakina-500 focus:ring-sakina-500 text-sm py-2.5"
                                         required
                                     />
                                 </div>
@@ -182,7 +182,7 @@ export default function Register() {
                                     checked={data.agree}
                                     onChange={(e) => setData('agree', e.target.checked)}
                                     required
-                                    className="rounded border-gray-300 text-lavender-600 focus:ring-lavender-500"
+                                    className="rounded border-gray-300 text-sakina-600 focus:ring-sakina-500"
                                 />
                                 <span>أوافق على سياسة الخصوصية والسرية التامة لمنصة سكينة</span>
                             </label>
@@ -190,14 +190,14 @@ export default function Register() {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition shadow-md disabled:opacity-50 active:scale-[0.98]"
+                                className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm hover:opacity-95 transition shadow-md disabled:opacity-50 active:scale-[0.98]"
                             >
                                 {processing ? 'جاري الإنشاء...' : 'دخول آمن وإنشاء الحساب'}
                             </button>
                         </form>
 
-                        <div className="mt-5 p-3 rounded-2xl bg-gradient-to-r from-sakina-50 to-lavender-50 border border-lavender-100 flex items-center gap-2.5 text-xs text-sakina-900 font-semibold">
-                            <ShieldCheck className="w-4 h-4 text-lavender-700 shrink-0" />
+                        <div className="mt-5 p-3 rounded-2xl bg-gradient-to-r from-sakina-50 to-emerald-50 border border-sakina-100 flex items-center gap-2.5 text-xs text-sakina-900 font-semibold">
+                            <ShieldCheck className="w-4 h-4 text-sakina-700 shrink-0" />
                             <span>بياناتك مشفرة ولا تظهر للمختصين إلا بإذنك</span>
                         </div>
                     </motion.div>

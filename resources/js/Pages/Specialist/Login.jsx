@@ -23,7 +23,7 @@ export default function SpecialistLogin() {
                 alt="خلفية سكينة"
                 className="absolute inset-0 w-full h-full object-cover opacity-65"
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-sakina-900/15 via-transparent to-lavender-900/20" />
+            <div className="absolute inset-0 bg-gradient-to-br from-sakina-900/15 via-transparent to-sakina-900/20" />
 
             <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -49,13 +49,13 @@ export default function SpecialistLogin() {
                             البريد الإلكتروني المهني
                         </label>
                         <div className="relative">
-                            <Mail className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                            <Mail className="w-4 h-4 text-sakina-600 absolute right-3.5 top-3.5" />
                             <input
                                 type="email"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 placeholder="ahmad@sakina.com"
-                                className="w-full rounded-xl border-cream-300 bg-white/85 text-sm py-3 pr-10 focus:border-lavender-500 focus:ring-lavender-500"
+                                className="w-full rounded-xl border-cream-300 bg-white/85 text-sm py-3 pr-10 focus:border-sakina-500 focus:ring-sakina-500"
                                 required
                             />
                         </div>
@@ -67,13 +67,13 @@ export default function SpecialistLogin() {
                             كلمة المرور
                         </label>
                         <div className="relative">
-                            <Lock className="w-4 h-4 text-lavender-600 absolute right-3.5 top-3.5" />
+                            <Lock className="w-4 h-4 text-sakina-600 absolute right-3.5 top-3.5" />
                             <input
                                 type="password"
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 placeholder="••••••••"
-                                className="w-full rounded-xl border-cream-300 bg-white/85 text-sm py-3 pr-10 focus:border-lavender-500 focus:ring-lavender-500"
+                                className="w-full rounded-xl border-cream-300 bg-white/85 text-sm py-3 pr-10 focus:border-sakina-500 focus:ring-sakina-500"
                                 required
                             />
                         </div>
@@ -83,7 +83,7 @@ export default function SpecialistLogin() {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white font-bold text-sm hover:opacity-95 transition shadow-md"
+                        className="w-full py-3.5 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white font-bold text-sm hover:opacity-95 transition shadow-md"
                     >
                         {processing ? 'جاري الدخول...' : 'دخول إلى مكتبي'}
                     </button>
@@ -93,7 +93,7 @@ export default function SpecialistLogin() {
                     <button
                         type="button"
                         onClick={() => setData({ ...data, email: 'ahmad@sakina.com', password: 'password' })}
-                        className="inline-flex items-center gap-1 text-lavender-700 font-bold hover:underline"
+                        className="inline-flex items-center gap-1 text-sakina-700 font-bold hover:underline"
                     >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>تعبئة حساب د. أحمد التجريبي</span>

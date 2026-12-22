@@ -18,10 +18,11 @@ class HomeController extends Controller
             ->take(4)
             ->get();
 
-        $specialists = SpecialistProfile::with('user:id,name,email')
+        // إخفاء أرقام التواصل في الصفحة الرئيسية (لا تظهر إلا بعد تسجيل الدخول وإتمام التقييم)
+        $specialists = SpecialistProfile::with('user:id,name')
             ->where('is_approved', true)
             ->take(4)
-            ->get();
+            ->get(['id', 'user_id', 'title', 'specialty', 'experience_years', 'bio', 'certificates', 'is_approved']);
 
         return Inertia::render('Home', [
             'articles' => $articles,

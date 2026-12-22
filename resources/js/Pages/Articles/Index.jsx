@@ -1,7 +1,7 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, Clock, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, Search } from 'lucide-react';
 import SakinaLayout from '@/Layouts/SakinaLayout';
 import ResponsiveModal from '@/Components/ui/ResponsiveModal';
 import EmptyState from '@/Components/ui/EmptyState';
@@ -11,6 +11,14 @@ export default function ArticlesIndex({ articles = [] }) {
     const [selectedArticle, setSelectedArticle] = useState(null);
     const [activeCategory, setActiveCategory] = useState('الكل');
     const [search, setSearch] = useState('');
+
+    const handleBack = () => {
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            router.visit(route('home'));
+        }
+    };
 
     const categories = ['الكل', ...new Set(articles.map((a) => a.category))];
     const filtered = articles.filter((a) => {
@@ -27,8 +35,18 @@ export default function ArticlesIndex({ articles = [] }) {
             <Head title="المقالات التوعوية - منصة سكينة" />
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div className="flex justify-start mb-4">
+                    <button
+                        type="button"
+                        onClick={handleBack}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-cream-200 text-xs font-bold text-sakina-800 hover:bg-sakina-50 transition"
+                    >
+                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>رجوع للواجهة السابقة</span>
+                    </button>
+                </div>
                 <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
-                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-lavender-50 text-lavender-700 border border-lavender-200 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sakina-50 text-sakina-700 border border-sakina-200 text-xs font-bold">
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>محتوى إرشادي موثق</span>
                     </span>
@@ -42,13 +60,13 @@ export default function ArticlesIndex({ articles = [] }) {
 
                 {/* Search Input */}
                 <div className="max-w-md mx-auto mb-6 relative">
-                    <Search className="w-4 h-4 text-lavender-600 absolute right-4 top-3.5" />
+                    <Search className="w-4 h-4 text-sakina-600 absolute right-4 top-3.5" />
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="ابحث عن مقال..."
-                        className="w-full rounded-full border-cream-300 bg-white focus:border-lavender-500 focus:ring-lavender-500 text-sm py-3 pr-11 pl-5 shadow-soft"
+                        className="w-full rounded-full border-cream-300 bg-white focus:border-sakina-500 focus:ring-sakina-500 text-sm py-3 pr-11 pl-5 shadow-soft"
                     />
                 </div>
 
@@ -60,8 +78,8 @@ export default function ArticlesIndex({ articles = [] }) {
                             onClick={() => setActiveCategory(cat)}
                             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition ${
                                 activeCategory === cat
-                                    ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white shadow-sm'
-                                    : 'bg-white text-gray-600 border border-cream-200 hover:bg-lavender-50 hover:text-lavender-800'
+                                    ? 'bg-gradient-to-r from-sakina-700 to-sakina-600 text-white shadow-sm'
+                                    : 'bg-white text-gray-600 border border-cream-200 hover:bg-sakina-50 hover:text-sakina-800'
                             }`}
                         >
                             {cat}
@@ -92,11 +110,11 @@ export default function ArticlesIndex({ articles = [] }) {
                                     transition={{ delay: idx * 0.04 }}
                                     whileHover={{ y: -4 }}
                                     onClick={() => setSelectedArticle({ ...article, img })}
-                                    className="cursor-pointer bg-white rounded-3xl p-5 border border-cream-200 shadow-soft hover:border-lavender-300 transition flex flex-col justify-between"
+                                    className="cursor-pointer bg-white rounded-3xl p-5 border border-cream-200 shadow-soft hover:border-sakina-300 transition flex flex-col justify-between"
                                 >
                                     <div>
                                         <div className="flex items-center justify-between text-xs mb-3">
-                                            <span className="px-3 py-1 rounded-full bg-lavender-50 text-lavender-700 border border-lavender-100 font-bold">
+                                            <span className="px-3 py-1 rounded-full bg-sakina-50 text-sakina-700 border border-sakina-100 font-bold">
                                                 {article.category}
                                             </span>
                                             <span className="inline-flex items-center gap-1 text-gray-400">
@@ -131,7 +149,7 @@ export default function ArticlesIndex({ articles = [] }) {
                 onClose={() => setSelectedArticle(null)}
                 badge={
                     selectedArticle && (
-                        <span className="px-3 py-1 rounded-full bg-lavender-50 text-lavender-700 border border-lavender-200 text-xs font-bold">
+                        <span className="px-3 py-1 rounded-full bg-sakina-50 text-sakina-700 border border-sakina-200 text-xs font-bold">
                             {selectedArticle.category}
                         </span>
                     )

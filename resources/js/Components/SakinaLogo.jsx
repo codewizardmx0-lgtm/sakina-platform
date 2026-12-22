@@ -1,43 +1,51 @@
-export default function SakinaLogo({ className = 'h-10 w-10', showText = true, light = false }) {
+export default function SakinaLogo({
+    className = 'h-11 w-11',
+    showText = true,
+    light = false,
+    variant = 'header',
+}) {
+    if (variant === 'full') {
+        return (
+            <div className="inline-flex items-center justify-center select-none">
+                <img
+                    src="/images/sakina-logo.png"
+                    alt="منصة سكينة للدعم والاستشارات النفسية"
+                    className={`${className === 'h-11 w-11' ? 'h-28 w-auto' : className} object-contain drop-shadow-sm`}
+                />
+            </div>
+        );
+    }
+
     return (
         <div className="inline-flex items-center gap-2.5 select-none">
             <div
-                className={`${className} rounded-full flex items-center justify-center shadow-sm transition-transform hover:scale-105 ${
+                className={`${className} rounded-full flex items-center justify-center p-1 shadow-xs transition-transform hover:scale-105 ${
                     light
-                        ? 'bg-white/15 text-white border border-white/30'
-                        : 'bg-gradient-to-br from-sakina-600 to-lavender-600 text-white'
+                        ? 'bg-cream-50/95 border border-white/40'
+                        : 'bg-white border border-sakina-200'
                 }`}
             >
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    className="w-5 h-5"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                >
-                    <path d="M12 21c-4.5-3-7-7-7-11.5C5 5.9 8.1 3 12 3s7 2.9 7 6.5C19 14 16.5 18 12 21z" />
-                    <path d="M12 7v14" />
-                    <path d="M12 13l3.5-2.5" />
-                    <path d="M12 16l-3.5-2.5" />
-                </svg>
+                <img
+                    src="/images/sakina-icon.png"
+                    alt="شعار منصة سكينة"
+                    className="w-full h-full object-contain"
+                />
             </div>
             {showText && (
                 <div className="leading-tight">
                     <span
-                        className={`block text-xl font-extrabold tracking-tight ${
+                        className={`block text-lg sm:text-xl font-extrabold tracking-tight ${
                             light ? 'text-white' : 'text-sakina-800'
                         }`}
                     >
-                        سكينة
+                        منصة سكينة
                     </span>
                     <span
-                        className={`block text-[10px] font-semibold tracking-widest uppercase ${
-                            light ? 'text-lavender-200' : 'text-lavender-600'
+                        className={`block text-[10px] font-bold ${
+                            light ? 'text-sakina-200' : 'text-sakina-600'
                         }`}
                     >
-                        Sakina
+                        للدعم والاستشارات النفسية
                     </span>
                 </div>
             )}

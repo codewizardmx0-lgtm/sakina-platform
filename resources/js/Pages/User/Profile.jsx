@@ -1,4 +1,4 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import {
     Activity,
+    ArrowRight,
     Calendar,
     CheckCircle2,
     ClipboardCheck,
@@ -41,9 +42,9 @@ const MOOD_OPTIONS = [
 ];
 
 const SEVERITY_BADGES = {
-    low: { label: 'منخفض (مستقر)', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+    low: { label: 'طبيعي', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
     moderate: { label: 'متوسط', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-    high: { label: 'مرتفع', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+    high: { label: 'خطير', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
 export default function UserProfile({ assessments = [], moodLogs = [], chartData = [] }) {
@@ -68,13 +69,23 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
             <Head title="الملف الشخصي - منصة سكينة" />
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div className="flex justify-start mb-4">
+                    <button
+                        type="button"
+                        onClick={() => (window.history.length > 1 ? window.history.back() : router.visit(route('home')))}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-cream-200 text-xs font-bold text-sakina-800 hover:bg-sakina-50 transition"
+                    >
+                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>رجوع للواجهة السابقة</span>
+                    </button>
+                </div>
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     {/* Right Sidebar Card */}
                     <div className="lg:col-span-4 space-y-5">
                         <div className="bg-white rounded-3xl border border-cream-200 shadow-soft overflow-hidden text-center">
-                            <div className="h-24 bg-gradient-to-r from-sakina-700 via-sakina-600 to-lavender-700" />
+                            <div className="h-24 bg-gradient-to-r from-sakina-800 via-sakina-700 to-sakina-600" />
                             <div className="px-6 pb-6">
-                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-sakina-700 to-lavender-700 text-white border-4 border-white shadow-md flex items-center justify-center text-2xl font-extrabold mx-auto -mt-12 mb-3">
+                                <div className="w-24 h-24 rounded-full bg-gradient-to-br from-sakina-700 to-sakina-600 text-white border-4 border-white shadow-md flex items-center justify-center text-2xl font-extrabold mx-auto -mt-12 mb-3">
                                     {getInitials(user.name)}
                                 </div>
                                 <h1 className="text-2xl font-extrabold text-sakina-900">{user.name}</h1>
@@ -89,7 +100,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                         <CheckCircle2 className="w-3.5 h-3.5" />
                                         <span>اختبارات مكتملة {assessments.length}</span>
                                     </span>
-                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-lavender-50 text-lavender-700 border border-lavender-200 text-xs font-bold">
+                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sakina-50 text-sakina-700 border border-sakina-200 text-xs font-bold">
                                         <Leaf className="w-3.5 h-3.5" />
                                         <span>{moodLogs.length} سجل مزاج</span>
                                     </span>
@@ -98,7 +109,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                 <div className="mt-5 pt-4 border-t border-cream-100">
                                     <Link
                                         href={route('assessment.index')}
-                                        className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-sm font-bold hover:opacity-95 transition shadow-sm active:scale-[0.98]"
+                                        className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-sm font-bold hover:opacity-95 transition shadow-sm active:scale-[0.98]"
                                     >
                                         <ClipboardCheck className="w-4 h-4" />
                                         <span>إجراء تقييم نفسي جديد</span>
@@ -123,11 +134,11 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                         onClick={() => setActiveTab(t.id)}
                                         className={`w-full text-right px-4 py-3 rounded-2xl text-sm font-bold transition flex items-center gap-2.5 ${
                                             active
-                                                ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white shadow-sm'
-                                                : 'bg-cream-50 text-sakina-900 hover:bg-lavender-50'
+                                                ? 'bg-gradient-to-r from-sakina-700 to-sakina-600 text-white shadow-sm'
+                                                : 'bg-cream-50 text-sakina-900 hover:bg-sakina-50'
                                         }`}
                                     >
-                                        <TabIcon className={`w-4 h-4 ${active ? 'text-white' : 'text-lavender-600'}`} />
+                                        <TabIcon className={`w-4 h-4 ${active ? 'text-white' : 'text-sakina-600'}`} />
                                         <span>{t.label}</span>
                                     </button>
                                 );
@@ -150,10 +161,10 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                         <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft">
                                             <div className="flex items-center justify-between mb-1">
                                                 <h2 className="text-lg font-extrabold text-sakina-900 flex items-center gap-2">
-                                                    <TrendingUp className="w-5 h-5 text-lavender-600" />
+                                                    <TrendingUp className="w-5 h-5 text-sakina-600" />
                                                     <span>مؤشر تطور حالتك عبر الزمن</span>
                                                 </h2>
-                                                <span className="text-xs font-bold text-lavender-700 bg-lavender-50 px-3 py-1 rounded-full">
+                                                <span className="text-xs font-bold text-sakina-700 bg-sakina-50 px-3 py-1 rounded-full">
                                                     تفاعلي
                                                 </span>
                                             </div>
@@ -165,7 +176,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                     <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
                                                         <defs>
                                                             <linearGradient id="sakinaTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                                                                <stop offset="5%" stopColor="#654D8E" stopOpacity={0.35} />
+                                                                <stop offset="5%" stopColor="#1B4D3E" stopOpacity={0.35} />
                                                                 <stop offset="95%" stopColor="#2A9D8F" stopOpacity={0.04} />
                                                             </linearGradient>
                                                         </defs>
@@ -175,7 +186,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                         <Tooltip
                                                             contentStyle={{
                                                                 borderRadius: '16px',
-                                                                border: '1px solid #D6C9E9',
+                                                                border: '1px solid #C5DFD5',
                                                                 backgroundColor: 'rgba(255,255,255,0.95)',
                                                                 fontSize: '12px',
                                                                 direction: 'rtl',
@@ -185,7 +196,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                         <Area
                                                             type="monotone"
                                                             dataKey="total"
-                                                            stroke="#654D8E"
+                                                            stroke="#1B4D3E"
                                                             strokeWidth={3}
                                                             fillOpacity={1}
                                                             fill="url(#sakinaTrendGrad)"
@@ -215,8 +226,8 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                                 onClick={() => moodForm.setData('mood', m.key)}
                                                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition active:scale-[0.97] ${
                                                                     active
-                                                                        ? 'bg-gradient-to-r from-sakina-700 to-lavender-700 text-white border-transparent shadow-xs'
-                                                                        : 'bg-cream-50 text-gray-700 border-cream-200 hover:bg-lavender-50'
+                                                                        ? 'bg-gradient-to-r from-sakina-700 to-sakina-600 text-white border-transparent shadow-xs'
+                                                                        : 'bg-cream-50 text-gray-700 border-cream-200 hover:bg-sakina-50'
                                                                 }`}
                                                             >
                                                                 <MIcon className="w-3.5 h-3.5" />
@@ -231,7 +242,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                         value={moodForm.data.note}
                                                         onChange={(e) => moodForm.setData('note', e.target.value)}
                                                         placeholder="ملاحظة عن يومك..."
-                                                        className="flex-1 rounded-xl border-cream-300 text-sm focus:border-lavender-500 focus:ring-lavender-500"
+                                                        className="flex-1 rounded-xl border-cream-300 text-sm focus:border-sakina-500 focus:ring-sakina-500"
                                                     />
                                                     <button
                                                         type="submit"
@@ -258,7 +269,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                                 className="p-3 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between text-xs"
                                                             >
                                                                 <span className="inline-flex items-center gap-1.5">
-                                                                    <MIcon className="w-3.5 h-3.5 text-lavender-600" />
+                                                                    <MIcon className="w-3.5 h-3.5 text-sakina-600" />
                                                                     <strong>{opt.label}</strong>
                                                                     {log.note && <span className="text-gray-600">— {log.note}</span>}
                                                                 </span>
@@ -297,13 +308,13 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                                         return (
                                                             <div
                                                                 key={a.id}
-                                                                className="p-3 rounded-2xl border border-cream-200 hover:border-lavender-200 transition flex items-center justify-between text-xs sm:text-sm"
+                                                                className="p-3 rounded-2xl border border-cream-200 hover:border-sakina-200 transition flex items-center justify-between text-xs sm:text-sm"
                                                             >
                                                                 <div className="flex items-center gap-2 flex-wrap">
                                                                     <span className="font-bold text-sakina-900">
                                                                         {a.condition_label || 'تقييم نفسي'}
                                                                     </span>
-                                                                    <span className="font-extrabold text-lavender-700">
+                                                                    <span className="font-extrabold text-sakina-700">
                                                                         ({sScore}/{sMax})
                                                                     </span>
                                                                     <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${sev.cls}`}>
@@ -341,7 +352,7 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                 >
                                     <div className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft">
                                         <h2 className="text-lg font-extrabold text-sakina-900 mb-3 flex items-center gap-2">
-                                            <User className="w-5 h-5 text-lavender-600" />
+                                            <User className="w-5 h-5 text-sakina-600" />
                                             <span>معلوماتي</span>
                                         </h2>
                                         <div className="divide-y divide-cream-100 text-sm">
@@ -360,15 +371,15 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                         <div className="divide-y divide-cream-100 text-sm">
                                             <label className="py-3 flex justify-between items-center cursor-pointer">
                                                 <span>تذكير يومي</span>
-                                                <input type="checkbox" defaultChecked className="rounded text-lavender-600 focus:ring-lavender-500" />
+                                                <input type="checkbox" defaultChecked className="rounded text-sakina-600 focus:ring-sakina-500" />
                                             </label>
                                             <label className="py-3 flex justify-between items-center cursor-pointer">
                                                 <span>الوضع الهادئ</span>
-                                                <input type="checkbox" className="rounded text-lavender-600 focus:ring-lavender-500" />
+                                                <input type="checkbox" className="rounded text-sakina-600 focus:ring-sakina-500" />
                                             </label>
                                             <label className="py-3 flex justify-between items-center cursor-pointer">
                                                 <span>لغة عربية</span>
-                                                <input type="checkbox" defaultChecked className="rounded text-lavender-600 focus:ring-lavender-500" />
+                                                <input type="checkbox" defaultChecked className="rounded text-sakina-600 focus:ring-sakina-500" />
                                             </label>
                                         </div>
                                     </div>
@@ -384,14 +395,14 @@ export default function UserProfile({ assessments = [], moodLogs = [], chartData
                                     className="bg-white rounded-3xl p-6 border border-cream-200 shadow-soft space-y-5"
                                 >
                                     <h2 className="text-lg font-extrabold text-sakina-900 flex items-center gap-2">
-                                        <Lock className="w-5 h-5 text-lavender-600" />
+                                        <Lock className="w-5 h-5 text-sakina-600" />
                                         <span>الأمان وحماية الخصوصية</span>
                                     </h2>
                                     <div className="py-3 flex justify-between items-center border-b border-cream-100 text-sm">
                                         <span>تغيير كلمة المرور والبيانات الأساسية</span>
                                         <Link
                                             href={route('profile.edit')}
-                                            className="px-5 py-2 rounded-full bg-gradient-to-r from-sakina-700 to-lavender-700 text-white text-xs font-bold hover:opacity-95"
+                                            className="px-5 py-2 rounded-full bg-gradient-to-r from-sakina-700 to-sakina-600 text-white text-xs font-bold hover:opacity-95"
                                         >
                                             تعديل البيانات / كلمة المرور
                                         </Link>
