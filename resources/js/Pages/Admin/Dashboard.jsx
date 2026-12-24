@@ -593,8 +593,7 @@ export default function AdminDashboard({
                                 <table className="w-full text-sm text-right">
                                     <thead className="bg-cream-100 text-sakina-900 text-xs">
                                         <tr>
-                                            <th className="p-3 rounded-r-xl">المستفيد</th>
-                                            <th className="p-3">الحالة</th>
+                                            <th className="p-3 rounded-r-xl">الحالة</th>
                                             <th className="p-3">الدرجة</th>
                                             <th className="p-3">النتيجة</th>
                                             <th className="p-3">السلامة</th>
@@ -606,8 +605,7 @@ export default function AdminDashboard({
                                             const st = getSeverityStyle(a.result_color, a.severity_level);
                                             return (
                                                 <tr key={a.id}>
-                                                    <td className="p-3 font-bold text-sakina-900">{a.user?.name || '—'}</td>
-                                                    <td className="p-3 text-xs text-gray-600">{a.condition_label}</td>
+                                                    <td className="p-3 text-xs font-bold text-sakina-900">{a.condition_label}</td>
                                                     <td className="p-3 font-bold text-xs">{a.symptom_score} / {a.symptom_max_score}</td>
                                                     <td className="p-3">
                                                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${st.pill}`}>

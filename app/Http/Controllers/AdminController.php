@@ -75,12 +75,10 @@ class AdminController extends Controller
         $questions = Question::orderBy('section_key')->orderBy('order_index')->orderBy('id')->get();
         $scoringRules = ScoringRule::orderByRaw('section_key IS NOT NULL')->orderBy('section_key')->orderBy('order_index')->orderBy('min_score')->get();
 
-        $recentAssessments = Assessment::with('user:id,name,email')
-            ->latest()
+        $recentAssessments = Assessment::latest()
             ->take(50)
             ->get([
                 'id',
-                'user_id',
                 'condition_key',
                 'condition_label',
                 'symptom_score',
